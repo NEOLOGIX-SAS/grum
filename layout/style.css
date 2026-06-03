@@ -1,0 +1,126 @@
+/*
+*   Variables globales
+*/
+:root {
+    --bg-base: #07070E;
+    --bg-surface: #0D0D1B;
+    --bg-raised: #131325;
+    --bg-hover: #17172C;
+
+    --border: rgba(108, 99, 255, 0.11);
+    --border-mid: rgba(108, 99, 255, 0.22);
+
+    --accent: #6C63FF;
+    --accent-dim: rgba(108, 99, 255, 0.13);
+    --accent-hover: #7D75FF;
+
+    --text-hi: #EDEAF8;
+    --text-mid: #8A879F;
+    --text-lo: #4E4C62;
+
+    --red: #FF6080;
+    --red-dim: rgba(255, 96, 128, 0.12);
+    
+    --transition: 0.2s ease;
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+
+    --success: #198754;
+    --danger: #dc3545;
+    --danger-emphasis: #58151c;
+
+    --font-body: "Roboto", sans-serif;
+}
+
+
+/*
+*   Resets de elementos
+*/
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-hi);
+    background-color: var(--bg-base);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    top: -160px;
+    left: -160px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-mid);
+    border-radius: 5px;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul,
+ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+button {
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.938rem;
+    background: none;
+    border: none;
+    color: inherit;
+    user-select: none;
+}
+
+textarea,
+input,
+select {
+    font-family: var(--font-body);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+}
