@@ -1,2 +1,3 @@
-# green-flow-tech
-Proyecto de gestión de residuos de Montevideo.
+# GRUM
+
+Proyecto de Gestión de Residuos Urbanos de Montevideo.
