@@ -1,0 +1,93 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+ 
+}
+
+body {
+    min-height: 100vh;
+ background-image: url("imagenes/laverdadera.png");
+  background-size: cover;
+  background-position: center;
+  font-family: Arial, sans-serif;
+}
+
+.navbar {
+  width: 95%;
+  margin: 25px auto;
+  padding: 16px 30px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: rgba(150, 150, 150, 0.35);
+  border-radius: 15px;
+
+  backdrop-filter: blur(10px);
+}
+
+.logo {
+  color: white;
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.menu {
+  display: flex;
+  gap: 35px;
+  list-style: none;
+}
+
+.menu a {
+    display: inline-block;
+  padding: 12px 20px;
+  color: white;
+  text-decoration: none;
+
+  background: transparent;
+  border-radius: 8px;
+
+  transition: background 0.3s;
+}
+.menu a:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.hero {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  color: #ffffff;
+}
+
+.hero p {
+  margin-top: 20px;
+  max-width: 500px;
+  color: #ffffff;
+}
+
+button {
+  margin-top: 30px;
+  width: 180px;
+  padding: 20px 30px;
+  border:none;
+  border-radius: 8px;
+  background: rgba(150, 150, 150, 0.35);
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s;
+
+}
+
+button:hover {
+ background: whitesmoke;
+    
+}
