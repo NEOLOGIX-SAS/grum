@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neologix — Camiones</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="gestion.css" />
+  <link rel="stylesheet" href="../../componentes/estilos/gestion.css" />
 </head>
 
 <body>
@@ -16,15 +16,15 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon">
-          <img src="isotipotransparente.png" alt="Neologix isotipo" class="brand-isotipo" />
+          <img src="../../componentes/logos/grum/isotipo.png" alt="Neologix isotipo" class="brand-isotipo" />
         </div>
-        <span class="brand-name">Neologix</span>
+        <span class="brand-name">GRUM</span>
       </div>
       <nav class="nav">
         <a href="contenedores.html" class="nav-link">Contenedores</a>
         <a href="camiones.html" class="nav-link active">Camiones</a>
       </nav>
-      <a href="signin.html" class="btn-cerrar">
+      <a href="../../inicio/vista/signin.html" class="btn-cerrar">
         <i class="ti ti-logout" aria-hidden="true"></i>
         Cerrar sesión
       </a>
@@ -42,7 +42,7 @@
         </h2>
       </div>
 
-      <form id="form_camion" action="../api/camiones.php" method="POST" class="form">
+      <form id="form_camion" action="../controlador/camiones_controlador.php" method="POST" class="form">
 
         <div class="form-grid">
 
@@ -151,7 +151,7 @@
 
   </main>
 
-  <script src="camiones.js"></script>
+  <script src="../controlador/camiones.js"></script>
 
 </body>
 

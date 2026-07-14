@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neologix — Iniciar sesión</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="signin.css" />
+  <link rel="stylesheet" href="../../componentes/estilos/signin.css" />
 </head>
 <body>
 
@@ -28,7 +28,7 @@
       <div>
         <div class="brand">
           <div class="brand-icon">
-            <img src="isotipotransparente.png" alt="Neologix isotipo" class="brand-isotipo" />
+            <img src="../../componentes/logos/grum/isotipo.png" alt="Neologix isotipo" class="brand-isotipo" />
           </div>
           <span class="brand-name">Gestion de Residuos Urbanos de Montevideo</span>
         </div>
@@ -69,7 +69,7 @@
       Endpoint: ../api/usuarios.php/login
       El método es POST para no exponer la contraseña en la URL
     -->
-    <form id="form_login" action="../api/usuarios.php/login" method="POST">
+    <form id="form_login" action="../controlador/usuarios.php/login" method="POST">
 
       <div class="field">
         <label for="usr_email">
@@ -130,7 +130,7 @@
 
 </div>
 
-<script src="signin.js"></script>
+<script src="../controlador/signin.js"></script>
 
 </body>
 </html>
