@@ -29,8 +29,7 @@ body::before {
   background-image: url(https://upload.wikimedia.org/wikipedia/commons/0/0c/MontevideoFueUnaFiesta_07.jpg);
   background-size: cover;
   background-position: center;
-  filter: blur(6px);
-  transform: scale(1.05); /* para que el blur no deje ver bordes blancos */
+ 
   z-index: -1;
 }
 
@@ -376,9 +375,13 @@ body::before {
   color: #5a6b60;
 }
 
+
+/*boton de crear cuenta*/
+
 .footer-text a {
-  color: #2C3930;
+  color: #0000EE;
   font-weight: 500;
+ font-size: 12px;
   text-decoration: none;
   cursor: pointer;
 }
