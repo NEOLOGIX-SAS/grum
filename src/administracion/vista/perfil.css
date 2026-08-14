@@ -476,3 +476,15 @@ body.dark-mode .empty-state {
 .empty-state.is-visible {
   display: block;
 }
+
+body.dark-mode .card-form input,
+body.dark-mode .card-form select,
+body.dark-mode .card-form textarea {
+  background-color: #1e1e1e;
+  color: #151111;
+  border: 1px solid #3a3a3a;
+}
+
+body.dark-mode .card-form input::placeholder {
+  color: #999;
+}
