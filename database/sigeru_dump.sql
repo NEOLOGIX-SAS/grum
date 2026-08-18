@@ -16,6 +16,7 @@ USE sigeru;
 CREATE TABLE usuario (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
+    apellido VARCHAR(150) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     contraseña_hash VARCHAR(255) NOT NULL,
     salt VARCHAR(255) NOT NULL,
@@ -36,7 +37,7 @@ CREATE TABLE empleados (
     turno VARCHAR(20),
     calle VARCHAR(150),
     numero VARCHAR(20),
-    CONSTRAINT fk_empleados_usuario
+    CONSTRAINT fk_empleados_usuario 
         FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
         ON DELETE CASCADE
 );
@@ -96,7 +97,7 @@ CREATE TABLE camion (
     marca VARCHAR(50),
     modelo VARCHAR(50),
     año INT,
-    nafta DECIMAL(5,2) COMMENT 'Nivel de combustible',
+    capacidad_combustible DECIMAL(5,2) COMMENT 'Nivel de combustible',
     carga_maxima DECIMAL(10,2),
     estado VARCHAR(20) NOT NULL DEFAULT 'operativo',
     fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
