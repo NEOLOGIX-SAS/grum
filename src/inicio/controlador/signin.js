@@ -7,10 +7,10 @@
 // Ejemplo: signin.php?msg=Email o contraseña incorrectos
 const searchParams = new URLSearchParams(window.location.search);
 if (searchParams.has("msg")) {
-  alert(searchParams.get("msg"));
-}
+        alert(searchParams.get("msg"));
+      }
 
-// Validación del formulario antes de enviarlo a la API
+      // Validación del formulario antes de enviarlo a la API
 const form = document.getElementById("form_login");
 const usr_email = document.getElementById("usr_email");
 const usr_pass = document.getElementById("usr_pass");

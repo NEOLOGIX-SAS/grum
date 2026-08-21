@@ -87,6 +87,11 @@ body.dark-mode .card-form select {
   color: var(--pine);
   border-color: var(--line);
 }
+body.dark-mode .card-form textarea {
+  background-color: #1e1e1e;
+  color: #151111;   /* ← esto es casi negro, ilegible sobre #1e1e1e */
+  border: 1px solid #3a3a3a;
+}
 
 body.dark-mode .status-chip--recibido {
   background: rgba(255, 255, 255, 0.08);
