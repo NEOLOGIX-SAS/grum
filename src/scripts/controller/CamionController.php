@@ -1,48 +1,68 @@
 <?php
 
-require_once __DIR__ . "/../models/Camion.php";
+require_once __DIR__ . '/../models/Camion.php';
 
 class CamionController
 {
+    private $camion;
 
-    public function obtenerCamiones()
+    public function __construct()
     {
-        $modelo = new Camion();
-
-        echo json_encode([
-            "camiones" => $modelo->listar()
-        ]);
+        $this->camion = new Camion();
     }
 
-
-    public function registrarCamion()
+    public function listar()
     {
-        $datos = json_decode(file_get_contents("php://input"), true);
-
-        echo json_encode([
-            "mensaje" => "Camión registrado correctamente",
-            "datos_recibidos" => $datos
-        ]);
+        echo json_encode($this->camion->listar(), JSON_PRETTY_PRINT);
     }
 
-public function actualizarCamion()
-{
-    $datos = json_decode(file_get_contents("php://input"), true);
+    public function detalle($matricula)
+    {
+        $data = $this->camion->buscarPorMatricula($matricula);
 
-    echo json_encode([
-        "mensaje" => "Camion actualizado correctamente",
-        "datos_recibidos" => $datos
-    ]);
+        if ($data) {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        } else {
+            http_response_code(404);
+            echo json_encode([
+                "mensaje" => "Camión no encontrado"
+            ]);
+        }
+    }
+
+    public function crear(){
+
+    $datos = json_decode(file_get_contents("php://input"), true); 
+
+      if (!$datos) {
+            http_response_code(400);
+            echo json_encode([
+                "mensaje" => "Datos inválidos"
+            ]);
+            return;
+        }
+
+        $resultado = $this->camion->crear($datos);
+
+        if ($resultado) {
+            http_response_code(201);
+            echo json_encode([
+                "mensaje" => "Camión creado correctamente"
+            ]);
+        } else {
+            http_response_code(500);
+            echo json_encode([
+                "mensaje" => "Error al crear el camión"
+            ]);
+        }
+    }
 }
 
-public function eliminarCamion()
-{
-    echo json_encode([
-        "mensaje" => "Camion eliminado correctamente"
-    ]);
-}
 
 
-}
+    
 
-?>
+
+
+
+
