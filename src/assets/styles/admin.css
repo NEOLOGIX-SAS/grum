@@ -140,6 +140,21 @@
   color: #c0392b;
 }
 
+.icon-btn.is-edit:hover {
+  border-color: var(--leaf-deep);
+  color: var(--leaf-deep);
+}
+
+/* ---------- Botón "Cancelar edición" en los formularios CRUD ---------- */
+.btn--cancel-edit {
+  display: none;
+  margin-left: 0.5rem;
+}
+
+.btn--cancel-edit.is-visible {
+  display: inline-flex;
+}
+
 /* ---------- Tabla de usuarios ---------- */
 .data-table-wrap {
   overflow-x: auto;
@@ -210,6 +225,24 @@ body.dark-mode .entity-row {
 body.dark-mode .data-table th,
 body.dark-mode .data-table td {
   border-color: var(--line);
+}
+
+/* ---------- Header y footer heredados de styles.css: fix de color en modo oscuro ----------
+   .header usa un rgba() fijo del crema claro (no una variable), así que nunca
+   cambiaba en modo oscuro. .footer usa var(--pine) como fondo, y en modo oscuro
+   --pine se redefine como un verde claro pensado para texto, no para fondo.
+   Se corrige acá, en admin.css, sin tocar styles.css ni perfil.css. */
+body.dark-mode .header {
+  background: rgba(15, 19, 17, 0.92);
+}
+
+body.dark-mode .footer {
+  background: #0f1311;
+  border-top: 1px solid var(--line);
+}
+
+body.dark-mode .footer__brand .brand__name {
+  color: var(--pine);
 }
 
 @media (max-width: 620px) {
