@@ -17,6 +17,10 @@ CREATE TABLE usuario (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     apellido VARCHAR(150) NOT NULL,
+<<<<<<< Updated upstream:database/sigeru_dump.sql
+=======
+    direccion VARCHAR(150),
+>>>>>>> Stashed changes:src/data_base/sigeru_dump.sql
     email VARCHAR(150) NOT NULL UNIQUE,
     contraseña_hash VARCHAR(255) NOT NULL,
     salt VARCHAR(255) NOT NULL,
