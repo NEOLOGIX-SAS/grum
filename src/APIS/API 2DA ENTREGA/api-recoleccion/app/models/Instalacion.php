@@ -42,21 +42,18 @@ class Instalacion
     public function crear($datos)
     {
         $sql = "INSERT INTO instalacion_acopio_vertedero
-
-                (rut, tipo, direccion, latitud, longitud, fecha_creacion,)
-                VALUES (?, ?, ?, ?, ?, ?)";
+                (rut, tipo, direccion, latitud, longitud,)
+                VALUES (?, ?, ?, ?, ?,)";
 
         $stmt = $this->conexion->prepare($sql);
 
         $stmt->bind_param(
-             "ssssdddddss",
+             "sssdds",
             $datos["rut"],
             $datos["tipo"],
             $datos["direccion"],
             $datos["latitud"],
             $datos["longitud"],
-            $datos["fecha_creacion"],
-          
         );
 
         return $stmt->execute();
@@ -70,22 +67,21 @@ class Instalacion
                     direccion = ?,
                     latitud = ?,
                     longitud = ?,
-                    fecha_creacion = ?,
 
-                WHERE rut = ?";
+                 WHERE rut = ?";
 
         $stmt = $this->conexion->prepare($sql);
 
         $stmt->bind_param(
             
-            "sssdddddsss",
+            "sssdds",
 
             $datos["rut"],
             $datos["tipo"],
             $datos["direccion"],
             $datos["latitud"],
             $datos["longitud"],
-            $datos["fecha_creacion"],
+            $rut
       
         );
 
@@ -98,7 +94,7 @@ class Instalacion
     $sql = "DELETE FROM instalacion_acopio_vertedero  WHERE rut=?";
 
     $stmt = $this->conexion->prepare($sql);
-    $stmt->bind_param("s", $id);
+    $stmt->bind_param("s", $rut);
 
 
     return $stmt->execute();
