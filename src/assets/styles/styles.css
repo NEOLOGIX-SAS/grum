@@ -651,10 +651,10 @@ button {
 }
 
 .stat-card {
-  border: 1px solid var(--line-on-dark);
+  border: 3px solid var(--line-on-dark);
   border-radius: var(--radius-md);
   padding: var(--space-3);
-  background: rgba(220, 215, 201, 0.05);
+  background: rgba(8, 8, 8, 0.05);
 }
 
 .stat-card__value {
@@ -665,8 +665,8 @@ button {
 }
 
 .stat-card__label {
-  font-size: 0.85rem;
-  color: rgba(220, 215, 201, 0.72);
+  font-size: 1.15rem;
+  color: rgba(29, 28, 27, 0.72);
 }
 
 /* ---------- Cobertura ---------- */
