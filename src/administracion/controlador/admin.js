@@ -216,7 +216,7 @@
         id: `U-${String(userCounter).padStart(3, '0')}`,
         name: escapeHtml(document.getElementById('u-name').value.trim()),
         email: escapeHtml(document.getElementById('u-email').value.trim()),
-        barrio: document.getElementById('u-barrio').value,
+        barrio: escapeHtml(document.getElementById('u-barrio').value.trim()),
         active: true,
       });
       renderUsers();
@@ -394,7 +394,10 @@
       e.preventDefault();
       const crewId = document.getElementById('r-crew').value;
       const truckId = document.getElementById('r-truck').value;
-      if (!crewId || !truckId) return;
+      if (!crewId || !truckId) {
+        alert('Necesitás al menos una cuadrilla y un camión activos antes de crear una ruta.');
+        return;
+      }
 
       routeCounter += 1;
       state.routes.push({
@@ -503,6 +506,54 @@
     });
   }
 
+  // ---------- Sidebar: colapso a íconos (desktop) ----------
+  function initSidebarCollapse() {
+    const layout = document.getElementById('dashLayout');
+    const sidebar = document.getElementById('dashSidebar');
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    if (!layout || !sidebar || !collapseBtn) return;
+
+    function applyCollapsed(isCollapsed) {
+      sidebar.classList.toggle('is-collapsed', isCollapsed);
+      layout.classList.toggle('is-sidebar-collapsed', isCollapsed);
+      document.body.classList.toggle('sidebar-collapsed', isCollapsed);
+      collapseBtn.setAttribute('aria-expanded', String(!isCollapsed));
+    }
+
+    applyCollapsed(localStorage.getItem('sidebarCollapsed') === 'true');
+
+    collapseBtn.addEventListener('click', () => {
+      const isCollapsed = !sidebar.classList.contains('is-collapsed');
+      applyCollapsed(isCollapsed);
+      localStorage.setItem('sidebarCollapsed', isCollapsed);
+    });
+  }
+
+  // ---------- Sidebar: panel deslizante con overlay (mobile) ----------
+  function initSidebarMobile() {
+    const sidebar = document.getElementById('dashSidebar');
+    const toggle = document.getElementById('sidebarMobileToggle');
+    const overlay = document.getElementById('dashOverlay');
+    if (!sidebar || !toggle || !overlay) return;
+
+    function closeSidebar() {
+      sidebar.classList.remove('is-open');
+      overlay.classList.remove('is-visible');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('is-open');
+      overlay.classList.toggle('is-visible', isOpen);
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    overlay.addEventListener('click', closeSidebar);
+    sidebar.querySelectorAll('.dash__nav-item').forEach((btn) => {
+      btn.addEventListener('click', closeSidebar);
+    });
+  }
+
   // ---------- Menú móvil ----------
   function initMobileNav() {
     const toggle = document.getElementById('navToggle');
@@ -516,9 +567,15 @@
   }
 
   // ---------- Modo oscuro ----------
-  function toggleDarkMode() {
+  function updateThemeButtonLabel(btn) {
+    const isDark = document.body.classList.contains('dark-mode');
+    btn.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+  }
+
+  function toggleDarkMode(btn) {
     document.body.classList.toggle('dark-mode');
     localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    updateThemeButtonLabel(btn);
   }
 
   // ---------- Init ----------
@@ -526,7 +583,9 @@
     if (localStorage.getItem('darkMode') === 'true') {
       document.body.classList.add('dark-mode');
     }
-    document.getElementById('toggle-theme').addEventListener('click', toggleDarkMode);
+    const themeBtn = document.getElementById('toggle-theme');
+    updateThemeButtonLabel(themeBtn);
+    themeBtn.addEventListener('click', () => toggleDarkMode(themeBtn));
 
     renderAdminSummary();
 
@@ -546,5 +605,7 @@
     initRouteForm();
     initAccountMenu();
     initMobileNav();
+    initSidebarCollapse();
+    initSidebarMobile();
   });
 })();

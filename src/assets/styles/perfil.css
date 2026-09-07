@@ -481,7 +481,7 @@ body.dark-mode .card-form input,
 body.dark-mode .card-form select,
 body.dark-mode .card-form textarea {
   background-color: #1e1e1e;
-  color: #151111;
+  color: var(--pine);
   border: 1px solid #3a3a3a;
 }
 
