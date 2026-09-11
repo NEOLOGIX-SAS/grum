@@ -72,7 +72,7 @@ body.dark-mode {
   --paper: #1b201d;      /* fondo de tarjetas, header, sidebar */
   --line: #333b35;       /* bordes */
   --pine: #547a2f;       /* texto principal */
-  --moss: #589053;       /* texto secundario */
+  --moss: #80d879;       /* texto secundario */
   --leaf: #5cbf3a;       /* acento */
   --leaf-deep: #7fd15e;
   --cream: #1b201d;
@@ -294,7 +294,7 @@ body.dark-mode .empty-state {
   padding: 0 0.9rem;
   border: 1px solid rgba(44, 57, 48, 0.25);
   border-radius: var(--radius-sm);
-  background:   #fff;
+  background: #fff;
   color: var(--pine);
   font-size: 0.92rem;
   font-family: inherit;
