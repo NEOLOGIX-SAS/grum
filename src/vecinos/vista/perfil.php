@@ -1,3 +1,11 @@
+<?php
+// vista/perfil.php
+session_start();
+if (empty($_SESSION['usr_id']) || ($_SESSION['usr_rol'] ?? '') !== 'vecino') {
+  header('Location: ../controlador/signin.php');
+  exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="es-UY">
 
@@ -24,10 +32,7 @@
       <nav class="nav" id="nav">
         <div class="nav__links">
           <a href="../../inicio/vista/index.html">Servicios</a>
-          <a href="../../inicio/vista/index.html"">Cobertura</a>
-          <a href="../../inicio/vista/index.html"">Cobertura</a>
-
-        
+          <a href="../../inicio/vista/index.html">Cobertura</a>
         </div>
 
         <div class="account-menu" id="accountMenu">
@@ -40,19 +45,16 @@
           </button>
           <div class="account-menu__drop" id="accountDrop">
             <a href="../../inicio/vista/index.html">Volver al sitio</a>
-            <a href="#" id="logoutLink">Cerrar sesión</a>
+            <a href="../controlador/logout.php" id="logoutLink">Cerrar sesión</a>
           </div>
         </div>
-        <div class="account-menu" id="accountMenu">
-  
+
+        <button id="toggle-theme" class="btn btn--ghost" style="margin-right:0.3rem;">Modo oscuro</button>
+
+        <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+          <span></span>
+        </button>
       </nav>
-<div class="account-menu" id="accountMenu">
-  <button id="toggle-theme" class="btn btn--ghost" style="margin-right:0.3rem;">Modo oscuro </button>
-  
-      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
-        <span></span>
-      </button>
-    </div>
   </header>
 
   <main id="top">

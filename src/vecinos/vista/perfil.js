@@ -1,39 +1,33 @@
 // ===========================================================
-// GRUM — Mi cuenta · lógica en memoria (sin backend)
+// GRUM — Mi cuenta · conectado a la base de datos vía api/*.php
 // ===========================================================
 
 (function () {
   'use strict';
 
-  // ---------- Estado en memoria ----------
-  const state = {
-    user: {
-      name: 'Vecino1 perez',
-      email: 'Vecino1@correo.uy',
-      phone: '+598  00 000 000',
-      barrio: 'Pocitos',
-      address: 'Av. Brasil 2450',
-    },
-    prefs: {
-      email: true,
-      whatsapp: true,
-      reminder: false,
-      newsletter: false,
-    },
-    incidents: [
-      {
-        id: 'INC-1042',
-        type: 'Contenedor dañado',
-        barrio: 'Pocitos',
-        address: 'Av. Brasil y Ellauri',
-        description: 'El contenedor de la esquina tiene la tapa rota.',
-        date: '18/07/2026',
-        status: 'resuelto',
-      },
-    ],
+  const API = {
+    perfil: '../controlador/api/perfil.php',
+    preferencias: '../controlador/api/preferencias.php',
+    incidencias: '../controlador/api/incidencias.php',
   };
 
-  let incidentCounter = 1042;
+  const state = {
+    user: { name: '', email: '', phone: '', barrio: '', address: '' },
+    prefs: { email: false, whatsapp: false, reminder: false, newsletter: false },
+    incidents: [],
+  };
+
+  async function api(url, options) {
+    const res = await fetch(url, options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.success === false) {
+      if (res.status === 401) {
+        window.location.href = '../controlador/signin.php';
+      }
+      throw new Error(body.message || 'Error de red');
+    }
+    return body.data;
+  }
 
   // ---------- Utilidades ----------
   function initials(name) {
@@ -61,13 +55,13 @@
 
   // ---------- Header / sidebar ----------
   function renderUserSummary() {
-    const ini = initials(state.user.name);
+    const ini = initials(state.user.name || '?');
     document.getElementById('headerAvatar').textContent = ini;
     document.getElementById('sidebarAvatar').textContent = ini;
     document.getElementById('headerName').textContent = state.user.name;
     document.getElementById('sidebarName').textContent = state.user.name;
-    document.getElementById('sidebarBarrio').textContent = state.user.barrio;
-    document.getElementById('greetName').textContent = state.user.name.split(' ')[0];
+    document.getElementById('sidebarBarrio').textContent = state.user.barrio || '';
+    document.getElementById('greetName').textContent = (state.user.name || '').split(' ')[0];
   }
 
   // ---------- Navegación entre vistas ----------
@@ -91,25 +85,37 @@
   function fillProfileForm() {
     document.getElementById('p-name').value = state.user.name;
     document.getElementById('p-email').value = state.user.email;
-    document.getElementById('p-phone').value = state.user.phone;
-    document.getElementById('p-barrio').value = state.user.barrio;
-    document.getElementById('p-address').value = state.user.address;
+    document.getElementById('p-phone').value = state.user.phone || '';
+    if (state.user.barrio) document.getElementById('p-barrio').value = state.user.barrio;
+    document.getElementById('p-address').value = state.user.address || '';
   }
 
   function initProfileForm() {
     const form = document.getElementById('profileForm');
     const success = document.getElementById('profileSuccess');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      state.user.name = document.getElementById('p-name').value.trim() || state.user.name;
-      state.user.email = document.getElementById('p-email').value.trim();
-      state.user.phone = document.getElementById('p-phone').value.trim();
-      state.user.barrio = document.getElementById('p-barrio').value;
-      state.user.address = document.getElementById('p-address').value.trim();
 
-      renderUserSummary();
-      showSuccess(success);
+      const payload = {
+        name: document.getElementById('p-name').value.trim(),
+        email: document.getElementById('p-email').value.trim(),
+        phone: document.getElementById('p-phone').value.trim(),
+        barrio: document.getElementById('p-barrio').value,
+        address: document.getElementById('p-address').value.trim(),
+      };
+
+      try {
+        state.user = await api(API.perfil, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        renderUserSummary();
+        showSuccess(success);
+      } catch (err) {
+        alert('No se pudieron guardar los cambios: ' + err.message);
+      }
     });
   }
 
@@ -121,31 +127,42 @@
     document.getElementById('pref-newsletter').checked = state.prefs.newsletter;
   }
 
-
-
   function toggleDarkMode() {
-  document.body.classList.toggle('dark-mode');
-  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (localStorage.getItem('darkMode') === 'true') {
-    document.body.classList.add('dark-mode');
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
   }
-  document.getElementById('toggle-theme').addEventListener('click', toggleDarkMode);
-});
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark-mode');
+    }
+    document.getElementById('toggle-theme').addEventListener('click', toggleDarkMode);
+  });
 
   function initPrefsForm() {
     const form = document.getElementById('prefsForm');
     const success = document.getElementById('prefsSuccess');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      state.prefs.email = document.getElementById('pref-email').checked;
-      state.prefs.whatsapp = document.getElementById('pref-whatsapp').checked;
-      state.prefs.reminder = document.getElementById('pref-reminder').checked;
-      state.prefs.newsletter = document.getElementById('pref-newsletter').checked;
-      showSuccess(success);
+
+      const payload = {
+        email: document.getElementById('pref-email').checked,
+        whatsapp: document.getElementById('pref-whatsapp').checked,
+        reminder: document.getElementById('pref-reminder').checked,
+        newsletter: document.getElementById('pref-newsletter').checked,
+      };
+
+      try {
+        state.prefs = await api(API.preferencias, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        showSuccess(success);
+      } catch (err) {
+        alert('No se pudieron guardar las preferencias: ' + err.message);
+      }
     });
   }
 
@@ -166,8 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
     empty.classList.remove('is-visible');
 
     list.innerHTML = state.incidents
-      .slice()
-      .reverse()
       .map((inc) => {
         const step = statusStepIndex(inc.status);
         return `
@@ -190,36 +205,35 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('');
   }
 
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
   function initIncidentForm() {
     const form = document.getElementById('incidentForm');
     const success = document.getElementById('incidentSuccess');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      incidentCounter += 1;
 
-      const newIncident = {
-        id: `INC-${incidentCounter}`,
+      const payload = {
         type: document.getElementById('i-type').value,
-        barrio: escapeHtml(document.getElementById('i-barrio').value.trim()),
-        address: escapeHtml(document.getElementById('i-address').value.trim()),
-        description: escapeHtml(document.getElementById('i-description').value.trim()),
-        date: new Date().toLocaleDateString('es-UY'),
-        status: 'recibido',
+        barrio: document.getElementById('i-barrio').value.trim(),
+        address: document.getElementById('i-address').value.trim(),
+        description: document.getElementById('i-description').value.trim(),
       };
 
-      state.incidents.push(newIncident);
-      renderIncidents();
-      showSuccess(success);
-      form.reset();
+      try {
+        const nuevo = await api(API.incidencias, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        state.incidents.unshift(nuevo);
+        renderIncidents();
+        showSuccess(success);
+        form.reset();
 
-      window.setTimeout(() => window.__setActiveView('incidencias'), 900);
+        window.setTimeout(() => window.__setActiveView('incidencias'), 900);
+      } catch (err) {
+        alert('No se pudo enviar el reporte: ' + err.message);
+      }
     });
   }
 
@@ -239,11 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
         trigger.setAttribute('aria-expanded', 'false');
       }
     });
-
-    document.getElementById('logoutLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      window.location.href = 'index.html';
-    });
   }
 
   // ---------- Menú móvil (reutiliza el header de la landing) ----------
@@ -259,17 +268,31 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---------- Init ----------
-  document.addEventListener('DOMContentLoaded', () => {
-    renderUserSummary();
-    fillProfileForm();
-    fillPrefsForm();
-    renderIncidents();
-
+  document.addEventListener('DOMContentLoaded', async () => {
     initNav();
     initProfileForm();
     initPrefsForm();
     initIncidentForm();
     initAccountMenu();
     initMobileNav();
+
+    try {
+      const [perfil, prefs, incidencias] = await Promise.all([
+        api(API.perfil),
+        api(API.preferencias),
+        api(API.incidencias),
+      ]);
+
+      state.user = perfil;
+      state.prefs = prefs;
+      state.incidents = incidencias;
+
+      renderUserSummary();
+      fillProfileForm();
+      fillPrefsForm();
+      renderIncidents();
+    } catch (err) {
+      console.error('No se pudieron cargar los datos de la cuenta:', err);
+    }
   });
 })();
