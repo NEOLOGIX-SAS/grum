@@ -1,103 +1,14 @@
 /* ===========================================================
-   GRUM — Gestión de Residuos Urbanos de Montevideo
-   Landing page · styles.css
+   GRUM — Landing page
+   Lo compartido con el resto del sitio (tokens, reset, header,
+   botones, footer base) vive en ../../assets/styles/global.css.
+   Acá queda solo lo que es exclusivo de esta página: hero,
+   servicios, cómo funciona, impacto, cobertura, contacto,
+   footer extendido, botón flotante y animaciones al hacer scroll.
+   Cargar después de global.css.
    =========================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
-/* ---------- Tokens ---------- */
-:root {
-  /* Color — marca + acentos tomados del isologo */
-  --pine: #2c3930;        /* verde pino — marca, texto, fondos oscuros */
-  --pine-soft: #3a4a3e;   /* pino un poco más claro, para bordes sobre fondo oscuro */
-  --cream: #dcd7c9;       /* crema — marca, fondo principal claro */
-  --paper: #f4f2ec;       /* crema más claro — tarjetas, alternancia de secciones */
-  --leaf: #4e9a2a;        /* verde del camión del isologo — acento, CTAs */
-  --leaf-deep: #386f1d;   /* verde hoja oscurecido — hover / texto sobre crema */
-  --leaf-light: #a8df65;  /* verde claro del isologo — chips, resaltados suaves */
-  --moss: #5a6b60;        /* texto secundario, gris verdoso */
-  --line: rgba(44, 57, 48, 0.16);
-  --line-on-dark: rgba(220, 215, 201, 0.18);
-
-  /* Tipografía */
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-
-  /* Espaciado */
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2.5rem;
-  --space-5: 4rem;
-  --space-6: 6rem;
-  --space-7: 9rem;
-
-  /* Radios y sombras */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 26px;
-  --shadow-card: 0 4px 24px rgba(44, 57, 48, 0.08);
-  --shadow-pop: 0 12px 32px rgba(44, 57, 48, 0.18);
-
-  --container: 1160px;
-}
-
-/* ---------- Reset / base ---------- */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--font-body);
-  background: var(--cream);
-  color: var(--pine);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-ul {
-  list-style: none;
-}
-
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  color: var(--pine);
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.container {
-  width: 100%;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 var(--space-3);
-}
-
+/* ---------- Secciones ---------- */
 .section {
   padding: var(--space-6) 0;
   position: relative;
@@ -117,43 +28,21 @@ button {
   color: var(--cream);
 }
 
-.section--paper {
-  background: var(--paper);
-}
-
-/* ---------- Tipografía utilitaria ---------- */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--leaf-deep);
-  margin-bottom: var(--space-2);
-}
-
 .section--dark .eyebrow {
   color: var(--leaf-light);
 }
 
-/* marca de "parada de ruta": punto + línea punteada, antes de cada eyebrow */
-.eyebrow::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--leaf);
-  flex: none;
+.section--dark .btn--ghost {
+  border-color: var(--line-on-dark);
+  color: var(--cream);
 }
 
-.eyebrow::after {
-  content: '';
-  width: 40px;
-  height: 0;
-  border-top: 2px dashed currentColor;
-  opacity: 0.5;
+.section--dark .btn--ghost:hover {
+  border-color: var(--cream);
+}
+
+.section--paper {
+  background: var(--paper);
 }
 
 .section-head {
@@ -184,196 +73,6 @@ button {
 
 .text-mono {
   font-family: var(--font-mono);
-}
-
-/* ---------- Botones ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 46px;
-  padding: 0 1.5rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.92rem;
-  border: 1px solid transparent;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color .15s ease;
-  white-space: nowrap;
-}
-
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn--primary {
-  background: var(--pine);
-  color: var(--cream);
-}
-
-.btn--primary:hover {
-  background: #1e2922;
-}
-
-.btn--accent {
-  background: var(--leaf);
-  color: #fff;
-}
-
-.btn--accent:hover {
-  background: var(--leaf-deep);
-}
-
-.btn--ghost {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--pine);
-}
-
-.btn--ghost:hover {
-  border-color: var(--pine);
-}
-
-.section--dark .btn--ghost {
-  border-color: var(--line-on-dark);
-  color: var(--cream);
-}
-
-.section--dark .btn--ghost:hover {
-  border-color: var(--cream);
-}
-
-/* ---------- Header ---------- */
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: rgba(220, 215, 201, 0.88);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-  transition: box-shadow 0.2s ease;
-}
-
-.header.is-scrolled {
-  box-shadow: 0 2px 18px rgba(44, 57, 48, 0.1);
-}
-
-.header__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 76px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.brand__icon {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-
-.brand__name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--pine);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.nav__links {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.nav__links a {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--pine);
-  position: relative;
-  padding: 0.3rem 0;
-}
-
-.nav__links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 0;
-  height: 2px;
-  background: var(--leaf);
-  transition: width 0.2s ease;
-}
-
-.nav__links a:hover::after {
-  width: 100%;
-}
-
-.nav__toggle {
-  display: none;
-  background: none;
-  border: none;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav__toggle span,
-.nav__toggle span::before,
-.nav__toggle span::after {
-  content: '';
-  display: block;
-  width: 22px;
-  height: 2px;
-  background: var(--pine);
-  position: relative;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.nav__toggle span::before { position: absolute; top: -7px; }
-.nav__toggle span::after { position: absolute; top: 7px; }
-
-@media (max-width: 860px) {
-  .nav__links { display: none; }
-  .nav__toggle { display: flex; }
-
-  .header__cta { display: none; }
-
-  .nav.is-open .nav__links {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    background: var(--cream);
-    border-bottom: 1px solid var(--line);
-    padding: var(--space-2) var(--space-3) var(--space-3);
-  }
-
-  .nav.is-open .nav__links a {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .nav.is-open .header__cta {
-    display: inline-flex;
-    margin: var(--space-2) var(--space-3) var(--space-3);
-  }
 }
 
 /* ---------- Hero ---------- */
@@ -791,83 +490,7 @@ button {
   padding: var(--space-4);
 }
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-}
-
-@media (max-width: 500px) {
-  .form-row { grid-template-columns: 1fr; }
-}
-
-.field {
-  margin-bottom: var(--space-2);
-}
-
-.field label {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--moss);
-  margin-bottom: 0.4rem;
-}
-
-.field input,
-.field textarea {
-  width: 100%;
-  height: 44px;
-  padding: 0 0.9rem;
-  border: 1px solid rgba(44, 57, 48, 0.25);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: var(--pine);
-  font-size: 0.92rem;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.field textarea {
-  height: auto;
-  min-height: 110px;
-  padding: 0.7rem 0.9rem;
-  resize: vertical;
-}
-
-.field input:focus,
-.field textarea:focus {
-  border-color: var(--pine);
-  box-shadow: 0 0 0 3px rgba(44, 57, 48, 0.12);
-}
-
-.form-note {
-  font-size: 0.8rem;
-  color: var(--moss);
-  margin-top: var(--space-2);
-}
-
-.form-success {
-  display: none;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius-sm);
-  background: rgba(78, 154, 42, 0.12);
-  color: var(--leaf-deep);
-  font-size: 0.9rem;
-  margin-top: var(--space-2);
-}
-
-.form-success.is-visible { display: flex; }
-
-/* ---------- Footer ---------- */
-.footer {
-  background: var(--pine);
-  color: rgba(220, 215, 201, 0.85);
-  padding: var(--space-6) 0 var(--space-3);
-}
-
+/* ---------- Footer extendido ---------- */
 .footer__top {
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr 1fr;
@@ -909,19 +532,6 @@ button {
 }
 
 .footer__col a:hover { color: var(--leaf-light); }
-
-.footer__bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  padding-top: var(--space-3);
-  font-size: 0.82rem;
-  color: rgba(220, 215, 201, 0.55);
-}
-
-.footer__bottom a:hover { color: var(--leaf-light); }
 
 /* ---------- Botón flotante ---------- */
 .float-cta {
@@ -993,4 +603,40 @@ button {
     transform: none;
     transition: none;
   }
+}
+
+/* ---------- Modo oscuro (propio de la landing) ----------
+   No hay ningún botón de alternancia en index.html todavía;
+   se deja preparado para cuando se conecte, con su propio
+   swap de tokens (distinto del que usa el panel interno). */
+body.dark-mode {
+  --pine: #eef1ec;
+  --cream: #141815;
+  --paper: #1c211d;
+  --leaf: #5cbf3a;
+  --leaf-deep: #8fdc6a;
+  --leaf-light: #a8df65;
+  --moss: #a6b3a9;
+  --line: rgba(220, 215, 201, 0.14);
+  --line-on-dark: rgba(220, 215, 201, 0.18);
+}
+
+body.dark-mode .header {
+  background: rgba(20, 24, 21, 0.88);
+}
+
+body.dark-mode .footer__brand .brand__name {
+  color: var(--pine);
+}
+
+body.dark-mode .service-card__icon,
+body.dark-mode .contact-info__icon {
+  background: rgba(92, 191, 58, 0.18);
+}
+
+body.dark-mode .field input,
+body.dark-mode .field textarea {
+  background: #22271f;
+  color: var(--pine);
+  border-color: var(--line);
 }
