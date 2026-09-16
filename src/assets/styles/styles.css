@@ -664,7 +664,7 @@ button {
 .stat-card__value {
   font-family: var(--font-mono);
   font-size: clamp(1.9rem, 3vw, 2.4rem);
-  color: var(--leaf-light);
+     color: var(--leaf-light);
   margin-bottom: 0.3rem;
 }
 
