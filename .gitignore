@@ -1,2 +1,11 @@
-# primera versión de la landing page, remplazada por la página actual
-src/inicio/vista/old/
+# dentro de este archivo .gitignore, ubicamos todos los directorios u otros archivos los cuales no
+# queremos que añadan a la lista de cambios para hacerles commit. dicho de otra forma, oculta
+# aquellos archivos los cuales no queremos que se muestren en la lista de cambios del código.
+
+
+# directorios
+docs/
+
+
+# archivos
+#...
