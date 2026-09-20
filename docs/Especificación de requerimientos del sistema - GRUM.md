@@ -346,7 +346,7 @@ RF-USR-01. Registro de Usuarios
 * El Vecino es el único quien puede reportar las incidencias.  
 * Datos necesarios: motivo, descripción e ID del contenedor denunciado.  
 * Datos opcionales: foto de la incidencia.  
-* Datos generados por el sistema: ID, fecha y hora de creación, estado de la incidencia, ID del usuario quien lo reporta.  
+* Datos generados por el sistema: ID, fecha y hora de creación, estado de la incidencia, ID del usuario quien lo reporta, fecha y hora de resolución.  
 * Los motivos de la incidencia son: Rotura, Desborde, Basura fuera de lugar, Vandalizado, Otro.  
 * El sistema permitirá al usuario ubicar la incidencia por nombre de calle y esquina, en un mapa interactivo o indicando el ID del contenedor a denunciar.  
 * Los posibles estados de la incidencia son: Abierta, En curso, Resuelta, Cancelada.  
@@ -359,13 +359,14 @@ RF-USR-01. Registro de Usuarios
 * El sistema debe permitir la modificación y consulta de la incidencia.  
 * El sistema debe permitir al administrador cambiar el estado de una incidencia de “Abierta” o “En curso” a “Cancelada”.  
 * El sistema debe permitir al cuadrillero modificar el estado de la incidencia asignada a él únicamente a "Resuelta".  
+* Cuando el cuadrillero cambie el estado de la incidencia, el sistema debe guardar la fecha y hora de resolución.  
 * Los perfiles que pueden consultar la incidencia son el perfil de Vecino, el cuadrillero y el administrador.  
 * El sistema debe mostrar el estado actual de cualquier incidencia al administrador.  
 * El sistema debe mostrar al cuadrillero el estado actual de la incidencia que tenga asignada.  
   * El cuadrillero no puede ver otras incidencias que no tenga asignado.  
 * El perfil Vecino puede consultar información sobre las incidencias que el mismo usuario vecino reportó.  
 * El perfil Vecino no debe consultar la información contenida sobre otras incidencias que no fueron reportadas por él, pero sí puede consultar la cantidad de incidencias registradas totales en el sistema.  
-* El sistema debe permitir ordenar las incidencias por ID, motivo y estado.
+* El sistema debe permitir ordenar las incidencias por ID, motivo, estado, fecha y hora de creación y de resolución.
 
 
   RF-INC-03. Asignación de Incidencias a Cuadrilleros
