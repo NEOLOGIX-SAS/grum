@@ -4,7 +4,8 @@
 
 
 # directorios
-docs/
+graphify-out/
+.vscode/
 
 
 # archivos
