@@ -51,6 +51,51 @@ document.addEventListener('DOMContentLoaded', () => {
     revealEls.forEach((el) => observer.observe(el));
   }
 
+  // cifras, tipos de residuo y cronograma desde la API de la landing
+  const nombresDias = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
+  const formatoNum = new Intl.NumberFormat('es-UY');
+  const chipsTipos = document.getElementById('chipsTipos');
+  const cronograma = document.getElementById('cronograma');
+
+  const ponerCifra = (nombre, valor) => {
+    document.querySelectorAll(`[data-stat="${nombre}"]`).forEach((el) => {
+      el.textContent = valor;
+    });
+  };
+
+  const crearElemento = (etiqueta, clase, texto) => {
+    const el = document.createElement(etiqueta);
+    el.className = clase;
+    el.textContent = texto;
+    return el;
+  };
+
+  fetch('api/landing.php')
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
+    .then((datos) => {
+      ponerCifra('contenedores', formatoNum.format(datos.contenedores.funcionales));
+      ponerCifra('dias', datos.recoleccion.diasPorSemana);
+      ponerCifra('instalaciones', formatoNum.format(datos.instalaciones.total));
+      const { total, resueltas } = datos.incidencias;
+      if (total > 0) ponerCifra('resueltas', `${Math.round((resueltas / total) * 100)}%`);
+
+      // textContent evita inyectar HTML con valores que vienen de la base
+      Object.entries(datos.contenedores.porTipo).forEach(([tipo, cantidad]) => {
+        chipsTipos.appendChild(crearElemento('span', 'chip chip--on', `${tipo} · ${formatoNum.format(cantidad)}`));
+      });
+      datos.recoleccion.cronograma.forEach(({ tipoResiduo, dias }) => {
+        const fila = crearElemento('div', 'schedule-row', '');
+        fila.append(crearElemento('span', '', tipoResiduo), crearElemento('span', '', dias.map((d) => nombresDias[d]).join(' · ')));
+        cronograma.appendChild(fila);
+      });
+
+      if (!chipsTipos.children.length) chipsTipos.textContent = 'Todavía no hay contenedores en funcionamiento.';
+      if (!cronograma.children.length) cronograma.textContent = 'Todavía no hay recolecciones programadas.';
+    })
+    .catch(() => {
+      chipsTipos.textContent = cronograma.textContent = 'No pudimos cargar los datos en este momento.';
+    });
+
   /* ---------- Formulario de contacto (sin backend todavía) ---------- */
   const form = document.getElementById('contactForm');
   const success = document.getElementById('formSuccess');
