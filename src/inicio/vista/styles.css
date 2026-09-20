@@ -533,58 +533,6 @@
 
 .footer__col a:hover { color: var(--leaf-light); }
 
-/* ---------- Botón flotante ---------- */
-.float-cta {
-  position: fixed;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: 90;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: var(--pine);
-  color: var(--cream);
-  padding: 0.85rem 1.2rem;
-  border-radius: 999px;
-  box-shadow: var(--shadow-pop);
-  font-size: 0.86rem;
-  font-weight: 600;
-  border: none;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.float-cta:hover {
-  background: #1e2922;
-  transform: translateY(-2px);
-}
-
-.float-cta__icon {
-  flex: none;
-}
-
-.float-cta__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--leaf-light);
-  flex: none;
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .float-cta__dot { animation: none; }
-}
-
-@media (max-width: 600px) {
-  .float-cta__text { display: none; }
-  .float-cta { padding: 0.85rem; }
-}
-
 /* ---------- Reveal on scroll ---------- */
 [data-reveal] {
   opacity: 0;
