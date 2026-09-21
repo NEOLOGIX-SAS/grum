@@ -39,36 +39,21 @@
         <p class="card-sub">Registrate para acceder al sistema GRUM como vecino.</p>
       </div>
 
-      <form id="form_registro" action="../controlador/registro.php" method="POST">
+      <form id="form_registro" method="POST">
 
-        <!-- Nombre y apellido en fila -->
-        <div class="field-grid">
-          <div class="field">
-            <label for="usr_nombre">
-              <i class="ti ti-user" aria-hidden="true"></i>
-              Nombre
-            </label>
-            <input
-              type="text"
-              id="usr_nombre"
-              name="usr_nombre"
-              placeholder="Nombre"
-              required
-            />
-          </div>
-          <div class="field">
-            <label for="usr_apellido">
-              <i class="ti ti-user" aria-hidden="true"></i>
-              Apellido
-            </label>
-            <input
-              type="text"
-              id="usr_apellido"
-              name="usr_apellido"
-              placeholder="apellido"
-              required
-            />
-          </div>
+        <div class="field">
+          <label for="usr_nombre">
+            <i class="ti ti-user" aria-hidden="true"></i>
+            Nombre
+          </label>
+          <input
+            type="text"
+            id="usr_nombre"
+            name="usr_nombre"
+            placeholder="Tu nombre"
+            maxlength="100"
+            required
+          />
         </div>
 
         <div class="field">
@@ -87,32 +72,6 @@
         </div>
 
         <div class="field">
-          <label for="usr_telefono">
-            <i class="ti ti-phone" aria-hidden="true"></i>
-            Teléfono
-          </label>
-          <input
-            type="tel"
-            id="usr_telefono"
-            name="usr_telefono"
-            placeholder="introduzca su número celular"
-          />
-        </div>
-
-        <div class="field">
-          <label for="usr_direccion">
-            <i class="ti ti-map-pin" aria-hidden="true"></i>
-            Dirección
-          </label>
-          <input
-            type="text"
-            id="usr_direccion"
-            name="usr_direccion"
-            placeholder="Tu dirección"
-          />
-        </div>
-
-        <div class="field">
           <div class="field-row">
             <label for="usr_pass">
               <i class="ti ti-lock" aria-hidden="true"></i>
@@ -123,8 +82,10 @@
             type="password"
             id="usr_pass"
             name="usr_pass"
-            placeholder="Mínimo 6 caracteres"
-            minlength="6"
+            placeholder="Mínimo 12 caracteres"
+            minlength="12"
+            autocomplete="new-password"
+            title="Al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial"
             required
           />
         </div>
@@ -139,13 +100,11 @@
             id="usr_pass_confirm"
             name="usr_pass_confirm"
             placeholder="Repetí tu contraseña"
-            minlength="6"
+            minlength="12"
+            autocomplete="new-password"
             required
           />
         </div>
-
-        <!-- Campo oculto que define el rol del usuario -->
-        <input type="hidden" name="usr_rol" value="vecino" />
 
         <div class="terminos">
           <input type="checkbox" id="terminos" name="terminos" required />
@@ -153,6 +112,8 @@
             Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a>
           </label>
         </div>
+
+        <p class="form-error" id="errorMsg" role="alert"></p>
 
         <button type="submit" class="btn">
           <i class="ti ti-user-plus" aria-hidden="true"></i>
