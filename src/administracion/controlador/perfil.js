@@ -206,7 +206,7 @@
 
     document.getElementById('logoutLink').addEventListener('click', (e) => {
       e.preventDefault();
-      window.location.href = 'index.html';
+      window.location.href = '../../inicio/vista/index.php';
     });
   }
 
