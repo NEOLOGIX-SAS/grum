@@ -9,15 +9,6 @@
 </head>
 <body>
 
-<?php
-  // Si ya hay sesión iniciada, redirigir al dashboard
-  session_start();
-  if (isset($_SESSION['usr_email'])) {
-    header('location: ../index.php');
-    exit();
-  }
-?>
-
 <div class="layout">
 
   <!-- PANEL IZQUIERDO -->
@@ -64,12 +55,7 @@
       
     </div>
 
-    <!-- 
-      Formulario POST hacia la API de usuarios
-      Endpoint: ../api/usuarios.php/login
-      El método es POST para no exponer la contraseña en la URL
-    -->
-    <form id="form_login" action="../controlador/usuarios.php/login" method="POST">
+    <form id="form_login" method="POST">
 
       <div class="field">
         <label for="usr_email">
@@ -100,13 +86,11 @@
           name="usr_pass" 
           placeholder="••••••••" 
           autocomplete="current-password"
-          minlength="6"
           required
         />
       </div>
 
-
-      
+      <p class="form-error" id="errorMsg" role="alert"></p>
 
       <button type="submit" class="btn-main">
         <i class="ti ti-login"></i>
