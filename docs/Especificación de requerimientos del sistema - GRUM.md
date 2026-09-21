@@ -224,7 +224,8 @@ RF-USR-01. Registro de Usuarios
 
 * El sistema debe permitir filtrar y mostrar los contenedores que no estén asignados a ninguna ruta de recolección.  
 * El sistema debe permitir consultar, desde un contenedor, a qué ruta de recolección está asociado (si corresponde).  
-* La asignación de contenedores a una ruta se gestiona desde la creación (RF-RUT-01) y modificación (RF-RUT-02) de la ruta, respetando el mínimo y máximo de contenedores por ruta definidos.
+* La asignación de contenedores a una ruta se gestiona desde la creación (RF-RUT-01) y modificación (RF-RUT-02) de la ruta, respetando el mínimo y máximo de contenedores por ruta definidos.  
+* Un contenedor puede estar asignado a diferentes rutas de recolección.
 
 
   RF-CON-04. Advertencia de Contenedores
