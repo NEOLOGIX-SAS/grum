@@ -1,66 +1,61 @@
 <?php
-// controlador/api/perfil.php
-// GET  -> devuelve los datos del vecino logueado
-// POST -> actualiza esos datos
-
 require_once __DIR__ . '/bootstrap.php';
 
 $idUsuario = require_vecino_id();
 
-function usuarioToPerfil(array $u): array
+function obtenerPerfil(PDO $pdo, int $idUsuario): array
 {
-    return [
-        'name'    => trim($u['nombre'] . ' ' . $u['apellido']),
-        'email'   => $u['email'],
-        'phone'   => $u['numero_telefono'],
-        'barrio'  => $u['barrio'],
-        'address' => $u['direccion'],
-    ];
+    $consulta = $pdo->prepare(
+        "SELECT u.nombre, u.email, e.ci, DATE_FORMAT(e.vencimiento_carne_salud, '%d/%m/%Y') AS vencimientoCarne
+         FROM usuario u LEFT JOIN empleado e ON e.id_usuario = u.id_usuario
+         WHERE u.id_usuario = ?"
+    );
+    $consulta->execute([$idUsuario]);
+    $perfil = $consulta->fetch();
+
+    if (!$perfil) {
+        json_response(['success' => false, 'message' => 'Usuario no encontrado'], 404);
+    }
+    $perfil['esEmpleado'] = $perfil['ci'] !== null;
+    return $perfil;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $pdo->prepare('SELECT nombre, apellido, email, numero_telefono, direccion, barrio FROM usuario WHERE id_usuario = ?');
-    $stmt->execute([$idUsuario]);
-    $usuario = $stmt->fetch();
-
-    if (!$usuario) {
-        json_response(['success' => false, 'message' => 'Usuario no encontrado'], 404);
-    }
-
-    json_response(['success' => true, 'data' => usuarioToPerfil($usuario)]);
+    json_response(['success' => true, 'data' => obtenerPerfil($pdo, $idUsuario)]);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+    $actual = obtenerPerfil($pdo, $idUsuario);
 
-    $name    = trim($input['name'] ?? '');
-    $email   = trim($input['email'] ?? '');
-    $phone   = trim($input['phone'] ?? '');
-    $barrio  = trim($input['barrio'] ?? '');
-    $address = trim($input['address'] ?? '');
+    // el empleado solo puede cambiar su email: el nombre lo modifica un administrador
+    $nombre = $actual['esEmpleado'] ? $actual['nombre'] : trim($datos['nombre'] ?? '');
+    $email = trim($datos['email'] ?? '');
 
-    if ($name === '' || $email === '') {
-        json_response(['success' => false, 'message' => 'Nombre y email son obligatorios'], 400);
+    if (!nombreValido($nombre)) {
+        json_response(['success' => false, 'message' => 'El nombre solo puede tener letras y espacios.'], 400);
+    }
+    if (!emailValido($email)) {
+        json_response(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
     }
 
-    $partes    = explode(' ', $name, 2);
-    $nombre    = $partes[0];
-    $apellido  = $partes[1] ?? '';
+    try {
+        $pdo->prepare(
+            'UPDATE usuario SET nombre = ?, email = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_usuario = ?'
+        )->execute([$nombre, $email, $idUsuario, $idUsuario]);
+    } catch (PDOException $e) {
+        // 1062: el email ya lo tiene otra cuenta (clave única de la tabla usuario)
+        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+            json_response(['success' => false, 'message' => 'Ese correo ya está registrado en otra cuenta.'], 409);
+        }
+        error_log($e->getMessage());
+        json_response(['success' => false, 'message' => 'No se pudieron guardar los cambios.'], 500);
+    }
 
-    $stmt = $pdo->prepare('
-        UPDATE usuario
-        SET nombre = ?, apellido = ?, email = ?, numero_telefono = ?, direccion = ?, barrio = ?
-        WHERE id_usuario = ?
-    ');
-    $stmt->execute([$nombre, $apellido, $email, $phone, $address, $barrio, $idUsuario]);
+    $_SESSION['usr_nombre'] = $nombre;
+    $_SESSION['usr_email'] = $email;
 
-    $_SESSION['usr_nombre'] = trim($nombre . ' ' . $apellido);
-    $_SESSION['usr_email']  = $email;
-
-    json_response(['success' => true, 'data' => usuarioToPerfil([
-        'nombre' => $nombre, 'apellido' => $apellido, 'email' => $email,
-        'numero_telefono' => $phone, 'direccion' => $address, 'barrio' => $barrio,
-    ])]);
+    json_response(['success' => true, 'data' => obtenerPerfil($pdo, $idUsuario)]);
 }
 
 json_response(['success' => false, 'message' => 'Método no permitido'], 405);
