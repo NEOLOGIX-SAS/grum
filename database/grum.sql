@@ -68,9 +68,10 @@ CREATE TABLE administrador (
   es_raiz BOOLEAN DEFAULT FALSE NOT NULL,
   fecha_alta DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
   fecha_baja DATETIME NULL,
+  -- columna calculada: vale 1 solo para el raíz y nulo para el resto, así que al ser única no puede haber dos raíz
+  raiz_unica TINYINT AS (IF(es_raiz, 1, NULL)) STORED,
   PRIMARY KEY (id_usuario),
-  -- los nulos no chocan entre sí, así que solo puede haber un administrador raíz
-  UNIQUE KEY uq_administrador_raiz ((IF (es_raiz, 1, NULL))),
+  UNIQUE KEY uq_administrador_raiz (raiz_unica),
   CONSTRAINT fk_administrador_empleado FOREIGN KEY (id_usuario) REFERENCES empleado (id_usuario)
 );
 
@@ -190,7 +191,7 @@ CREATE TABLE camion (
   fecha_modificacion DATETIME NULL,
   id_usuario_modificacion INT UNSIGNED NULL,
   PRIMARY KEY (matricula),
-  CONSTRAINT ck_camion_matricula CHECK (REGEXP_LIKE(matricula, '^[A-Z]{3}[0-9]{4}$', 'c')),
+  CONSTRAINT ck_camion_matricula CHECK (matricula REGEXP '^[A-Z]{3}[0-9]{4}$'), -- acepta también minúsculas, así que la aplicación las pasa a mayúsculas antes de guardar
   CONSTRAINT ck_camion_carga CHECK (capacidad_carga > 0),
   CONSTRAINT ck_camion_tripulacion CHECK (capacidad_tripulacion > 0),
   CONSTRAINT ck_camion_combustible CHECK (capacidad_combustible > 0),
@@ -236,9 +237,11 @@ CREATE TABLE ruta_cuadrillero (
   id_ruta INT UNSIGNED NOT NULL,
   id_cuadrillero INT UNSIGNED NOT NULL,
   es_coordinador BOOLEAN DEFAULT FALSE NOT NULL,
+  -- columna calculada: vale 1 solo para el coordinador y nulo para el resto
+  coordinador_unico TINYINT AS (IF(es_coordinador, 1, NULL)) STORED,
   PRIMARY KEY (id_ruta, id_cuadrillero),
   -- solo un coordinador por ruta
-  UNIQUE KEY uq_ruta_coordinador (id_ruta, (IF (es_coordinador, 1, NULL))),
+  UNIQUE KEY uq_ruta_coordinador (id_ruta, coordinador_unico),
   CONSTRAINT fk_rc_ruta FOREIGN KEY (id_ruta) REFERENCES ruta (id_ruta),
   CONSTRAINT fk_rc_cuadrillero FOREIGN KEY (id_cuadrillero) REFERENCES cuadrillero (id_usuario)
 );
