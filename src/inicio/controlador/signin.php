@@ -34,6 +34,7 @@ session_regenerate_id(true);
 $_SESSION['usr_id'] = $usuario['id_usuario'];
 $_SESSION['usr_email'] = $usuario['email'];
 $_SESSION['usr_nombre'] = $usuario['nombre'];
+$_SESSION['ultima_actividad'] = time();
 // todo usuario entra primero como vecino, sea cual sea su rol de gestión
 $_SESSION['usr_rol'] = 'vecino';
 
