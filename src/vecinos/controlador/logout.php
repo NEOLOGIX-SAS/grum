@@ -1,7 +1,6 @@
 <?php
-// controlador/logout.php
 session_start();
 $_SESSION = [];
 session_destroy();
-header('Location: signin.php');
+header('Location: ../../inicio/vista/signin.html');
 exit();
