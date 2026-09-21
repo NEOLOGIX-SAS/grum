@@ -347,3 +347,13 @@ body {
     background: #2C3930;
   }
 }
+.form-error {
+  min-height: 1.2em;
+  margin-bottom: 0.75rem;
+  font-size: 13px;
+  color: #a3392b;
+}
+
+.form-error.form-ok {
+  color: #2C3930;
+}
