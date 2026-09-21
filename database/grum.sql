@@ -4,7 +4,7 @@ USE grum;
 
 -- tabla de usuario
 CREATE TABLE usuario (
-  id_usuario INT AUTO_INCREMENT UNSIGNED NOT NULL,
+  id_usuario INT UNSIGNED AUTO_INCREMENT NOT NULL,
   nombre VARCHAR(100) NOT NULL,
   email VARCHAR(254) NOT NULL,
   contrasenia_hash CHAR(64) NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE empleado (
 
 -- tabla de instalaciones
 CREATE TABLE instalacion (
-  id_instalacion INT AUTO_INCREMENT UNSIGNED NOT NULL,
+  id_instalacion INT UNSIGNED AUTO_INCREMENT NOT NULL,
   tipo ENUM('Vertedero', 'Centro de acopio') NOT NULL,
   nombre VARCHAR(100) NOT NULL,
   latitud DECIMAL(10, 7) NOT NULL,  -- decimal: 10 dígitos en total, 7 de ellos van después del punto: ejemplo 100.1234567
@@ -108,7 +108,7 @@ CREATE TABLE instalacion_tipo_residuo (
 
 -- tabla de tipo de maquinaria
 CREATE TABLE tipo_maquinaria (
-  id_tipo_maquinaria INT AUTO_INCREMENT UNSIGNED NOT NULL,
+  id_tipo_maquinaria INT UNSIGNED AUTO_INCREMENT NOT NULL,
   nombre VARCHAR(60) NOT NULL,
   PRIMARY KEY (id_tipo_maquinaria),
   UNIQUE KEY uq_tipo_maquinaria_nombre (nombre)
@@ -130,7 +130,7 @@ CREATE TABLE instalacion_maquinaria (
 -- tabla de contenedores
 -- id_ruta se enlaza a ruta con un ALTER al final porque ruta depende de incidencia y esta de contenedor
 CREATE TABLE contenedor (
-  id_contenedor INT AUTO_INCREMENT UNSIGNED NOT NULL,
+  id_contenedor INT UNSIGNED AUTO_INCREMENT NOT NULL,
   tipo_residuo ENUM('Orgánico', 'Reciclable', 'Mezclado') NOT NULL,
   latitud DECIMAL(10, 7) NOT NULL,
   longitud DECIMAL(10, 7) NOT NULL,
@@ -200,7 +200,7 @@ CREATE TABLE camion (
 
 -- tabla de rutas
 CREATE TABLE ruta (
-  id_ruta INT AUTO_INCREMENT UNSIGNED NOT NULL,
+  id_ruta INT UNSIGNED AUTO_INCREMENT NOT NULL,
   tipo ENUM('Recolección', 'Resolución de incidencia') NOT NULL,
   tipo_residuo ENUM('Orgánico', 'Reciclable', 'Mezclado') NOT NULL,
   fecha_hora_inicio DATETIME NOT NULL,
@@ -251,7 +251,7 @@ ALTER TABLE contenedor ADD CONSTRAINT fk_contenedor_ruta FOREIGN KEY (id_ruta) R
 INSERT INTO tipo_maquinaria (nombre) VALUES ('Compactador'), ('Pala'), ('Excavadora'), ('Prensa enfardadora'), ('Cinta transportadora'), ('Tolvas'), ('Clasificadores'), ('Autoelevador'), ('Grúa'), ('Equipos de lavado'), ('Balanza para camiones'), ('Equipos de monitoreo de gases'), ('Equipo de mantenimiento');
 
 -- se inserta el usuario administrador
-INSERT INTO usuario (nombre, email, contrasenia_hash, salt) VALUES ('Administrador Raíz', 'admin@grum.uy', 'e62b199bc4e5fd851ed144a5162f812f9bdc10cc27e9ff940b2f1b0073757d19', 'fDFnt00iGArq');
+INSERT INTO usuario (nombre, email, contrasenia_hash, salt) VALUES ('Administrador Raíz', 'admin@grum.uy', '73965af70f0de2b757c61d55c599b2eafc106ce9b01ea8f31d49c9d512d7ba9e', 'fDFnt00iGArq');
 -- email: admin@grum.uy
 -- contraseña: admin
 -- obtenemos el id que le asignó el motor al usuario creado
