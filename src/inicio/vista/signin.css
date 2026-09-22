@@ -17,6 +17,12 @@ body {
   background-image: url(https://upload.wikimedia.org/wikipedia/commons/0/0c/MontevideoFueUnaFiesta_07.jpg);
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
+}
+
+.signin-main {
+  flex: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
