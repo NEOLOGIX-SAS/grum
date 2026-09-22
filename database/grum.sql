@@ -129,7 +129,7 @@ CREATE TABLE instalacion_maquinaria (
 );
 
 -- tabla de contenedores
--- un contenedor puede estar en varias rutas: esa relación va en ruta_contenedor, no acá
+-- un contenedor puede estar en varias rutas, esa relación va en ruta_contenedor
 CREATE TABLE contenedor (
   id_contenedor INT UNSIGNED AUTO_INCREMENT NOT NULL,
   tipo_residuo ENUM('Orgánico', 'Reciclable', 'Mezclado') NOT NULL,
@@ -186,8 +186,7 @@ CREATE TABLE camion (
   fecha_modificacion DATETIME NULL,
   id_usuario_modificacion INT UNSIGNED NULL,
   PRIMARY KEY (matricula),
-  -- una ruta es la última ruta de a lo sumo un camión (los NULL no chocan entre sí)
-  UNIQUE KEY uq_camion_ultima_ruta (id_ruta_ultima),
+  UNIQUE KEY uq_camion_ultima_ruta (id_ruta_ultima),  -- una ruta es la última de un camión (los NULL no chocan entre sí)
   CONSTRAINT ck_camion_matricula CHECK (matricula REGEXP '^[A-Z]{3}[0-9]{4}$'), -- acepta también minúsculas, así que la aplicación las pasa a mayúsculas antes de guardar
   CONSTRAINT ck_camion_carga CHECK (capacidad_carga > 0),
   CONSTRAINT ck_camion_tripulacion CHECK (capacidad_tripulacion > 0),
@@ -243,7 +242,7 @@ CREATE TABLE ruta_cuadrillero (
   CONSTRAINT fk_rc_cuadrillero FOREIGN KEY (id_cuadrillero) REFERENCES cuadrillero (id_usuario)
 );
 
--- tabla de contenedores asignados a cada ruta, con su orden de visita
+-- tabla de contenedores asignados a cada ruta
 CREATE TABLE ruta_contenedor (
   id_ruta INT UNSIGNED NOT NULL,
   id_contenedor INT UNSIGNED NOT NULL,
@@ -256,7 +255,7 @@ CREATE TABLE ruta_contenedor (
   CONSTRAINT fk_rct_contenedor FOREIGN KEY (id_contenedor) REFERENCES contenedor (id_contenedor)
 );
 
--- se modifica camion con la clave a ruta; ya no hay más dependencias circulares que resolver
+-- se modifica camion con la clave a ruta
 ALTER TABLE camion ADD CONSTRAINT fk_camion_ruta_ultima FOREIGN KEY (id_ruta_ultima) REFERENCES ruta (id_ruta);
 
 -- se insertan los tipos de maquinarias
@@ -267,6 +266,6 @@ INSERT INTO usuario (nombre, email, contrasenia_hash, salt) VALUES ('Administrad
 -- email: admin@grum.uy
 -- contraseña: admin
 -- obtenemos el id que le asignó el motor al usuario creado
-SET @idRaiz = LAST_INSERT_ID();
+SET @idRaiz = LAST_INSERT_ID(); -- este debería ser ID = 1
 INSERT INTO empleado (id_usuario, ci, vencimiento_carne_salud) VALUES (@idRaiz, '00000000', '2099-12-31');
 INSERT INTO administrador (id_usuario, es_raiz) VALUES (@idRaiz, TRUE);
