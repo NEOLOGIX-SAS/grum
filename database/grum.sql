@@ -1,3 +1,4 @@
+-- versión: 5
 CREATE DATABASE IF NOT EXISTS grum CHARACTER SET utf8mb4; -- establece la distribución de carácteres a UTF-8, para tolerar los tíldes y caracteres especiales como Ñ
 USE grum;
 
@@ -11,6 +12,7 @@ CREATE TABLE usuario (
   salt CHAR(12) NOT NULL,
   estado ENUM('Activo', 'Suspendido', 'Eliminado') DEFAULT 'Activo' NOT NULL, -- enum: tipo de dato que puede tener diferentes opciones. en este caso: activo, suspendido, eliminado
   fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  fecha_ultimo_acceso DATETIME NULL,
   fecha_baja DATETIME NULL,
   cambio_clave_pendiente BOOLEAN DEFAULT FALSE NOT NULL,
   fecha_modificacion DATETIME NULL,
