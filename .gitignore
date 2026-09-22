@@ -4,9 +4,10 @@
 
 
 # directorios
-graphify-out/
 .vscode/
-docs/diagrama de la base de datoss.zip
+graphify-out/
+
 
 # archivos
-#...
+docs/diagrama de la base de datoss.zip
+docs/**/*.xml
