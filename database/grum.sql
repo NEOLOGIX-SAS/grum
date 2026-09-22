@@ -129,7 +129,7 @@ CREATE TABLE instalacion_maquinaria (
 );
 
 -- tabla de contenedores
--- id_ruta se enlaza a ruta con un ALTER al final porque ruta depende de incidencia y esta de contenedor
+-- un contenedor puede estar en varias rutas: esa relación va en ruta_contenedor, no acá
 CREATE TABLE contenedor (
   id_contenedor INT UNSIGNED AUTO_INCREMENT NOT NULL,
   tipo_residuo ENUM('Orgánico', 'Reciclable', 'Mezclado') NOT NULL,
@@ -141,17 +141,12 @@ CREATE TABLE contenedor (
   fecha_alta DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   fecha_baja DATETIME NULL,
   fecha_ultima_recogida DATETIME NULL,
-  id_ruta INT UNSIGNED NULL,
-  orden SMALLINT UNSIGNED NULL,
   fecha_modificacion DATETIME NULL,
   id_usuario_modificacion INT UNSIGNED NULL,
   PRIMARY KEY (id_contenedor),
-  UNIQUE KEY uq_contenedor_ruta_orden (id_ruta, orden),
   CONSTRAINT ck_contenedor_latitud CHECK (latitud BETWEEN -90 AND 90),
   CONSTRAINT ck_contenedor_longitud CHECK (longitud BETWEEN -180 AND 180),
   CONSTRAINT ck_contenedor_capacidad CHECK (capacidad_total > 0),
-  CONSTRAINT ck_contenedor_orden CHECK (orden > 0),
-  CONSTRAINT ck_contenedor_ruta_orden CHECK ((id_ruta IS NULL) = (orden IS NULL)),
   CONSTRAINT fk_contenedor_modificador FOREIGN KEY (id_usuario_modificacion) REFERENCES usuario (id_usuario)
 );
 
@@ -191,6 +186,8 @@ CREATE TABLE camion (
   fecha_modificacion DATETIME NULL,
   id_usuario_modificacion INT UNSIGNED NULL,
   PRIMARY KEY (matricula),
+  -- una ruta es la última ruta de a lo sumo un camión (los NULL no chocan entre sí)
+  UNIQUE KEY uq_camion_ultima_ruta (id_ruta_ultima),
   CONSTRAINT ck_camion_matricula CHECK (matricula REGEXP '^[A-Z]{3}[0-9]{4}$'), -- acepta también minúsculas, así que la aplicación las pasa a mayúsculas antes de guardar
   CONSTRAINT ck_camion_carga CHECK (capacidad_carga > 0),
   CONSTRAINT ck_camion_tripulacion CHECK (capacidad_tripulacion > 0),
@@ -246,9 +243,21 @@ CREATE TABLE ruta_cuadrillero (
   CONSTRAINT fk_rc_cuadrillero FOREIGN KEY (id_cuadrillero) REFERENCES cuadrillero (id_usuario)
 );
 
--- se modifican tablas existentes con claves para apuntarlas
+-- tabla de contenedores asignados a cada ruta, con su orden de visita
+CREATE TABLE ruta_contenedor (
+  id_ruta INT UNSIGNED NOT NULL,
+  id_contenedor INT UNSIGNED NOT NULL,
+  orden SMALLINT UNSIGNED NOT NULL,
+  PRIMARY KEY (id_ruta, id_contenedor),
+  -- dos contenedores de la misma ruta no pueden compartir el mismo orden
+  UNIQUE KEY uq_ruta_contenedor_orden (id_ruta, orden),
+  CONSTRAINT ck_ruta_contenedor_orden CHECK (orden > 0),
+  CONSTRAINT fk_rct_ruta FOREIGN KEY (id_ruta) REFERENCES ruta (id_ruta),
+  CONSTRAINT fk_rct_contenedor FOREIGN KEY (id_contenedor) REFERENCES contenedor (id_contenedor)
+);
+
+-- se modifica camion con la clave a ruta; ya no hay más dependencias circulares que resolver
 ALTER TABLE camion ADD CONSTRAINT fk_camion_ruta_ultima FOREIGN KEY (id_ruta_ultima) REFERENCES ruta (id_ruta);
-ALTER TABLE contenedor ADD CONSTRAINT fk_contenedor_ruta FOREIGN KEY (id_ruta) REFERENCES ruta (id_ruta);
 
 -- se insertan los tipos de maquinarias
 INSERT INTO tipo_maquinaria (nombre) VALUES ('Compactador'), ('Pala'), ('Excavadora'), ('Prensa enfardadora'), ('Cinta transportadora'), ('Tolvas'), ('Clasificadores'), ('Autoelevador'), ('Grúa'), ('Equipos de lavado'), ('Balanza para camiones'), ('Equipos de monitoreo de gases'), ('Equipo de mantenimiento');
