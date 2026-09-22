@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neologix — Iniciar sesión</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="../../assets/styles/signin.css" />
+  <link rel="stylesheet" href="signin.css" />
+  <link rel="stylesheet" href="../../assets/styles/footer.css" />
 </head>
 <body>
 
+<main class="signin-main">
 <div class="layout">
 
   <!-- PANEL IZQUIERDO -->
@@ -107,12 +109,15 @@
     <div class="createaccount">
   <p class="footer-text">
     
-  ¿No tenés cuenta? <a href="../../inicio/vista/registro.html">Crear cuenta</a>
+  ¿No tenés cuenta? <a href="registro.php">Crear cuenta</a>
 </p>
 </div>
   </div>
 
 </div>
+</main>
+
+<?php include __DIR__ . '/../../modules/footer.php'; ?>
 
 <script src="../controlador/signin.js"></script>
 

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neologix — Crear cuenta</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="../../assets/styles/registro.css" />
+  <link rel="stylesheet" href="registro.css" />
+  <link rel="stylesheet" href="../../assets/styles/footer.css" />
 </head>
 <body>
 
@@ -17,7 +18,7 @@
       </a>
       <div class="brand">
         <div class="brand-isotipo">
-          <img src="../../componentes/logos/grum/isotipo.png" alt="Neologix isotipo" class="brand-isotipo" />
+          <img src="../../assets/images/grum_logos/isotipo_monocromatico_invertido.png" alt="Neologix isotipo" class="brand-isotipo" />
        
         </div>
       
@@ -25,7 +26,7 @@
       
       </div>
       <div class="header-right">
-        ¿Ya tenés cuenta? <a href="signin.html">Iniciá sesión</a>
+        ¿Ya tenés cuenta? <a href="signin.php">Iniciá sesión</a>
       </div>
     </div>
   </header>
@@ -129,6 +130,8 @@
 
     </div>
   </main>
+
+  <?php include __DIR__ . '/../../modules/footer.php'; ?>
 
 <script src="../controlador/registro.js"></script>
 

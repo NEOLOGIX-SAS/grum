@@ -10,6 +10,7 @@
   <link rel="icon" type="image/png" href="../../assets/images/grum_logos/isotipotransparente.png" />
   <link rel="stylesheet" href="../../assets/styles/global.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../../assets/styles/footer.css" />
   <noscript>
     <style>
       [data-reveal] {
@@ -37,7 +38,7 @@
           <a href="#cobertura">Cobertura</a>
           <a href="#contacto">Contacto</a>
         </div>
-        <a href="signin.html" class="btn btn--primary header__cta">Iniciar sesión</a>
+        <a href="signin.php" class="btn btn--primary header__cta">Iniciar sesión</a>
       </nav>
 
       <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
@@ -368,49 +369,7 @@
 
   </main>
 
-  <!-- ===================== FOOTER ===================== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__top">
-        <div class="footer__brand">
-          <div class="brand">
-            <img src="assets/grum-icon.png" alt="GRUM" class="brand__icon" />
-            <span class="brand__name">GRUM</span>
-          </div>
-          <p class="footer__desc">Gestión de Residuos Urbanos de Montevideo. Recolección, clasificación y disposición
-            con impacto positivo en la ciudad.</p>
-        </div>
-
-        <div class="footer__col">
-          <h4>Servicios</h4>
-          <a href="#servicios">Recolección domiciliaria</a>
-          <a href="#servicios">Contenedores diferenciados</a>
-          <a href="#servicios">Reciclaje y valorización</a>
-          <a href="#servicios">Grandes generadores</a>
-        </div>
-
-        <div class="footer__col">
-          <h4>GRUM</h4>
-          <a href="#como-funciona">Cómo funciona</a>
-          <a href="#cobertura">Cobertura</a>
-          <a href="#impacto">Impacto</a>
-          <a href="#contacto">Contacto</a>
-        </div>
-
-        <div class="footer__col">
-          <h4>Contacto</h4>
-          <a href="mailto:contacto@grum.uy">contacto@grum.uy</a>
-          <a href="tel:08004786">0800 4786</a>
-          <a href="#" target="_blank" rel="noopener">Instagram</a>
-        </div>
-      </div>
-
-      <div class="footer__bottom">
-        <span>© 2026 GRUM — Gestión de Residuos Urbanos de Montevideo.</span>
-        <a href="#">Política de privacidad</a>
-      </div>
-    </div>
-  </footer>
+  <?php include __DIR__ . '/../../modules/footer.php'; ?>
 
   <script src="../controlador/script.js"></script>
 </body>
