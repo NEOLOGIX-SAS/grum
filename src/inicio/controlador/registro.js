@@ -45,10 +45,10 @@ formRegistro.addEventListener('submit', async (event) => {
   try {
     const res = await fetch('../controlador/registro.php', { method: 'POST', body: new FormData(formRegistro) });
     const respuesta = await res.json();
-    mostrarMsg(respuesta.mensaje, respuesta.ok);
+    mostrarMsg(respuesta.message, respuesta.success);
 
-    if (respuesta.ok) {
-      setTimeout(() => { window.location.href = 'signin.html'; }, 1500);
+    if (respuesta.success) {
+      setTimeout(() => { window.location.href = 'signin.php'; }, 1500);
     }
   } catch (error) {
     mostrarMsg('No se pudo conectar con el servidor.');

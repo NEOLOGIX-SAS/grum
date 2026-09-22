@@ -1,24 +1,10 @@
 <?php
-header('Content-Type: application/json; charset=UTF-8');
+require_once __DIR__ . '/../../../scripts/respuesta.php';
+exigirMetodo('GET');
 header('Cache-Control: public, max-age=60');
-
-function responder(array $datos, int $codigo = 200): void
-{
-    http_response_code($codigo);
-    echo json_encode($datos, JSON_UNESCAPED_UNICODE);
-    exit();
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    responder(['error' => 'Método no permitido'], 405);
-}
+require_once __DIR__ . '/../../../scripts/database_connection.php';
 
 try {
-    $bd = new PDO('mysql:host=localhost;dbname=grum;charset=utf8mb4', 'root', '', [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]);
-
     // contenedores desplegados y en funcionamiento: los de repuesto no cuentan
     $contenedores = $bd->query(
         "SELECT tipo_residuo, COUNT(*) FROM contenedor
@@ -43,7 +29,7 @@ try {
     )->fetchAll();
 } catch (PDOException $e) {
     error_log($e->getMessage());
-    responder(['error' => 'No se pudo consultar la base de datos'], 500);
+    responderJson(['success' => false, 'message' => 'No se pudo consultar la base de datos'], 500);
 }
 
 $diasPorTipo = [];
@@ -58,7 +44,7 @@ foreach ($diasPorTipo as $tipoResiduo => $lista) {
     $cronograma[] = ['tipoResiduo' => $tipoResiduo, 'dias' => $lista];
 }
 
-responder([
+responderJson(['success' => true, 'data' => [
     'contenedores' => [
         'funcionales' => (int) array_sum($contenedores),
         'porTipo' => (object) array_map('intval', $contenedores)
@@ -75,4 +61,4 @@ responder([
         'diasPorSemana' => count($diasTotales),
         'cronograma' => $cronograma
     ]
-]);
+]]);

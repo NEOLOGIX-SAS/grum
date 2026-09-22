@@ -71,7 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fetch('api/landing.php')
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
-    .then((datos) => {
+    .then((respuesta) => {
+      const datos = respuesta.data;
       ponerCifra('contenedores', formatoNum.format(datos.contenedores.funcionales));
       ponerCifra('dias', datos.recoleccion.diasPorSemana);
       ponerCifra('instalaciones', formatoNum.format(datos.instalaciones.total));

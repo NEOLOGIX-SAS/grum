@@ -1,11 +1,15 @@
 <?php
-require_once __DIR__ . '/base.php';
+require_once __DIR__ . '/../../scripts/respuesta.php';
+exigirMetodo('POST');
+require_once __DIR__ . '/../../scripts/database_connection.php';
+require_once __DIR__ . '/../../scripts/seguridad.php';
+require_once __DIR__ . '/../../scripts/sesion.php';
 
 $email = trim($_POST['usr_email'] ?? '');
 $clave = $_POST['usr_pass'] ?? '';
 
 if ($email === '' || $clave === '') {
-    responder(false, 'Completá todos los campos para continuar.', 400);
+    responderJson(['success' => false, 'message' => 'Completá todos los campos para continuar.'], 400);
 }
 
 try {
@@ -16,26 +20,19 @@ try {
     $usuario = $consulta->fetch();
 } catch (PDOException $e) {
     error_log($e->getMessage());
-    responder(false, 'No se pudo iniciar sesión, intentá de nuevo.', 500);
+    responderJson(['success' => false, 'message' => 'No se pudo iniciar sesión, intentá de nuevo.'], 500);
 }
 
 // mismo mensaje si el usuario no existe o la clave no coincide, para no revelar qué emails están registrados
 if (!$usuario || !hash_equals($usuario['contrasenia_hash'], hashClave($clave, $usuario['salt']))) {
-    responder(false, 'Email o contraseña incorrectos.', 401);
+    responderJson(['success' => false, 'message' => 'Email o contraseña incorrectos.'], 401);
 }
 
 if ($usuario['estado'] !== 'Activo') {
-    responder(false, 'La cuenta está suspendida o dada de baja.', 403);
+    responderJson(['success' => false, 'message' => 'La cuenta está suspendida o dada de baja.'], 403);
 }
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-session_start();
-session_regenerate_id(true);
-$_SESSION['usr_id'] = $usuario['id_usuario'];
-$_SESSION['usr_email'] = $usuario['email'];
-$_SESSION['usr_nombre'] = $usuario['nombre'];
-$_SESSION['ultima_actividad'] = time();
 // todo usuario entra primero como vecino, sea cual sea su rol de gestión
-$_SESSION['usr_rol'] = 'vecino';
+abrirSesion($usuario['id_usuario'], $usuario['email'], $usuario['nombre'], 'vecino');
 
-responder(true, 'Sesión iniciada.');
+responderJson(['success' => true, 'message' => 'Sesión iniciada.']);

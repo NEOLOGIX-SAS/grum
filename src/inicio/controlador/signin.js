@@ -21,10 +21,10 @@ formLogin.addEventListener('submit', async (event) => {
     const res = await fetch('../controlador/signin.php', { method: 'POST', body: new FormData(formLogin) });
     const respuesta = await res.json();
 
-    if (respuesta.ok) {
+    if (respuesta.success) {
       window.location.href = '../../vecinos/vista/perfil.php';
     } else {
-      errorMsg.textContent = respuesta.mensaje;
+      errorMsg.textContent = respuesta.message;
     }
   } catch (error) {
     errorMsg.textContent = 'No se pudo conectar con el servidor.';
