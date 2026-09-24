@@ -1,9 +1,8 @@
 <?php
-// controlador/signin.php
 session_start();
 require_once __DIR__ . '/conexion.php';
 
-// Si ya hay sesión de vecino iniciada, redirigir al dashboard
+// Todo usuario registrado inicia sesión en la interfaz de Vecino
 if (isset($_SESSION['usr_id']) && ($_SESSION['usr_rol'] ?? '') === 'vecino') {
   header('Location: ../vista/perfil.php');
   exit();
@@ -18,24 +17,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if ($email === '' || $pass === '') {
     $errorMsg = 'Completá todos los campos para continuar.';
   } else {
-    // Solo pueden loguearse acá los usuarios que son vecinos
     $stmt = $pdo->prepare("
-      SELECT u.id_usuario, u.nombre, u.apellido, u.email, u.contraseña_hash, u.salt
-      FROM usuario u
-      INNER JOIN vecino v ON v.id_usuario = u.id_usuario
-      WHERE u.email = ?
+      SELECT id_usuario, nombre, email, contrasenia_hash, salt, estado
+      FROM usuario
+      WHERE email = ?
       LIMIT 1
     ");
     $stmt->execute([$email]);
     $usuario = $stmt->fetch();
 
-    if (!$usuario || !password_verify($pass . $usuario['salt'], $usuario['contraseña_hash'])) {
+    $hashCalculado = $usuario ? hash('sha256', $pass . $usuario['salt']) : '';
+
+    if (!$usuario || !hash_equals($usuario['contrasenia_hash'], $hashCalculado)) {
       $errorMsg = 'Email o contraseña incorrectos.';
+    } elseif ($usuario['estado'] !== 'Activo') {
+      $errorMsg = 'La cuenta no está activa.';
     } else {
-      $_SESSION['usr_id']    = $usuario['id_usuario'];
-      $_SESSION['usr_email'] = $usuario['email'];
-      $_SESSION['usr_nombre'] = trim($usuario['nombre'] . ' ' . $usuario['apellido']);
-      $_SESSION['usr_rol']   = 'vecino';
+      session_regenerate_id(true);
+      $_SESSION['usr_id']     = (int) $usuario['id_usuario'];
+      $_SESSION['usr_email']  = $usuario['email'];
+      $_SESSION['usr_nombre'] = $usuario['nombre'];
+      $_SESSION['usr_rol']    = 'vecino';
 
       header('Location: ../vista/perfil.php');
       exit();
@@ -133,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
           </div>
           <input type="password" id="usr_pass" name="usr_pass" placeholder="••••••••" autocomplete="current-password"
-            minlength="6" required />
+            minlength="1" required />
         </div>
 
 

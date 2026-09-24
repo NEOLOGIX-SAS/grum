@@ -3,7 +3,7 @@
 class Database
 {
     private static $host = "localhost";
-    private static $database = "sigeru";
+    private static $database = "grum";
     private static $usuario = "root";
     private static $password = "";
 

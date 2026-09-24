@@ -1,9 +1,7 @@
 <?php
-// controlador/conexion.php
-// Misma base y credenciales que src/inicio/controlador/conexion.php
 
 $host = 'localhost';
-$dbname = 'sigeru';
+$dbname = 'grum';
 $username = 'root';
 $password = '';
 
