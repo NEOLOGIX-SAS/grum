@@ -1,6 +1,6 @@
 <?php
-session_start();
-$_SESSION = [];
-session_destroy();
-header('Location: ../../inicio/vista/signin.html');
+require_once __DIR__ . '/../../scripts/sesion.php';
+
+cerrarSesion();
+header('Location: ../../inicio/vista/signin.php');
 exit();
