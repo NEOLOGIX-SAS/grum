@@ -6,9 +6,10 @@
 # directorios
 .vscode/
 graphify-out/
+src/graphify-out/
 docs/con*/
 
 
 # archivos
-docs/diagrama de la base de datoss.zip
+docs/(Obsoleto) diagrama de la base de datos.zip
 docs/**/*.xml
