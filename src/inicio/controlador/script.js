@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // cifras, tipos de residuo y cronograma desde la API de la landing
-  const nombresDias = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
   const formatoNum = new Intl.NumberFormat('es-UY');
   const chipsTipos = document.getElementById('chipsTipos');
   const cronograma = document.getElementById('cronograma');
@@ -72,7 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fetch('api/landing.php')
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
-    .then((datos) => {
+    .then((respuesta) => {
+      const datos = respuesta.data;
       ponerCifra('contenedores', formatoNum.format(datos.contenedores.funcionales));
       ponerCifra('dias', datos.recoleccion.diasPorSemana);
       ponerCifra('instalaciones', formatoNum.format(datos.instalaciones.total));
@@ -85,7 +85,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       datos.recoleccion.cronograma.forEach(({ tipoResiduo, dias }) => {
         const fila = crearElemento('div', 'schedule-row', '');
-        fila.append(crearElemento('span', '', tipoResiduo), crearElemento('span', '', dias.map((d) => nombresDias[d]).join(' · ')));
+        // las tres primeras letras del día bastan como abreviatura: Lun, Mar, Mié, Jue, Vie, Sáb, Dom
+        fila.append(crearElemento('span', '', tipoResiduo), crearElemento('span', '', dias.map((d) => d.slice(0, 3)).join(' · ')));
         cronograma.appendChild(fila);
       });
 

@@ -1,133 +1,158 @@
-// ===========================================================
-// GRUM — Mi cuenta · conectado a la base de datos vía api/*.php
-// ===========================================================
-
 (function () {
   'use strict';
 
   const API = {
     perfil: '../controlador/api/perfil.php',
-    preferencias: '../controlador/api/preferencias.php',
+    clave: '../controlador/api/clave.php',
     incidencias: '../controlador/api/incidencias.php',
   };
+  const URL_LOGIN = '../../inicio/vista/signin.html';
 
-  const state = {
-    user: { name: '', email: '', phone: '', barrio: '', address: '' },
-    prefs: { email: false, whatsapp: false, reminder: false, newsletter: false },
-    incidents: [],
-  };
+  // estados de la incidencia: clase del chip y paso de la barra de avance
+  const CLASE_ESTADO = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
+  const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
 
-  async function api(url, options) {
-    const res = await fetch(url, options);
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok || body.success === false) {
-      if (res.status === 401) {
-        window.location.href = '../controlador/signin.php';
-      }
-      throw new Error(body.message || 'Error de red');
+  let datosPerfil = {};
+  let listaIncidencias = [];
+
+  async function llamarApi(url, opciones) {
+    const res = await fetch(url, opciones);
+    const cuerpo = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      window.location.href = URL_LOGIN;
     }
-    return body.data;
+    if (!res.ok || cuerpo.success === false) {
+      throw new Error(cuerpo.message || 'Error de red');
+    }
+    return cuerpo.data;
   }
 
+  const enviarJson = (url, datos) =>
+    llamarApi(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos),
+    });
+
   // ---------- Utilidades ----------
-  function initials(name) {
-    return name
+  const iniciales = (nombre) =>
+    nombre
       .split(' ')
       .filter(Boolean)
       .slice(0, 2)
-      .map((w) => w[0].toUpperCase())
+      .map((palabra) => palabra[0].toUpperCase())
       .join('');
-  }
 
-  function showSuccess(el) {
+  // los textos vienen de la base y se muestran dentro de HTML: se escapan para evitar XSS
+  const escapar = (texto) =>
+    String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  function mostrarExito(el) {
     el.classList.add('is-visible');
-    window.clearTimeout(el._hideTimer);
-    el._hideTimer = window.setTimeout(() => el.classList.remove('is-visible'), 3200);
+    window.clearTimeout(el._temporizador);
+    el._temporizador = window.setTimeout(() => el.classList.remove('is-visible'), 3200);
   }
 
-  function statusLabel(status) {
-    return { recibido: 'Recibido', revision: 'En revisión', resuelto: 'Resuelto' }[status] || status;
+  function formatoTiempo(minutos) {
+    if (minutos === null) return '';
+    if (minutos < 60) return `${minutos} min`;
+    if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
+    return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
   }
 
-  function statusStepIndex(status) {
-    return { recibido: 1, revision: 2, resuelto: 3 }[status] || 1;
-  }
+  // mismas reglas que el registro: 12 caracteres o más, con minúscula, mayúscula, número y carácter especial
+  const claveValida = (clave) =>
+    clave.length >= 12 && /\p{Ll}/u.test(clave) && /\p{Lu}/u.test(clave) && /[0-9]/.test(clave) && /[^\p{L}\p{N}]/u.test(clave);
 
   // ---------- Header / sidebar ----------
-  function renderUserSummary() {
-    const ini = initials(state.user.name || '?');
-    document.getElementById('headerAvatar').textContent = ini;
-    document.getElementById('sidebarAvatar').textContent = ini;
-    document.getElementById('headerName').textContent = state.user.name;
-    document.getElementById('sidebarName').textContent = state.user.name;
-    document.getElementById('sidebarBarrio').textContent = state.user.barrio || '';
-    document.getElementById('greetName').textContent = (state.user.name || '').split(' ')[0];
+  function pintarResumenUsuario() {
+    const nombre = datosPerfil.nombre || '';
+    document.getElementById('headerAvatar').textContent = iniciales(nombre);
+    document.getElementById('sidebarAvatar').textContent = iniciales(nombre);
+    document.getElementById('headerName').textContent = nombre;
+    document.getElementById('sidebarName').textContent = nombre;
+    document.getElementById('sidebarEmail').textContent = datosPerfil.email || '';
+    document.getElementById('greetName').textContent = nombre.split(' ')[0];
   }
 
   // ---------- Navegación entre vistas ----------
-  function initNav() {
-    const buttons = document.querySelectorAll('.dash__nav-item');
-    const views = document.querySelectorAll('.view');
+  function iniciarNavegacion() {
+    const botones = document.querySelectorAll('.dash__nav-item');
+    const vistas = document.querySelectorAll('.view');
 
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => setActiveView(btn.dataset.view));
-    });
-
-    function setActiveView(name) {
-      buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.view === name));
-      views.forEach((v) => v.classList.toggle('is-active', v.dataset.view === name));
+    function activarVista(nombre) {
+      botones.forEach((b) => b.classList.toggle('is-active', b.dataset.view === nombre));
+      vistas.forEach((v) => v.classList.toggle('is-active', v.dataset.view === nombre));
     }
 
-    window.__setActiveView = setActiveView;
+    botones.forEach((btn) => btn.addEventListener('click', () => activarVista(btn.dataset.view)));
+    window.__activarVista = activarVista;
   }
 
-  // ---------- Formulario de perfil ----------
-  function fillProfileForm() {
-    document.getElementById('p-name').value = state.user.name;
-    document.getElementById('p-email').value = state.user.email;
-    document.getElementById('p-phone').value = state.user.phone || '';
-    if (state.user.barrio) document.getElementById('p-barrio').value = state.user.barrio;
-    document.getElementById('p-address').value = state.user.address || '';
+  // ---------- Perfil ----------
+  function llenarFormPerfil() {
+    const inputNombre = document.getElementById('p-nombre');
+    inputNombre.value = datosPerfil.nombre;
+    // el empleado no puede cambiar su nombre
+    inputNombre.readOnly = datosPerfil.esEmpleado;
+    document.getElementById('p-email').value = datosPerfil.email;
+    document.getElementById('employeeData').hidden = !datosPerfil.esEmpleado;
+    document.getElementById('p-ci').value = datosPerfil.ci || '';
+    document.getElementById('p-carne').value = datosPerfil.vencimientoCarne || '';
   }
 
-  function initProfileForm() {
+  function iniciarFormPerfil() {
     const form = document.getElementById('profileForm');
-    const success = document.getElementById('profileSuccess');
+    const exito = document.getElementById('profileSuccess');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const payload = {
-        name: document.getElementById('p-name').value.trim(),
-        email: document.getElementById('p-email').value.trim(),
-        phone: document.getElementById('p-phone').value.trim(),
-        barrio: document.getElementById('p-barrio').value,
-        address: document.getElementById('p-address').value.trim(),
-      };
-
       try {
-        state.user = await api(API.perfil, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+        datosPerfil = await enviarJson(API.perfil, {
+          nombre: document.getElementById('p-nombre').value.trim(),
+          email: document.getElementById('p-email').value.trim(),
         });
-        renderUserSummary();
-        showSuccess(success);
+        pintarResumenUsuario();
+        llenarFormPerfil();
+        mostrarExito(exito);
       } catch (err) {
         alert('No se pudieron guardar los cambios: ' + err.message);
       }
     });
   }
 
-  // ---------- Preferencias ----------
-  function fillPrefsForm() {
-    document.getElementById('pref-email').checked = state.prefs.email;
-    document.getElementById('pref-whatsapp').checked = state.prefs.whatsapp;
-    document.getElementById('pref-reminder').checked = state.prefs.reminder;
-    document.getElementById('pref-newsletter').checked = state.prefs.newsletter;
+  function iniciarFormClave() {
+    const form = document.getElementById('passwordForm');
+    const exito = document.getElementById('passwordSuccess');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const actual = document.getElementById('c-actual').value;
+      const nueva = document.getElementById('c-nueva').value;
+      const confirmar = document.getElementById('c-confirmar').value;
+
+      if (!claveValida(nueva)) {
+        alert('La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.');
+        return;
+      }
+      if (nueva !== confirmar) {
+        alert('Las contraseñas no coinciden.');
+        return;
+      }
+
+      try {
+        await enviarJson(API.clave, { actual, nueva, confirmar });
+        form.reset();
+        mostrarExito(exito);
+      } catch (err) {
+        alert('No se pudo cambiar la contraseña: ' + err.message);
+      }
+    });
   }
 
-  function toggleDarkMode() {
+  function alternarModoOscuro() {
     document.body.classList.toggle('dark-mode');
     localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
   }
@@ -136,101 +161,76 @@
     if (localStorage.getItem('darkMode') === 'true') {
       document.body.classList.add('dark-mode');
     }
-    document.getElementById('toggle-theme').addEventListener('click', toggleDarkMode);
+    document.getElementById('toggle-theme').addEventListener('click', alternarModoOscuro);
   });
 
-  function initPrefsForm() {
-    const form = document.getElementById('prefsForm');
-    const success = document.getElementById('prefsSuccess');
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const payload = {
-        email: document.getElementById('pref-email').checked,
-        whatsapp: document.getElementById('pref-whatsapp').checked,
-        reminder: document.getElementById('pref-reminder').checked,
-        newsletter: document.getElementById('pref-newsletter').checked,
-      };
-
-      try {
-        state.prefs = await api(API.preferencias, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        showSuccess(success);
-      } catch (err) {
-        alert('No se pudieron guardar las preferencias: ' + err.message);
-      }
-    });
-  }
-
   // ---------- Incidencias ----------
-  function renderIncidents() {
-    const list = document.getElementById('incidentList');
-    const empty = document.getElementById('incidentEmpty');
-    const badge = document.getElementById('navBadge');
+  function pintarIncidencias(resumen) {
+    const lista = document.getElementById('incidentList');
+    const vacio = document.getElementById('incidentEmpty');
 
-    badge.textContent = state.incidents.length;
+    document.getElementById('navBadge').textContent = listaIncidencias.length;
+    document.getElementById('incidentSummary').textContent =
+      `En los últimos 7 días se reportaron ${resumen.reportadas7d} incidencias y se resolvieron ${resumen.resueltas7d}. ` +
+      `En total hay ${resumen.total} registradas en el sistema.`;
 
-    if (!state.incidents.length) {
-      list.innerHTML = '';
-      empty.classList.add('is-visible');
+    if (!listaIncidencias.length) {
+      lista.innerHTML = '';
+      vacio.classList.add('is-visible');
       return;
     }
 
-    empty.classList.remove('is-visible');
+    vacio.classList.remove('is-visible');
 
-    list.innerHTML = state.incidents
+    lista.innerHTML = listaIncidencias
       .map((inc) => {
-        const step = statusStepIndex(inc.status);
+        const paso = PASO_ESTADO[inc.estado] || 0;
+        const tiempo = formatoTiempo(inc.minutos);
+        const etiquetaTiempo = tiempo ? ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${tiempo}` : '';
         return `
         <article class="incident-card">
           <div class="incident-card__top">
             <div>
-              <div class="incident-card__type">${inc.type}</div>
-              <div class="incident-card__meta">${inc.barrio}${inc.address ? ' · ' + inc.address : ''} · ${inc.date} · ${inc.id}</div>
+              <div class="incident-card__type">${escapar(inc.motivo)}</div>
+              <div class="incident-card__meta">Contenedor ${inc.idContenedor} · ${escapar(inc.fecha)} · #${inc.id}${etiquetaTiempo}</div>
             </div>
-            <span class="status-chip status-chip--${inc.status}">${statusLabel(inc.status)}</span>
+            <span class="status-chip status-chip--${CLASE_ESTADO[inc.estado]}">${escapar(inc.estado)}</span>
           </div>
-          <p class="incident-card__desc">${inc.description}</p>
+          <p class="incident-card__desc">${escapar(inc.descripcion)}</p>
           <div class="status-track" aria-hidden="true">
-            <span class="status-track__step ${step >= 1 ? 'is-done' : ''}"></span>
-            <span class="status-track__step ${step >= 2 ? 'is-done' : ''}"></span>
-            <span class="status-track__step ${step >= 3 ? 'is-done' : ''}"></span>
+            <span class="status-track__step ${paso >= 1 ? 'is-done' : ''}"></span>
+            <span class="status-track__step ${paso >= 2 ? 'is-done' : ''}"></span>
+            <span class="status-track__step ${paso >= 3 ? 'is-done' : ''}"></span>
           </div>
         </article>`;
       })
       .join('');
   }
 
-  function initIncidentForm() {
+  async function cargarIncidencias() {
+    const datos = await llamarApi(API.incidencias);
+    listaIncidencias = datos.incidencias;
+    pintarIncidencias(datos.resumen);
+  }
+
+  function iniciarFormIncidencia() {
     const form = document.getElementById('incidentForm');
-    const success = document.getElementById('incidentSuccess');
+    const exito = document.getElementById('incidentSuccess');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const payload = {
-        type: document.getElementById('i-type').value,
-        barrio: document.getElementById('i-barrio').value.trim(),
-        address: document.getElementById('i-address').value.trim(),
-        description: document.getElementById('i-description').value.trim(),
-      };
-
       try {
-        const nuevo = await api(API.incidencias, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+        await enviarJson(API.incidencias, {
+          motivo: document.getElementById('i-motivo').value,
+          idContenedor: document.getElementById('i-contenedor').value,
+          descripcion: document.getElementById('i-descripcion').value.trim(),
         });
-        state.incidents.unshift(nuevo);
-        renderIncidents();
-        showSuccess(success);
+        await cargarIncidencias();
+        mostrarExito(exito);
         form.reset();
 
-        window.setTimeout(() => window.__setActiveView('incidencias'), 900);
+        window.setTimeout(() => window.__activarVista('incidencias'), 900);
       } catch (err) {
         alert('No se pudo enviar el reporte: ' + err.message);
       }
@@ -238,59 +238,49 @@
   }
 
   // ---------- Menú de cuenta ----------
-  function initAccountMenu() {
+  function iniciarMenuCuenta() {
     const menu = document.getElementById('accountMenu');
-    const trigger = document.getElementById('accountTrigger');
+    const disparador = document.getElementById('accountTrigger');
 
-    trigger.addEventListener('click', () => {
-      const isOpen = menu.classList.toggle('is-open');
-      trigger.setAttribute('aria-expanded', String(isOpen));
+    disparador.addEventListener('click', () => {
+      const abierto = menu.classList.toggle('is-open');
+      disparador.setAttribute('aria-expanded', String(abierto));
     });
 
     document.addEventListener('click', (e) => {
       if (!menu.contains(e.target)) {
         menu.classList.remove('is-open');
-        trigger.setAttribute('aria-expanded', 'false');
+        disparador.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
   // ---------- Menú móvil (reutiliza el header de la landing) ----------
-  function initMobileNav() {
-    const toggle = document.getElementById('navToggle');
+  function iniciarMenuMovil() {
+    const boton = document.getElementById('navToggle');
     const nav = document.getElementById('nav');
-    if (!toggle || !nav) return;
+    if (!boton || !nav) return;
 
-    toggle.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(isOpen));
+    boton.addEventListener('click', () => {
+      const abierto = nav.classList.toggle('is-open');
+      boton.setAttribute('aria-expanded', String(abierto));
     });
   }
 
   // ---------- Init ----------
   document.addEventListener('DOMContentLoaded', async () => {
-    initNav();
-    initProfileForm();
-    initPrefsForm();
-    initIncidentForm();
-    initAccountMenu();
-    initMobileNav();
+    iniciarNavegacion();
+    iniciarFormPerfil();
+    iniciarFormClave();
+    iniciarFormIncidencia();
+    iniciarMenuCuenta();
+    iniciarMenuMovil();
 
     try {
-      const [perfil, prefs, incidencias] = await Promise.all([
-        api(API.perfil),
-        api(API.preferencias),
-        api(API.incidencias),
-      ]);
-
-      state.user = perfil;
-      state.prefs = prefs;
-      state.incidents = incidencias;
-
-      renderUserSummary();
-      fillProfileForm();
-      fillPrefsForm();
-      renderIncidents();
+      datosPerfil = await llamarApi(API.perfil);
+      pintarResumenUsuario();
+      llenarFormPerfil();
+      await cargarIncidencias();
     } catch (err) {
       console.error('No se pudieron cargar los datos de la cuenta:', err);
     }

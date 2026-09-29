@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neologix — Crear cuenta</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="../../assets/styles/registro.css" />
+  <link rel="stylesheet" href="registro.css" />
+  <link rel="stylesheet" href="../../assets/styles/footer.css" />
 </head>
 <body>
 
@@ -17,7 +18,7 @@
       </a>
       <div class="brand">
         <div class="brand-isotipo">
-          <img src="../../componentes/logos/grum/isotipo.png" alt="Neologix isotipo" class="brand-isotipo" />
+          <img src="../../assets/images/grum_logos/isotipo_monocromatico_invertido.png" alt="Neologix isotipo" class="brand-isotipo" />
        
         </div>
       
@@ -25,7 +26,7 @@
       
       </div>
       <div class="header-right">
-        ¿Ya tenés cuenta? <a href="signin.html">Iniciá sesión</a>
+        ¿Ya tenés cuenta? <a href="signin.php">Iniciá sesión</a>
       </div>
     </div>
   </header>
@@ -39,36 +40,21 @@
         <p class="card-sub">Registrate para acceder al sistema GRUM como vecino.</p>
       </div>
 
-      <form id="form_registro" action="../controlador/registro.php" method="POST">
+      <form id="form_registro" method="POST">
 
-        <!-- Nombre y apellido en fila -->
-        <div class="field-grid">
-          <div class="field">
-            <label for="usr_nombre">
-              <i class="ti ti-user" aria-hidden="true"></i>
-              Nombre
-            </label>
-            <input
-              type="text"
-              id="usr_nombre"
-              name="usr_nombre"
-              placeholder="Nombre"
-              required
-            />
-          </div>
-          <div class="field">
-            <label for="usr_apellido">
-              <i class="ti ti-user" aria-hidden="true"></i>
-              Apellido
-            </label>
-            <input
-              type="text"
-              id="usr_apellido"
-              name="usr_apellido"
-              placeholder="apellido"
-              required
-            />
-          </div>
+        <div class="field">
+          <label for="usr_nombre">
+            <i class="ti ti-user" aria-hidden="true"></i>
+            Nombre
+          </label>
+          <input
+            type="text"
+            id="usr_nombre"
+            name="usr_nombre"
+            placeholder="Tu nombre"
+            maxlength="100"
+            required
+          />
         </div>
 
         <div class="field">
@@ -87,32 +73,6 @@
         </div>
 
         <div class="field">
-          <label for="usr_telefono">
-            <i class="ti ti-phone" aria-hidden="true"></i>
-            Teléfono
-          </label>
-          <input
-            type="tel"
-            id="usr_telefono"
-            name="usr_telefono"
-            placeholder="introduzca su número celular"
-          />
-        </div>
-
-        <div class="field">
-          <label for="usr_direccion">
-            <i class="ti ti-map-pin" aria-hidden="true"></i>
-            Dirección
-          </label>
-          <input
-            type="text"
-            id="usr_direccion"
-            name="usr_direccion"
-            placeholder="Tu dirección"
-          />
-        </div>
-
-        <div class="field">
           <div class="field-row">
             <label for="usr_pass">
               <i class="ti ti-lock" aria-hidden="true"></i>
@@ -125,6 +85,11 @@
             name="usr_pass"
             placeholder="Mínimo 12 caracteres"
             minlength="12"
+<<<<<<< HEAD:src/inicio/vista/registro.html
+=======
+            autocomplete="new-password"
+            title="Al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial"
+>>>>>>> bde6995860307fd406902170800f04228fbcfc9b:src/inicio/vista/registro.php
             required
           />
         </div>
@@ -140,12 +105,13 @@
             name="usr_pass_confirm"
             placeholder="Repetí tu contraseña"
             minlength="12"
+<<<<<<< HEAD:src/inicio/vista/registro.html
+=======
+            autocomplete="new-password"
+>>>>>>> bde6995860307fd406902170800f04228fbcfc9b:src/inicio/vista/registro.php
             required
           />
         </div>
-
-        <!-- Campo oculto que define el rol del usuario -->
-        <input type="hidden" name="usr_rol" value="vecino" />
 
         <div class="terminos">
           <input type="checkbox" id="terminos" name="terminos" required />
@@ -153,6 +119,8 @@
             Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a>
           </label>
         </div>
+
+        <p class="form-error" id="errorMsg" role="alert"></p>
 
         <button type="submit" class="btn">
           <i class="ti ti-user-plus" aria-hidden="true"></i>
@@ -168,6 +136,8 @@
 
     </div>
   </main>
+
+  <?php include __DIR__ . '/../../modules/footer.php'; ?>
 
 <script src="../controlador/registro.js"></script>
 

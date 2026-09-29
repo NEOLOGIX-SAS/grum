@@ -5,19 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neologix — Iniciar sesión</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="../../assets/styles/signin.css" />
+  <link rel="stylesheet" href="signin.css" />
+  <link rel="stylesheet" href="../../assets/styles/footer.css" />
 </head>
 <body>
 
-<?php
-  // Si ya hay sesión iniciada, redirigir al dashboard
-  session_start();
-  if (isset($_SESSION['usr_email'])) {
-    header('location: ../index.php');
-    exit();
-  }
-?>
-
+<main class="signin-main">
 <div class="layout">
 
   <!-- PANEL IZQUIERDO -->
@@ -64,12 +57,7 @@
       
     </div>
 
-    <!-- 
-      Formulario POST hacia la API de usuarios
-      Endpoint: ../api/usuarios.php/login
-      El método es POST para no exponer la contraseña en la URL
-    -->
-    <form id="form_login" action="../controlador/usuarios.php/login" method="POST">
+    <form id="form_login" method="POST">
 
       <div class="field">
         <label for="usr_email">
@@ -100,13 +88,11 @@
           name="usr_pass" 
           placeholder="••••••••" 
           autocomplete="current-password"
-          minlength="6"
           required
         />
       </div>
 
-
-      
+      <p class="form-error" id="errorMsg" role="alert"></p>
 
       <button type="submit" class="btn-main">
         <i class="ti ti-login"></i>
@@ -123,12 +109,15 @@
     <div class="createaccount">
   <p class="footer-text">
     
-  ¿No tenés cuenta? <a href="../../inicio/vista/registro.html">Crear cuenta</a>
+  ¿No tenés cuenta? <a href="registro.php">Crear cuenta</a>
 </p>
 </div>
   </div>
 
 </div>
+</main>
+
+<?php include __DIR__ . '/../../modules/footer.php'; ?>
 
 <script src="../controlador/signin.js"></script>
 

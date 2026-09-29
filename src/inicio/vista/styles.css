@@ -4,7 +4,7 @@
    botones, footer base) vive en ../../assets/styles/global.css.
    Acá queda solo lo que es exclusivo de esta página: hero,
    servicios, cómo funciona, impacto, cobertura, contacto,
-   footer extendido, botón flotante y animaciones al hacer scroll.
+   y animaciones al hacer scroll. El footer está en assets/styles/footer.css.
    Cargar después de global.css.
    =========================================================== */
 
@@ -490,49 +490,6 @@
   padding: var(--space-4);
 }
 
-/* ---------- Footer extendido ---------- */
-.footer__top {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr 1fr;
-  gap: var(--space-4);
-  padding-bottom: var(--space-5);
-  border-bottom: 1px solid var(--line-on-dark);
-}
-
-@media (max-width: 767px) {
-  .footer__top {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.footer__brand .brand__name { color: var(--cream); }
-
-.footer__desc {
-  font-size: 0.88rem;
-  color: rgba(220, 215, 201, 0.6);
-  margin-top: var(--space-2);
-  max-width: 30ch;
-}
-
-.footer__col h4 {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(220, 215, 201, 0.5);
-  margin-bottom: var(--space-2);
-}
-
-.footer__col a,
-.footer__col li {
-  display: block;
-  font-size: 0.9rem;
-  padding: 0.35rem 0;
-  color: rgba(220, 215, 201, 0.85);
-}
-
-.footer__col a:hover { color: var(--leaf-light); }
-
 /* ---------- Reveal on scroll ---------- */
 [data-reveal] {
   opacity: 0;
@@ -554,7 +511,7 @@
 }
 
 /* ---------- Modo oscuro (propio de la landing) ----------
-   No hay ningún botón de alternancia en index.html todavía;
+   No hay ningún botón de alternancia en index.php todavía;
    se deja preparado para cuando se conecte, con su propio
    swap de tokens (distinto del que usa el panel interno). */
 body.dark-mode {
@@ -571,10 +528,6 @@ body.dark-mode {
 
 body.dark-mode .header {
   background: rgba(20, 24, 21, 0.88);
-}
-
-body.dark-mode .footer__brand .brand__name {
-  color: var(--pine);
 }
 
 body.dark-mode .service-card__icon,
