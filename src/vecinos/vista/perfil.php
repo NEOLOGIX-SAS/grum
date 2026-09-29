@@ -1,7 +1,7 @@
 <?php
-session_start();
-if (empty($_SESSION['usr_id']) || ($_SESSION['usr_rol'] ?? '') !== 'vecino') {
-  header('Location: ../../inicio/vista/signin.html');
+require_once __DIR__ . '/../../scripts/sesion.php';
+if (!sesionActiva('vecino')) {
+  header('Location: ../../inicio/vista/signin.php');
   exit();
 }
 ?>
@@ -24,15 +24,15 @@ if (empty($_SESSION['usr_id']) || ($_SESSION['usr_rol'] ?? '') !== 'vecino') {
   <!-- ===================== HEADER ===================== -->
   <header class="header is-scrolled" id="header">
     <div class="container header__bar">
-      <a href="../../inicio/vista/index.html" class="brand">
+      <a href="../../inicio/vista/index.php" class="brand">
         <img src="../../assets/images/grum_logos/imagotipo.png" alt="GRUM" class="brand__icon" />
         <span class="brand__name"></span>
       </a>
 
       <nav class="nav" id="nav">
         <div class="nav__links">
-          <a href="../../inicio/vista/index.html">Servicios</a>
-          <a href="../../inicio/vista/index.html">Cobertura</a>
+          <a href="../../inicio/vista/index.php">Servicios</a>
+          <a href="../../inicio/vista/index.php">Cobertura</a>
         </div>
 
         <div class="account-menu" id="accountMenu">
@@ -44,7 +44,7 @@ if (empty($_SESSION['usr_id']) || ($_SESSION['usr_rol'] ?? '') !== 'vecino') {
             </svg>
           </button>
           <div class="account-menu__drop" id="accountDrop">
-            <a href="../../inicio/vista/index.html">Volver al sitio</a>
+            <a href="../../inicio/vista/index.php">Volver al sitio</a>
             <a href="../controlador/logout.php" id="logoutLink">Cerrar sesión</a>
           </div>
         </div>
@@ -227,7 +227,7 @@ if (empty($_SESSION['usr_id']) || ($_SESSION['usr_rol'] ?? '') !== 'vecino') {
   <footer class="footer">
     <div class="container footer__bottom" style="border-top:none; padding-top:0;">
       <span>© 2026 GRUM — Gestión de Residuos Urbanos de Montevideo.</span>
-      <a href="../../inicio/vista/index.html">Contacto</a>
+      <a href="../../inicio/vista/index.php">Contacto</a>
     </div>
   </footer>
 

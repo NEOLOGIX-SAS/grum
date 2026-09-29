@@ -4,6 +4,7 @@ exigirMetodo('POST');
 require_once __DIR__ . '/../../scripts/database_connection.php';
 require_once __DIR__ . '/../../scripts/seguridad.php';
 require_once __DIR__ . '/../../scripts/sesion.php';
+require_once __DIR__ . '/../../scripts/modelos/Usuario.php';
 
 $email = trim($_POST['usr_email'] ?? '');
 $clave = $_POST['usr_pass'] ?? '';
@@ -28,11 +29,18 @@ if (!$usuario || !hash_equals($usuario['contrasenia_hash'], hashClave($clave, $u
     responderJson(['success' => false, 'message' => 'Email o contraseña incorrectos.'], 401);
 }
 
+// RF-USR-04: el carné de salud vencido suspende al empleado hasta que un administrador lo actualice
+if (Usuario::carneVencido($bd, $usuario['id_usuario'])) {
+    Usuario::suspenderPorCarneVencido($bd, $usuario['id_usuario']);
+    $usuario['estado'] = 'Suspendido';
+}
+
 if ($usuario['estado'] !== 'Activo') {
     responderJson(['success' => false, 'message' => 'La cuenta está suspendida o dada de baja.'], 403);
 }
 
 // todo usuario entra primero como vecino, sea cual sea su rol de gestión
 abrirSesion($usuario['id_usuario'], $usuario['email'], $usuario['nombre'], 'vecino');
+Usuario::registrarAcceso($bd, $usuario['id_usuario']);
 
 responderJson(['success' => true, 'message' => 'Sesión iniciada.']);

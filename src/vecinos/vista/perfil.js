@@ -2,11 +2,11 @@
   'use strict';
 
   const API = {
-    perfil: '../controlador/api/perfil.php',
-    clave: '../controlador/api/clave.php',
-    incidencias: '../controlador/api/incidencias.php',
+    perfil: '../../scripts/apis/usuarios.php',
+    clave: '../../scripts/apis/usuarios.php?accion=clave',
+    incidencias: '../../scripts/apis/incidencias.php',
   };
-  const URL_LOGIN = '../../inicio/vista/signin.html';
+  const URL_LOGIN = '../../inicio/vista/signin.php';
 
   // estados de la incidencia: clase del chip y paso de la barra de avance
   const CLASE_ESTADO = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
