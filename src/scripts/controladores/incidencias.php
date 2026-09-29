@@ -2,9 +2,10 @@
 // módulo de incidencias (RF-INC): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../modelos/Incidencia.php';
 require_once __DIR__ . '/../modelos/Contenedor.php';
+require_once __DIR__ . '/usuarios.php';
 
 // vecino: solo sus propias incidencias, con el resumen del sistema
-// TODO cuadrillero/admin: cuando tengan su propia vista, acá van los otros roles (RF-INC-02, RF-INC-04)
+// TODO cuadrillero: cuando tenga su propia vista, acá van sus incidencias asignadas (RF-INC-02, RF-INC-04)
 function incidencias_propias(PDO $bd, int $idUsuario): array
 {
     return [
@@ -37,5 +38,21 @@ function incidencias_reportar(PDO $bd, int $idUsuario, array $datos): array
     } catch (PDOException $e) {
         error_log($e->getMessage());
         responderJson(['success' => false, 'message' => 'No se pudo enviar el reporte, intentá de nuevo.'], 500);
+    }
+}
+
+// RF-INC-02: el administrador consulta todas las incidencias, ordenadas por la columna elegida
+function incidencias_todas(PDO $bd, int $idAdmin, string $orden): array
+{
+    usuarios_exigirAdmin($bd, $idAdmin);
+    return Incidencia::todas($bd, $orden);
+}
+
+// RF-INC-02: el administrador solo puede pasar una incidencia Abierta o En curso a Cancelada
+function incidencias_cancelar(PDO $bd, int $idAdmin, int $idIncidencia): void
+{
+    usuarios_exigirAdmin($bd, $idAdmin);
+    if (!Incidencia::cancelar($bd, $idIncidencia, $idAdmin)) {
+        responderJson(['success' => false, 'message' => 'Solo se puede cancelar una incidencia Abierta o En curso.'], 409);
     }
 }

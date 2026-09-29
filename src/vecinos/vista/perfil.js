@@ -73,6 +73,16 @@
     document.getElementById('sidebarName').textContent = nombre;
     document.getElementById('sidebarEmail').textContent = datosPerfil.email || '';
     document.getElementById('greetName').textContent = nombre.split(' ')[0];
+
+    // RF-USR-06: acceso al dashboard del rol de gestión asignado
+    const menuCuenta = document.getElementById('accountDrop');
+    if (datosPerfil.rolGestion === 'administrador' && !document.getElementById('linkPanelAdmin')) {
+      const linkPanelAdmin = document.createElement('a');
+      linkPanelAdmin.id = 'linkPanelAdmin';
+      linkPanelAdmin.href = '../../administracion/vista/admin.php';
+      linkPanelAdmin.textContent = 'Panel de administración';
+      menuCuenta.prepend(linkPanelAdmin);
+    }
   }
 
   // ---------- Navegación entre vistas ----------

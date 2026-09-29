@@ -2,7 +2,7 @@
    GRUM — Panel interno (base)
    Estructura de dashboard (hero, sidebar simple, navegación,
    tarjetas, formularios, tablas, incidencias) común a
-   admin.html, cuadrillero.html y los dos perfil.html.
+   admin.php, cuadrillero.html y perfil.html y perfil.php.
    Requiere global.css cargado antes (usa sus tokens).
    La variante de sidebar fija/colapsable de admin y cuadrillero
    vive aparte, en dashboard-panel.css.

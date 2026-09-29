@@ -85,11 +85,8 @@
             name="usr_pass"
             placeholder="Mínimo 12 caracteres"
             minlength="12"
-<<<<<<< HEAD:src/inicio/vista/registro.html
-=======
             autocomplete="new-password"
             title="Al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial"
->>>>>>> bde6995860307fd406902170800f04228fbcfc9b:src/inicio/vista/registro.php
             required
           />
         </div>
@@ -105,10 +102,7 @@
             name="usr_pass_confirm"
             placeholder="Repetí tu contraseña"
             minlength="12"
-<<<<<<< HEAD:src/inicio/vista/registro.html
-=======
             autocomplete="new-password"
->>>>>>> bde6995860307fd406902170800f04228fbcfc9b:src/inicio/vista/registro.php
             required
           />
         </div>

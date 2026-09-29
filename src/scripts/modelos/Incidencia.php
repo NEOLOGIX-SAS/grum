@@ -6,6 +6,7 @@ class Incidencia
     // minutos desde la apertura: hasta la resolución si ya se resolvió, y ninguno si fue cancelada
     private const SQL_BASE = "SELECT id_incidencia AS id, motivo, descripcion, estado, id_contenedor AS idContenedor,
             DATE_FORMAT(fecha_hora_creacion, '%d/%m/%Y %H:%i') AS fecha,
+            DATE_FORMAT(fecha_hora_resolucion, '%d/%m/%Y %H:%i') AS fechaResolucion,
             IF(estado = 'Cancelada', NULL,
                TIMESTAMPDIFF(MINUTE, fecha_hora_creacion, COALESCE(fecha_hora_resolucion, NOW()))) AS minutos
          FROM incidencia ";
@@ -23,6 +24,32 @@ class Incidencia
         $consulta = $bd->prepare(self::SQL_BASE . 'WHERE id_usuario_reporta = ? ORDER BY fecha_hora_creacion DESC, id_incidencia DESC');
         $consulta->execute([$idUsuario]);
         return array_map([self::class, 'formatear'], $consulta->fetchAll());
+    }
+
+    // columnas por las que el administrador puede ordenar (RF-INC-02)
+    private const ORDENES = [
+        'id' => 'id_incidencia DESC',
+        'motivo' => 'motivo, id_incidencia DESC',
+        'estado' => 'estado, id_incidencia DESC',
+        'creacion' => 'fecha_hora_creacion DESC, id_incidencia DESC',
+        'resolucion' => 'fecha_hora_resolucion IS NULL, fecha_hora_resolucion DESC, id_incidencia DESC',
+    ];
+
+    public static function todas(PDO $bd, string $orden): array
+    {
+        $consulta = $bd->query(self::SQL_BASE . 'ORDER BY ' . (self::ORDENES[$orden] ?? self::ORDENES['id']));
+        return array_map([self::class, 'formatear'], $consulta->fetchAll());
+    }
+
+    // solo pasa a Cancelada si está Abierta o En curso; devuelve si se modificó
+    public static function cancelar(PDO $bd, int $id, int $idAdmin): bool
+    {
+        $consulta = $bd->prepare(
+            "UPDATE incidencia SET estado = 'Cancelada', fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE id_incidencia = ? AND estado IN ('Abierta', 'En curso')"
+        );
+        $consulta->execute([$idAdmin, $id]);
+        return $consulta->rowCount() > 0;
     }
 
     // el vecino no ve el detalle de otras incidencias, pero sí estos totales del sistema (RF-INC-04)

@@ -1,8 +1,8 @@
 /* ===========================================================
    GRUM — Estilos globales
    Tokens, reset, tipografía, botones, header/nav, formularios
-   base y footer. Común a index.html, admin.html, cuadrillero.html
-   y los dos perfil.html (administración y vecinos).
+   base y footer. Común a index.html, admin.php, cuadrillero.html
+   y perfil.html y perfil.php (administración y vecinos).
    =========================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');

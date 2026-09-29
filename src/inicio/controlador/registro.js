@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-const paramsURL = new URLSearchParams(window.location.search);
-
-if (paramsURL.has("msg")) {
-  alert(paramsURL.get("msg"));
-}
-=======
 const formRegistro = document.getElementById('form_registro');
 const errorMsg = document.getElementById('errorMsg');
 
@@ -61,4 +54,3 @@ formRegistro.addEventListener('submit', async (event) => {
     mostrarMsg('No se pudo conectar con el servidor.');
   }
 });
->>>>>>> bde6995860307fd406902170800f04228fbcfc9b
