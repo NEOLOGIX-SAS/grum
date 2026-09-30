@@ -38,8 +38,8 @@
           <div class="stat-label">Uptime del sistema</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">4.800</div>
-          <div class="stat-label">Contenedores monitoreados</div>
+          <div class="stat-value" id="statContenedores">—</div>
+          <div class="stat-label">Contenedores en funcionamiento</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">24/7</div>

@@ -40,7 +40,8 @@ if ($usuario['estado'] !== 'Activo') {
 }
 
 // todo usuario entra primero como vecino, sea cual sea su rol de gestión
-abrirSesion($usuario['id_usuario'], $usuario['email'], $usuario['nombre'], 'vecino');
+$esAdmin = Usuario::rolGestion($bd, $usuario['id_usuario']) === 'administrador';
+abrirSesion($usuario['id_usuario'], $usuario['email'], $usuario['nombre'], 'vecino', $esAdmin);
 Usuario::registrarAcceso($bd, $usuario['id_usuario']);
 
 responderJson(['success' => true, 'message' => 'Sesión iniciada.']);

@@ -8,7 +8,7 @@
 $hostname = 'localhost';
 $username = 'root';
 $password = '';
-$database = 'sigeru';
+$database = 'grum';
 
 // --- Conexión ---
 $conn = mysqli_connect($hostname, $username, $password, $database);

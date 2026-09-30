@@ -70,3 +70,27 @@ function generarClaveTemporal(int $largo = 14): string
     shuffle($clave);
     return implode('', $clave);
 }
+
+// RUT de la DGI: 12 dígitos, empieza entre 01 y 21, posiciones 3 a 8 no todas en cero, 9 y 10 en "00" y dígito verificador módulo 11
+function rutValido(string $rut): bool
+{
+    if (preg_match('/^[0-9]{12}$/', $rut) !== 1) {
+        return false;
+    }
+    $prefijo = (int) substr($rut, 0, 2);
+    if ($prefijo < 1 || $prefijo > 21 || substr($rut, 2, 6) === '000000' || substr($rut, 8, 2) !== '00') {
+        return false;
+    }
+    $pesos = [4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    $suma = 0;
+    for ($i = 0; $i < 11; $i++) {
+        $suma += (int) $rut[$i] * $pesos[$i];
+    }
+    $verificador = 11 - ($suma % 11);
+    if ($verificador === 11) {
+        $verificador = 0;
+    } elseif ($verificador === 10) {
+        $verificador = 1;
+    }
+    return $verificador === (int) $rut[11];
+}

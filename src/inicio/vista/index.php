@@ -7,7 +7,7 @@
   <title>GRUM — Gestión de Residuos Urbanos de Montevideo</title>
   <meta name="description"
     content="GRUM coordina la recolección, clasificación y disposición de los residuos urbanos de Montevideo, barrio por barrio." />
-  <link rel="icon" type="image/png" href="../../assets/images/grum_logos/isotipotransparente.png" />
+  <link rel="icon" type="image/png" href="../../assets/images/grum_logos/isotipo.png" />
   <link rel="stylesheet" href="../../assets/styles/global.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="../../assets/styles/footer.css" />
