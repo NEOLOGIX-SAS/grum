@@ -1,4 +1,4 @@
-# Requerimientos funcionales
+
 
 [Módulo de Usuarios y Acceso](#módulo-de-usuarios-y-acceso)
 
@@ -36,7 +36,7 @@ RF-USR-01. Registro de Usuarios
 * El email debe tener formato válido con “@” y dominio.  
 * El sistema debe verificar que el email sea único en el sistema.  
   * En caso de que exista en el sistema, el mismo no lo registra y deberá advertir al usuario en la misma página de registro para cambiar sus datos.  
-* La contraseña del usuario debe tener como mínimo 12 caracteres, e incluir al menos una letra minúscula, una letra mayúscula, un número y un carácter especial.
+* La contraseña del usuario debe tener como mínimo 8 caracteres, e incluir al menos una letra minúscula, una letra mayúscula y un número.
 
 
   RF-USR-02. Alta de Empleados
@@ -461,8 +461,6 @@ RF-USR-01. Registro de Usuarios
 * El sistema debe mostrar la cantidad de contenedores desbordados.  
 * El sistema debe mostrar la cantidad de camiones en mantenimiento.  
 * El sistema debe mostrar la cantidad de cuadrillas activas.
-
-# Requerimientos no funcionales
 
 [Rendimiento](#rendimiento)
 
