@@ -4,17 +4,20 @@ class Incidencia
     public const MOTIVOS = ['Rotura', 'Desborde', 'Basura fuera de lugar', 'Vandalizado', 'Otro'];
 
     // minutos desde la apertura: hasta la resolución si ya se resolvió, y ninguno si fue cancelada
-    private const SQL_BASE = "SELECT id_incidencia AS id, motivo, descripcion, estado, id_contenedor AS idContenedor,
+    // la ubicación es la del contenedor reportado, para mostrarla en el mapa (RF-MAP-02)
+    private const SQL_BASE = "SELECT id_incidencia AS id, motivo, descripcion, estado, id_contenedor AS idContenedor, latitud, longitud,
             DATE_FORMAT(fecha_hora_creacion, '%d/%m/%Y %H:%i') AS fecha,
             DATE_FORMAT(fecha_hora_resolucion, '%d/%m/%Y %H:%i') AS fechaResolucion,
             IF(estado = 'Cancelada', NULL,
                TIMESTAMPDIFF(MINUTE, fecha_hora_creacion, COALESCE(fecha_hora_resolucion, NOW()))) AS minutos
-         FROM incidencia ";
+         FROM incidencia JOIN contenedor USING (id_contenedor) ";
 
     private static function formatear(array $fila): array
     {
         $fila['id'] = (int) $fila['id'];
         $fila['idContenedor'] = (int) $fila['idContenedor'];
+        $fila['latitud'] = (float) $fila['latitud'];
+        $fila['longitud'] = (float) $fila['longitud'];
         $fila['minutos'] = $fila['minutos'] === null ? null : (int) $fila['minutos'];
         return $fila;
     }

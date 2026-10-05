@@ -27,6 +27,7 @@ $esRaiz = Usuario::esRaiz($bd, $idSesion);
   <link rel="stylesheet" href="../../assets/styles/global.css" />
   <link rel="stylesheet" href="../../assets/styles/dashboard.css" />
   <link rel="stylesheet" href="../../assets/styles/dashboard-panel.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 
 <body data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
@@ -161,6 +162,13 @@ $esRaiz = Usuario::esRaiz($bd, $idSesion);
               </svg>
               <span class="dash__nav-label">Incidencias</span>
               <span class="dash__nav-badge" id="navBadge">0</span>
+            </button>
+            <button type="button" class="dash__nav-item" data-view="mapa">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+              <span class="dash__nav-label">Mapa</span>
             </button>
           </nav>
         </aside>
@@ -658,6 +666,23 @@ $esRaiz = Usuario::esRaiz($bd, $idSesion);
             </div>
           </div>
 
+          <!-- vista: mapa -->
+          <div class="view" data-view="mapa">
+            <div class="view-head">
+              <h2>Mapa de Montevideo</h2>
+              <p>Contenedores, incidencias abiertas e instalaciones. Hacé clic en un marcador para ver su detalle.</p>
+            </div>
+
+            <div class="mapa-capas" id="mapaCapas">
+              <label><input type="checkbox" value="contenedores" checked /> Contenedores</label>
+              <label><input type="checkbox" value="incidencias" checked /> Incidencias abiertas</label>
+              <label><input type="checkbox" value="instalaciones" checked /> Instalaciones</label>
+            </div>
+            <p class="mapa-aviso" id="mapaAviso" hidden></p>
+            <div class="mapa" id="mapaAdmin"></div>
+            <div class="mapa-leyenda" id="mapaLeyenda"></div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -672,6 +697,8 @@ $esRaiz = Usuario::esRaiz($bd, $idSesion);
   </footer>
 
   <script src="../../administracion/controlador/admin.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../../administracion/controlador/mapa.js"></script>
 </body>
 
 </html>
