@@ -1,0 +1,543 @@
+/* ===========================================================
+   GRUM — Landing page
+   Lo compartido con el resto del sitio (tokens, reset, header,
+   botones, footer base) vive en ../assets/styles/global.css.
+   Acá queda solo lo que es exclusivo de esta página: hero,
+   servicios, cómo funciona, impacto, cobertura, contacto,
+   y animaciones al hacer scroll. El footer está en assets/styles/footer.css.
+   Cargar después de global.css.
+   =========================================================== */
+
+/* ---------- Secciones ---------- */
+.section {
+  padding: var(--space-6) 0;
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .section { padding: var(--space-5) 0; }
+}
+
+.section--dark {
+  background: var(--pine);
+  color: var(--cream);
+}
+
+.section--dark h2,
+.section--dark h3 {
+  color: var(--cream);
+}
+
+.section--dark .eyebrow {
+  color: var(--leaf-light);
+}
+
+.section--dark .btn--ghost {
+  border-color: var(--line-on-dark);
+  color: var(--cream);
+}
+
+.section--dark .btn--ghost:hover {
+  border-color: var(--cream);
+}
+
+.section--paper {
+  background: var(--paper);
+}
+
+.section-head {
+  max-width: 640px;
+  margin-bottom: var(--space-5);
+}
+
+.section-head--center {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.section-head h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  margin-bottom: var(--space-2);
+}
+
+.section-head p {
+  color: var(--moss);
+  font-size: 1.05rem;
+}
+
+.section--dark .section-head p {
+  color: rgba(220, 215, 201, 0.72);
+}
+
+.text-mono {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding: calc(76px + var(--space-6)) 0 var(--space-6);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero .container {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .hero .container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero__title {
+  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+  margin-bottom: var(--space-3);
+}
+
+.hero__title em {
+  font-style: normal;
+  color: var(--leaf-deep);
+}
+
+.hero__lead {
+  font-size: 1.1rem;
+  color: var(--moss);
+  max-width: 46ch;
+  margin-bottom: var(--space-4);
+}
+
+.hero__actions {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.hero__stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--space-4);
+}
+
+@media (max-width: 500px) {
+  .hero__stats { grid-template-columns: 1fr 1fr; }
+}
+
+.hero__stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--pine);
+}
+
+.hero__stat-label {
+  font-size: 0.78rem;
+  color: var(--moss);
+  max-width: 16ch;
+}
+
+/* Ilustración de ruta en el hero */
+.hero__map {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.hero__map svg {
+  width: 100%;
+  height: 100%;
+}
+
+.route-path {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 10 10;
+  animation: dash-move 26s linear infinite;
+}
+
+.route-grid {
+  stroke: var(--pine);
+  stroke-opacity: 0.14;
+  stroke-width: 1.4;
+}
+
+.route-stop {
+  fill: var(--paper);
+  stroke: var(--pine);
+  stroke-width: 2.5;
+}
+
+.route-stop--active {
+  fill: var(--leaf);
+  stroke: var(--leaf-deep);
+}
+
+.route-truck {
+  transform-origin: center;
+}
+
+@keyframes dash-move {
+  to { stroke-dashoffset: -400; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-path { animation: none; }
+}
+
+/* ---------- Servicios ---------- */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+@media (max-width: 900px) {
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .services-grid { grid-template-columns: 1fr; }
+}
+
+.service-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+  border-color: rgba(78, 154, 42, 0.35);
+}
+
+.service-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: rgba(78, 154, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--leaf-deep);
+  margin-bottom: var(--space-2);
+}
+
+.service-card h3 {
+  font-size: 1.08rem;
+  margin-bottom: 0.5rem;
+}
+
+.service-card p {
+  color: var(--moss);
+  font-size: 0.94rem;
+}
+
+/* ---------- Cómo funciona (ruta de proceso) ---------- */
+.route-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  position: relative;
+}
+
+.route-steps::before {
+  content: '';
+  position: absolute;
+  top: 23px;
+  left: 6%;
+  right: 6%;
+  height: 0;
+  border-top: 2px dashed var(--line);
+  z-index: 0;
+}
+
+@media (max-width: 860px) {
+  .route-steps {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .route-steps::before {
+    top: 0;
+    bottom: 0;
+    left: 23px;
+    right: auto;
+    width: 0;
+    height: auto;
+    border-top: none;
+    border-left: 2px dashed var(--line);
+  }
+}
+
+.route-step {
+  position: relative;
+  z-index: 1;
+  padding-left: 0;
+}
+
+@media (max-width: 860px) {
+  .route-step {
+    padding-left: var(--space-4);
+  }
+}
+
+.route-step__marker {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--pine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--pine);
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 860px) {
+  .route-step__marker {
+    position: absolute;
+    left: -23px;
+    top: 0;
+    margin-bottom: 0;
+  }
+}
+
+.route-step:first-child .route-step__marker {
+  background: var(--leaf);
+  border-color: var(--leaf-deep);
+  color: #fff;
+}
+
+.route-step h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.4rem;
+}
+
+.route-step p {
+  color: var(--moss);
+  font-size: 0.92rem;
+  max-width: 28ch;
+}
+
+/* ---------- Impacto ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+}
+
+@media (max-width: 860px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 500px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+  border: 1px solid var(--line-on-dark);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: rgba(220, 215, 201, 0.05);
+}
+
+.stat-card__value {
+  font-family: var(--font-mono);
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  color: var(--leaf-light);
+  margin-bottom: 0.3rem;
+}
+
+.stat-card__label {
+  font-size: 0.85rem;
+  color: rgba(220, 215, 201, 0.72);
+}
+
+/* ---------- Cobertura ---------- */
+.coverage-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .coverage-layout { grid-template-columns: 1fr; }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--pine);
+}
+
+.chip--on {
+  background: var(--leaf);
+  border-color: var(--leaf-deep);
+  color: #fff;
+}
+
+.coverage-note {
+  margin-top: var(--space-3);
+  font-size: 0.88rem;
+  color: var(--moss);
+}
+
+.coverage-aside {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.coverage-aside h3 {
+  font-size: 1.1rem;
+  margin-bottom: var(--space-2);
+}
+
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.schedule-row:last-child { border-bottom: none; }
+
+.schedule-row span:last-child {
+  font-family: var(--font-mono);
+  color: var(--leaf-deep);
+  font-weight: 500;
+}
+
+/* ---------- Contacto ---------- */
+.contact-layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: var(--space-5);
+}
+
+@media (max-width: 860px) {
+  .contact-layout { grid-template-columns: 1fr; }
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.contact-info__item {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.contact-info__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: rgba(78, 154, 42, 0.12);
+  color: var(--leaf-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.contact-info__item h4 {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.contact-info__item p {
+  color: var(--moss);
+  font-size: 0.9rem;
+}
+
+.contact-form {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* ---------- Reveal on scroll ---------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Modo oscuro (propio de la landing) ----------
+   No hay ningún botón de alternancia en index.php todavía;
+   se deja preparado para cuando se conecte, con su propio
+   swap de tokens (distinto del que usa el panel interno). */
+body.dark-mode {
+  --pine: #eef1ec;
+  --cream: #141815;
+  --paper: #1c211d;
+  --leaf: #5cbf3a;
+  --leaf-deep: #8fdc6a;
+  --leaf-light: #a8df65;
+  --moss: #a6b3a9;
+  --line: rgba(220, 215, 201, 0.14);
+  --line-on-dark: rgba(220, 215, 201, 0.18);
+}
+
+body.dark-mode .header {
+  background: rgba(20, 24, 21, 0.88);
+}
+
+body.dark-mode .service-card__icon,
+body.dark-mode .contact-info__icon {
+  background: rgba(92, 191, 58, 0.18);
+}
+
+body.dark-mode .field input,
+body.dark-mode .field textarea {
+  background: #22271f;
+  color: var(--pine);
+  border-color: var(--line);
+}
