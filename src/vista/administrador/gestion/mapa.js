@@ -1,13 +1,12 @@
 (function () {
   'use strict';
 
-  // Mapa de Montevideo (RF-MAP-01 a RF-MAP-04) con Leaflet y OpenStreetMap
-  const apiContenedores = '../../controlador/scripts/apis/contenedores.php';
-  const apiIncidencias = '../../controlador/scripts/apis/incidencias.php';
-  const apiInstalaciones = '../../controlador/scripts/apis/instalaciones.php';
-  const apiCamiones = '../../controlador/scripts/apis/camiones.php';
-  const apiRutas = '../../controlador/scripts/apis/rutas.php';
-  const urlLogin = '../inicio/signin.php';
+  // mapa de Montevideo (RF-MAP-01 a RF-MAP-04) con Leaflet y OpenStreetMap
+  const apiContenedores = `${urlApis}contenedores.php`;
+  const apiIncidencias = `${urlApis}incidencias.php`;
+  const apiInstalaciones = `${urlApis}instalaciones.php`;
+  const apiCamiones = `${urlApis}camiones.php`;
+  const apiRutas = `${urlApis}rutas.php`;
   // servicio público de OSRM para trazar el recorrido por las calles
   const urlOsrm = 'https://router.project-osrm.org/route/v1/driving/';
   const maxPuntosOsrm = 25;
@@ -40,24 +39,6 @@
   let versionRutas = 0;
   // los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
   const trazados = new Map();
-
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str ?? '';
-    return div.innerHTML;
-  }
-
-  async function llamarApi(url, opciones) {
-    const res = await fetch(url, opciones);
-    const cuerpo = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      window.location.href = urlLogin;
-    }
-    if (!res.ok || cuerpo.success === false) {
-      throw new Error(cuerpo.message || 'Error de red');
-    }
-    return cuerpo.data;
-  }
 
   function mostrarAviso(texto) {
     const aviso = document.getElementById('mapaAviso');
@@ -531,21 +512,14 @@
     document.getElementById('mapaCapas').addEventListener('change', aplicarFiltroCapas);
   }
 
-  // el mapa se crea la primera vez que se abre la vista y los datos se recargan en cada apertura
-  function abrirVistaMapa() {
+  document.addEventListener('DOMContentLoaded', () => {
+    renderLeyenda();
+    initFormRuta();
     if (typeof L === 'undefined') {
       mostrarAviso('No se pudo cargar el mapa. Revisá la conexión a internet.');
       return;
     }
-    if (!mapa) iniciarMapa();
-    // Leaflet necesita recalcular el tamaño porque el contenedor estaba oculto
-    requestAnimationFrame(() => mapa.invalidateSize());
+    iniciarMapa();
     cargarCapas();
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    renderLeyenda();
-    initFormRuta();
-    document.querySelector('.dash__nav-item[data-view="mapa"]').addEventListener('click', abrirVistaMapa);
   });
 })();
