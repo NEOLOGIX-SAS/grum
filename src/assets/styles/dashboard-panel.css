@@ -229,6 +229,52 @@
 
 .mapa-marca--contenedor { border-radius: 50%; }
 
+/* contenedor elegido para la ruta que se está armando */
+.mapa-marca--contenedor.is-seleccionado {
+  border-color: #ffd400;
+  box-shadow: 0 0 0 3px #2c3930, 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.mapa-ruta { margin-bottom: var(--space-3); }
+
+.mapa-ruta h3 { margin-bottom: var(--space-2); }
+
+.mapa-ruta__modo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: var(--space-1);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.mapa-ruta__ayuda {
+  margin: var(--space-1) 0;
+  color: var(--moss);
+  font-size: 0.88rem;
+}
+
+.mapa-ruta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.mapa-ruta__resumen {
+  margin-top: var(--space-2);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.mapa-leyenda__linea {
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+}
+
 .mapa-marca--instalacion {
   border-radius: 8px;
   font-size: 0.85rem;
