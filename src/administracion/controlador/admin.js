@@ -11,10 +11,7 @@
       { id: 'CU-01', name: 'Cuadrilla Centro 1', members: 3, active: true },
       { id: 'CU-02', name: 'Cuadrilla Pocitos 1', members: 4, active: true },
     ],
-    trucks: [
-      { id: 'CA-01', plate: 'SBA 1234', capacity: 12, active: true },
-      { id: 'CA-02', plate: 'SBB 5678', capacity: 10, active: true },
-    ],
+    trucks: [],
     routes: [
       {
         id: 'RT-01',
@@ -30,7 +27,6 @@
   };
 
   let crewCounter = 2;
-  let truckCounter = 2;
   let routeCounter = 1;
 
   // Utilidades
@@ -593,56 +589,75 @@
     });
   }
 
-  // Camiones
+  // Camiones (RF-CAM-01): conectado a la API de camiones
+  const apiCamiones = '../../scripts/apis/camiones.php';
+
   function renderTrucks() {
     const list = document.getElementById('truckList');
-    list.innerHTML = state.trucks
-      .map(
-        (t) => `
+    list.innerHTML = state.trucks.length
+      ? state.trucks
+          .map(
+            (t) => `
         <div class="entity-row ${t.active ? '' : 'is-inactive'}">
           <div class="entity-row__main">
-            <div class="entity-row__title">${t.plate}</div>
-            <div class="entity-row__meta">${t.id} · ${t.capacity} m³</div>
-          </div>
-          <div class="entity-row__actions">
-            <label class="switch">
-              <input type="checkbox" data-truck-toggle="${t.id}" ${t.active ? 'checked' : ''} />
-              <span class="switch__track"></span>
-            </label>
+            <div class="entity-row__title">${escapeHtml(t.plate)}</div>
+            <div class="entity-row__meta">${escapeHtml(t.estado)} · Carga ${t.capacity} · ${t.tripulacion} tripulantes · ${escapeHtml(t.tipoCarga)}</div>
           </div>
         </div>`
-      )
-      .join('');
+          )
+          .join('')
+      : '<p>No hay camiones registrados.</p>';
+  }
 
-    list.querySelectorAll('[data-truck-toggle]').forEach((input) => {
-      input.addEventListener('change', () => {
-        const truck = state.trucks.find((t) => t.id === input.dataset.truckToggle);
-        if (truck) truck.active = input.checked;
-        renderTrucks();
-        renderDashboard();
-        fillRouteSelects();
-      });
-    });
+  async function cargarCamiones() {
+    try {
+      const camiones = await llamarApi(apiCamiones);
+      state.trucks = camiones.map((c) => ({
+        id: c.matricula,
+        plate: c.matricula,
+        capacity: c.capacidadCarga,
+        tripulacion: c.capacidadTripulacion,
+        tipoCarga: c.tipoCarga,
+        estado: c.estado,
+        active: c.estado !== 'Dado de baja',
+      }));
+    } catch (err) {
+      state.trucks = [];
+      document.getElementById('truckList').innerHTML = `<p>${escapeHtml(err.message)}</p>`;
+      return;
+    }
+    renderTrucks();
+    renderDashboard();
+    fillRouteSelects();
   }
 
   function initTruckForm() {
     const form = document.getElementById('truckForm');
     const success = document.getElementById('truckSuccess');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      truckCounter += 1;
-      state.trucks.push({
-        id: `CA-${String(truckCounter).padStart(2, '0')}`,
-        plate: escapeHtml(document.getElementById('t-plate').value.trim().toUpperCase()),
-        capacity: Number(document.getElementById('t-capacity').value) || 1,
-        active: true,
-      });
-      renderTrucks();
-      renderDashboard();
-      fillRouteSelects();
-      showSuccess(success);
-      form.reset();
+      const datos = {
+        matricula: document.getElementById('t-plate').value,
+        tipoCarga: document.getElementById('t-tipo').value,
+        capacidadCarga: document.getElementById('t-capacity').value,
+        capacidadTripulacion: document.getElementById('t-tripulacion').value,
+        marca: document.getElementById('t-marca').value,
+        modelo: document.getElementById('t-modelo').value,
+        anio: document.getElementById('t-anio').value,
+        capacidadCombustible: document.getElementById('t-combustible').value,
+      };
+      try {
+        const resultado = await enviarJson(apiCamiones, 'POST', datos);
+        success.textContent = resultado.reactivado
+          ? `✓ El camión ${resultado.matricula} estaba dado de baja y se reactivó.`
+          : `✓ Camión ${resultado.matricula} dado de alta.`;
+        showSuccess(success);
+        form.reset();
+        cargarCamiones();
+      } catch (err) {
+        alert('No se pudo registrar el camión: ' + err.message);
+      }
     });
   }
 
@@ -928,6 +943,7 @@
     actualizarSelectInstalaciones();
     cargarIncidencias();
     cargarContenedores();
+    cargarCamiones();
     cargarAdmin();
     cargarEmpleados();
     contarEmpleados();
