@@ -38,7 +38,7 @@
           <a href="#cobertura">Cobertura</a>
           <a href="#contacto">Contacto</a>
         </div>
-        <a href="signin.php" class="btn btn--primary header__cta">Iniciar sesión</a>
+        <a href="signin.php" class="btn btn--primary header__cta">Ingresar</a>
       </nav>
 
       <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
