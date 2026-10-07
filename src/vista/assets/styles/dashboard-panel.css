@@ -1,14 +1,3 @@
-/* ===========================================================
-   GRUM — Panel interno (sidebar fija y colapsable)
-   Solo para admin.php y cuadrillero.html: sobrescribe el
-   sidebar "simple" de dashboard.css por uno fijo al viewport,
-   colapsable en desktop y deslizable con overlay en mobile.
-   Requiere los botones dash__mobile-toggle / sidebarCollapseBtn
-   y el div dashOverlay que solo existen en esas dos páginas
-   (los perfil.html no los tienen, por eso no cargan este archivo).
-   Cargar después de global.css y dashboard.css.
-   =========================================================== */
-
 @media (min-width: 861px) {
   .dash__layout { grid-template-columns: 1fr; }
 
@@ -24,7 +13,7 @@
   }
 }
 
-/* Botón para abrir el sidebar en mobile */
+/* botón para abrir el sidebar en mobile */
 .dash__mobile-toggle { display: none; }
 
 @media (max-width: 860px) {
@@ -43,7 +32,7 @@
   }
 }
 
-/* Fondo oscuro detrás del sidebar cuando está abierto en mobile */
+/* fondo oscuro detrás del sidebar cuando está abierto en mobile */
 .dash__overlay { display: none; }
 
 @media (max-width: 860px) {
@@ -126,7 +115,7 @@
   }
 }
 
-/* Deslizante con overlay en mobile */
+/* deslizante con overlay en mobile */
 @media (max-width: 860px) {
   .dash__sidebar {
     position: fixed;
@@ -148,6 +137,31 @@
 }
 
 .dash__user-text { min-width: 0; }
+
+/* panel sin header (administrador): el hero arranca arriba y el sidebar ocupa todo el alto */
+body.sin-encabezado .dash-hero { padding-top: var(--space-4); }
+
+body.sin-encabezado .dash__sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 861px) {
+  body.sin-encabezado .dash__sidebar {
+    top: 0;
+    height: 100vh;
+  }
+}
+
+/* cambiar a vecino y cerrar sesión quedan al fondo del sidebar */
+.dash__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
 
 /* mapa del administrador */
 .mapa-capas {
