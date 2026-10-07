@@ -107,12 +107,9 @@ function incidentCardHtml(inc, withAdminActions) {
     </article>`;
 }
 
-// header y panel lateral
+// nombre del administrador en el panel lateral y el saludo
 function renderAdminSummary(name) {
-  const ini = initials(name);
-  document.getElementById('headerAvatar').textContent = ini;
-  document.getElementById('sidebarAvatar').textContent = ini;
-  document.getElementById('headerName').textContent = name;
+  document.getElementById('sidebarAvatar').textContent = initials(name);
   document.getElementById('sidebarName').textContent = name;
   document.getElementById('greetName').textContent = name.split(' ')[0];
 }
@@ -154,24 +151,6 @@ async function contarIncidencias() {
     console.error(err);
     return [];
   }
-}
-
-// menú de cuenta
-function initAccountMenu() {
-  const menu = document.getElementById('accountMenu');
-  const trigger = document.getElementById('accountTrigger');
-
-  trigger.addEventListener('click', () => {
-    const isOpen = menu.classList.toggle('is-open');
-    trigger.setAttribute('aria-expanded', String(isOpen));
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target)) {
-      menu.classList.remove('is-open');
-      trigger.setAttribute('aria-expanded', 'false');
-    }
-  });
 }
 
 // colapso del panel lateral a íconos (desktop)
@@ -217,37 +196,10 @@ function initSidebarMobile() {
   overlay.addEventListener('click', closeSidebar);
 }
 
-// menú móvil del header
-function initMobileNav() {
-  const toggle = document.getElementById('navToggle');
-  const nav = document.getElementById('nav');
-
-  toggle.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(isOpen));
-  });
-}
-
-// modo oscuro
-function initTema() {
-  const btn = document.getElementById('toggle-theme');
-  const actualizarTexto = () => {
-    btn.textContent = document.body.classList.contains('dark-mode') ? 'Modo claro' : 'Modo oscuro';
-  };
-
-  document.body.classList.toggle('dark-mode', localStorage.getItem('darkMode') === 'true');
-  actualizarTexto();
-  btn.addEventListener('click', () => {
-    document.body.classList.toggle('dark-mode');
-    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
-    actualizarTexto();
-  });
-}
+// el modo oscuro elegido en el resto del sitio también se aplica acá
+document.body.classList.toggle('dark-mode', localStorage.getItem('darkMode') === 'true');
 
 // este archivo se carga después del panel lateral, así que sus elementos ya existen
-initTema();
-initAccountMenu();
-initMobileNav();
 initSidebarCollapse();
 initSidebarMobile();
 cargarAdmin();

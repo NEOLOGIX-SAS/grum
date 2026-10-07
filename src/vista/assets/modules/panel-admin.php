@@ -35,47 +35,7 @@ $activa = fn(string $v) => $v === $vista ? ' is-active' : '';
   <link rel="stylesheet" href="<?= $prefijo ?>../assets/styles/dashboard-panel.css" />
 </head>
 
-<body data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
-
-  <!-- header -->
-  <header class="header is-scrolled" id="header">
-    <div class="container header__bar">
-      <a href="<?= $prefijo ?>../inicio/index.php" class="brand">
-        <img src="<?= $prefijo ?>../assets/images/grum_logos/imagotipo.png" alt="GRUM" class="brand__icon" />
-        <span class="brand__name">GRUM</span>
-      </a>
-
-      <nav class="nav" id="nav">
-        <div class="nav__links">
-          <a href="<?= $prefijo ?>../inicio/index.php">Servicios</a>
-          <a href="<?= $prefijo ?>../inicio/index.php#cobertura">Cobertura</a>
-          <a href="<?= $prefijo ?>../inicio/index.php#contacto">Contacto</a>
-        </div>
-
-        <div class="account-menu" id="accountMenu">
-          <button class="account-menu__trigger" id="accountTrigger" aria-expanded="false">
-            <span class="avatar avatar--sm" id="headerAvatar">Ad</span>
-            <span class="account-menu__name" id="headerName">Administrador GRUM</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-          <div class="account-menu__drop" id="accountDrop">
-            <a href="<?= $prefijo ?>../vecino/perfil.php">Mi cuenta</a>
-            <a href="<?= $prefijo ?>../inicio/index.php">Volver al sitio</a>
-            <a href="<?= $prefijo ?>../../controlador/vecino/logout.php" id="logoutLink">Cerrar sesión</a>
-          </div>
-        </div>
-      </nav>
-
-      <div class="header__actions">
-        <button id="toggle-theme" class="btn btn--ghost" style="margin-right:0.3rem;">Modo oscuro</button>
-        <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
-          <span></span>
-        </button>
-      </div>
-    </div>
-  </header>
+<body class="sin-encabezado" data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
 
   <main id="top">
     <section class="dash-hero">
@@ -176,6 +136,26 @@ $activa = fn(string $v) => $v === $vista ? ' is-active' : '';
               <span class="dash__nav-label">Mapa</span>
             </a>
           </nav>
+
+          <div class="dash__acciones">
+            <a href="<?= $prefijo ?>../vecino/perfil.php" class="dash__nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M7 4 3 8l4 4" />
+                <path d="M3 8h13" />
+                <path d="m17 12 4 4-4 4" />
+                <path d="M21 16H8" />
+              </svg>
+              <span class="dash__nav-label">Cambiar a vecino</span>
+            </a>
+            <a href="<?= $prefijo ?>../../controlador/vecino/logout.php" class="dash__nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="m16 17 5-5-5-5" />
+                <path d="M21 12H9" />
+              </svg>
+              <span class="dash__nav-label">Cerrar sesión</span>
+            </a>
+          </div>
         </aside>
 
         <!-- se carga antes del contenido para aplicar el modo oscuro y el menú colapsado sin parpadeo -->
