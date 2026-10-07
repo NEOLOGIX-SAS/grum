@@ -5,7 +5,6 @@ require_once __DIR__ . '/../modelos/Contenedor.php';
 require_once __DIR__ . '/usuarios.php';
 
 // vecino: solo sus propias incidencias, con el resumen del sistema
-// TODO cuadrillero: cuando tenga su propia vista, acá van sus incidencias asignadas (RF-INC-02, RF-INC-04)
 function incidencias_propias(PDO $bd, int $idUsuario): array
 {
     return [
@@ -54,5 +53,21 @@ function incidencias_cancelar(PDO $bd, int $idAdmin, int $idIncidencia): void
     usuarios_exigirAdmin($bd, $idAdmin);
     if (!Incidencia::cancelar($bd, $idIncidencia, $idAdmin)) {
         responderJson(['success' => false, 'message' => 'Solo se puede cancelar una incidencia Abierta o En curso.'], 409);
+    }
+}
+
+// RF-INC-02, RF-INC-04: el cuadrillero consulta solo las incidencias de sus rutas de resolución
+function incidencias_asignadas(PDO $bd, int $idCuadrillero): array
+{
+    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    return Incidencia::deCuadrillero($bd, $idCuadrillero);
+}
+
+// RF-INC-02: el cuadrillero solo puede pasar a Resuelta la incidencia de una ruta suya en curso
+function incidencias_resolver(PDO $bd, int $idCuadrillero, int $idIncidencia): void
+{
+    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    if (!Incidencia::resolver($bd, $idIncidencia, $idCuadrillero)) {
+        responderJson(['success' => false, 'message' => 'Solo podés resolver una incidencia En curso de una ruta tuya que esté iniciada.'], 409);
     }
 }

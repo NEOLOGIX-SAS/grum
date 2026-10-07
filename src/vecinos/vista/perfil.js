@@ -76,12 +76,18 @@
 
     // RF-USR-06: acceso al dashboard del rol de gestión asignado
     const menuCuenta = document.getElementById('accountDrop');
-    if (datosPerfil.rolGestion === 'administrador' && !document.getElementById('linkPanelAdmin')) {
-      const linkPanelAdmin = document.createElement('a');
-      linkPanelAdmin.id = 'linkPanelAdmin';
-      linkPanelAdmin.href = '../../administracion/vista/admin.php';
-      linkPanelAdmin.textContent = 'Panel de administración';
-      menuCuenta.prepend(linkPanelAdmin);
+    const paneles = {
+      administrador: { href: '../../administracion/vista/admin.php', texto: 'Panel de administración' },
+      cuadrillero: { href: '../../cuadrillero/vista/cuadrillero.php', texto: 'Panel de cuadrillero' },
+      operario: { href: '../../operario/vista/operario.php', texto: 'Panel de operario' },
+    };
+    const panel = paneles[datosPerfil.rolGestion];
+    if (panel && !document.getElementById('linkPanelGestion')) {
+      const linkPanelGestion = document.createElement('a');
+      linkPanelGestion.id = 'linkPanelGestion';
+      linkPanelGestion.href = panel.href;
+      linkPanelGestion.textContent = panel.texto;
+      menuCuenta.prepend(linkPanelGestion);
     }
   }
 

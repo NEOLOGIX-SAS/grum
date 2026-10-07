@@ -1,13 +1,4 @@
-/* ===========================================================
-   GRUM — Panel interno (sidebar fija y colapsable)
-   Solo para admin.php y cuadrillero.html: sobrescribe el
-   sidebar "simple" de dashboard.css por uno fijo al viewport,
-   colapsable en desktop y deslizable con overlay en mobile.
-   Requiere los botones dash__mobile-toggle / sidebarCollapseBtn
-   y el div dashOverlay que solo existen en esas dos páginas
-   (los perfil.html no los tienen, por eso no cargan este archivo).
-   Cargar después de global.css y dashboard.css.
-   =========================================================== */
+/* sidebar fija y colapsable de los paneles de admin, cuadrillero y operario; requiere dashboard.css */
 
 @media (min-width: 861px) {
   .dash__layout { grid-template-columns: 1fr; }

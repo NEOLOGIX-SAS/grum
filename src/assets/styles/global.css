@@ -1,9 +1,4 @@
-/* ===========================================================
-   GRUM — Estilos globales
-   Tokens, reset, tipografía, botones, header/nav, formularios
-   base y footer. Común a index.html, admin.php, cuadrillero.html
-   y perfil.html y perfil.php (administración y vecinos).
-   =========================================================== */
+/* tokens, reset, tipografía, botones, header, formularios base y footer comunes a todo el sitio */
 
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
@@ -478,9 +473,7 @@ button {
 
 .footer__bottom a:hover { color: var(--leaf-light); }
 
-/* ---------- Modo oscuro — tokens compartidos por el panel interno ----------
-   admin.js y perfil.js alternan la clase "dark-mode" sobre <body>.
-   (cuadrillero.js usa "dark-theme", con su propio bloque en cuadrillero.css). */
+/* modo oscuro: los paneles y perfiles alternan la clase "dark-mode" sobre <body> */
 body.dark-mode {
   --paper: #1b201d;
   --line: #333b35;

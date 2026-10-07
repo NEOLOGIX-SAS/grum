@@ -64,9 +64,15 @@ function camiones_crear(PDO $bd, int $idAdmin, array $datos): array
     return ['matricula' => $matricula, 'reactivado' => $estadoActual === 'Dado de baja'];
 }
 
-// RF-CAM-02: consulta filtrando por matrícula y estado
-function camiones_buscar(PDO $bd, int $idAdmin, array $filtros): array
+// RF-CAM-02: el administrador filtra por matrícula y estado; el operario solo consulta por matrícula
+function camiones_buscar(PDO $bd, int $idUsuario, array $filtros): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    if (Usuario::rolGestion($bd, $idUsuario) === 'operario') {
+        if ($filtros['matricula'] === '') {
+            responderJson(['success' => false, 'message' => 'Indicá la matrícula del camión a consultar.'], 400);
+        }
+        return Camion::buscar($bd, ['matricula' => $filtros['matricula']]);
+    }
+    usuarios_exigirAdmin($bd, $idUsuario);
     return Camion::buscar($bd, $filtros);
 }

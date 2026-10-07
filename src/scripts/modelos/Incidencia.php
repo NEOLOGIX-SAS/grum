@@ -77,4 +77,29 @@ class Incidencia
         $consulta->execute([$bd->lastInsertId()]);
         return self::formatear($consulta->fetch());
     }
+
+    // RF-INC-02: el cuadrillero solo ve las incidencias de las rutas de resolución que tiene asignadas
+    public static function deCuadrillero(PDO $bd, int $idCuadrillero): array
+    {
+        $consulta = $bd->prepare(
+            self::SQL_BASE . 'WHERE id_incidencia IN (SELECT r.id_incidencia FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
+                                                      WHERE rc.id_cuadrillero = ?)
+                              ORDER BY fecha_hora_creacion DESC, id_incidencia DESC'
+        );
+        $consulta->execute([$idCuadrillero]);
+        return array_map([self::class, 'formatear'], $consulta->fetchAll());
+    }
+
+    // RF-INC-02: solo pasa a Resuelta si está En curso y su ruta, de la que participa el cuadrillero, está iniciada
+    public static function resolver(PDO $bd, int $id, int $idCuadrillero): bool
+    {
+        $consulta = $bd->prepare(
+            "UPDATE incidencia SET estado = 'Resuelta', fecha_hora_resolucion = NOW(), fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE id_incidencia = ? AND estado = 'En curso'
+               AND id_incidencia IN (SELECT r.id_incidencia FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
+                                     WHERE rc.id_cuadrillero = ? AND r.iniciada)"
+        );
+        $consulta->execute([$idCuadrillero, $id, $idCuadrillero]);
+        return $consulta->rowCount() > 0;
+    }
 }

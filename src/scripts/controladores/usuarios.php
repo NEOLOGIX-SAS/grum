@@ -6,11 +6,27 @@ require_once __DIR__ . '/../modelos/Instalacion.php';
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
 
 // el rol de sesión siempre es 'vecino' (RF-USR-03); estas funciones consultan el rol de gestión real en la base
-function usuarios_exigirAdmin(PDO $bd, int $idUsuario): void
+function usuarios_exigirRol(PDO $bd, int $idUsuario, string $rol): void
 {
-    if (Usuario::rolGestion($bd, $idUsuario) !== 'administrador') {
+    if (Usuario::rolGestion($bd, $idUsuario) !== $rol) {
         responderJson(['success' => false, 'message' => 'No tenés permiso para hacer esto.'], 403);
     }
+}
+
+function usuarios_exigirAdmin(PDO $bd, int $idUsuario): void
+{
+    usuarios_exigirRol($bd, $idUsuario, 'administrador');
+}
+
+// exige el rol de operario y devuelve el ID de la instalación a la que pertenece
+function usuarios_exigirOperario(PDO $bd, int $idUsuario): int
+{
+    usuarios_exigirRol($bd, $idUsuario, 'operario');
+    $idInstalacion = Usuario::instalacionOperario($bd, $idUsuario);
+    if ($idInstalacion === null) {
+        responderJson(['success' => false, 'message' => 'No tenés una instalación asignada.'], 403);
+    }
+    return $idInstalacion;
 }
 
 function usuarios_exigirRaiz(PDO $bd, int $idUsuario): void

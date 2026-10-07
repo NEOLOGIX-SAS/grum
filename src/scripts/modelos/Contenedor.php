@@ -49,4 +49,12 @@ class Contenedor
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRepuesto' => (bool) $f['esRepuesto']], $consulta->fetchAll());
     }
+
+    // RF-CON-02: el cuadrillero actualiza la fecha y hora de la última recogida
+    public static function registrarRecogida(PDO $bd, int $id, string $fecha, int $idUsuario): void
+    {
+        $bd->prepare(
+            'UPDATE contenedor SET fecha_ultima_recogida = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_contenedor = ?'
+        )->execute([$fecha, $idUsuario, $id]);
+    }
 }

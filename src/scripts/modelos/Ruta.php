@@ -87,4 +87,217 @@ class Ruta
             'contenedores' => $paradas[$r['id']] ?? [],
         ], $rutas);
     }
+
+    // datos de la ruta con su camión, su destino y, si es de resolución, el estado de la incidencia
+    private const SQL_DETALLE = "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, r.matricula, r.iniciada,
+            DATE_FORMAT(r.fecha_hora_inicio, '%d/%m/%Y %H:%i') AS fechaInicio, r.fecha_hora_inicio AS inicioCrudo,
+            DATE_FORMAT(r.ultima_finalizacion, '%d/%m/%Y %H:%i') AS ultimaFinalizacion, r.ultima_finalizacion AS finCrudo,
+            r.id_incidencia AS idIncidencia, inc.estado AS estadoIncidencia, inc.motivo AS motivoIncidencia,
+            cam.estado AS estadoCamion, cam.id_ruta_ultima AS rutaUltimaCamion,
+            i.id_instalacion AS idInstalacion, i.nombre AS instalacion, i.latitud, i.longitud, i.estado_operativo AS estadoInstalacion,
+            (SELECT GROUP_CONCAT(d.dia_semana ORDER BY d.dia_semana SEPARATOR ', ')
+               FROM ruta_dia d WHERE d.id_ruta = r.id_ruta) AS dias
+         FROM ruta r
+         JOIN instalacion i ON i.id_instalacion = r.id_instalacion_destino
+         JOIN camion cam ON cam.matricula = r.matricula
+         LEFT JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia ";
+
+    // RF-RUT-03: rutas en las que participa el cuadrillero, incluidas las que tienen frecuencia
+    public static function deCuadrillero(PDO $bd, int $idCuadrillero, ?int $idRuta = null): array
+    {
+        $condicion = 'EXISTS (SELECT 1 FROM ruta_cuadrillero rc WHERE rc.id_ruta = r.id_ruta AND rc.id_cuadrillero = ?)';
+        $valores = [$idCuadrillero];
+        if ($idRuta !== null) {
+            $condicion .= ' AND r.id_ruta = ?';
+            $valores[] = $idRuta;
+        }
+        return self::consultar($bd, $condicion, $valores);
+    }
+
+    // RF-RUT-04: rutas cuyo destino es la instalación del operario
+    public static function deInstalacion(PDO $bd, int $idInstalacion, ?int $idRuta = null): array
+    {
+        $condicion = 'r.id_instalacion_destino = ?';
+        $valores = [$idInstalacion];
+        if ($idRuta !== null) {
+            $condicion .= ' AND r.id_ruta = ?';
+            $valores[] = $idRuta;
+        }
+        return self::consultar($bd, $condicion, $valores);
+    }
+
+    // agrega a cada ruta su cuadrilla y sus paradas en orden de visita
+    private static function consultar(PDO $bd, string $condicion, array $valores): array
+    {
+        $consulta = $bd->prepare(self::SQL_DETALLE . "WHERE $condicion ORDER BY r.iniciada DESC, r.fecha_hora_inicio, r.id_ruta");
+        $consulta->execute($valores);
+        $rutas = $consulta->fetchAll();
+        if (!$rutas) {
+            return [];
+        }
+
+        $ids = array_column($rutas, 'id');
+        $marcas = implode(', ', array_fill(0, count($ids), '?'));
+
+        $cuadrillas = [];
+        $consulta = $bd->prepare(
+            "SELECT rc.id_ruta, u.id_usuario AS id, u.nombre, rc.es_coordinador AS esCoordinador, c.esta_trabajando AS estaTrabajando
+             FROM ruta_cuadrillero rc
+             JOIN usuario u ON u.id_usuario = rc.id_cuadrillero
+             JOIN cuadrillero c ON c.id_usuario = rc.id_cuadrillero
+             WHERE rc.id_ruta IN ($marcas) ORDER BY rc.es_coordinador DESC, u.nombre"
+        );
+        $consulta->execute($ids);
+        foreach ($consulta as $fila) {
+            $cuadrillas[$fila['id_ruta']][] = [
+                'id' => (int) $fila['id'], 'nombre' => $fila['nombre'],
+                'esCoordinador' => (bool) $fila['esCoordinador'], 'estaTrabajando' => (bool) $fila['estaTrabajando'],
+            ];
+        }
+
+        // la ruta de resolución tiene una sola parada: el contenedor de la incidencia
+        $paradas = [];
+        $consulta = $bd->prepare(
+            "SELECT rc.id_ruta, c.id_contenedor AS id, rc.orden, c.latitud, c.longitud,
+                    DATE_FORMAT(c.fecha_ultima_recogida, '%d/%m/%Y %H:%i') AS ultimaRecogida
+             FROM ruta_contenedor rc JOIN contenedor c USING (id_contenedor)
+             WHERE rc.id_ruta IN ($marcas)
+             UNION ALL
+             SELECT r.id_ruta, c.id_contenedor, 1, c.latitud, c.longitud,
+                    DATE_FORMAT(c.fecha_ultima_recogida, '%d/%m/%Y %H:%i')
+             FROM ruta r JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia JOIN contenedor c ON c.id_contenedor = inc.id_contenedor
+             WHERE r.id_ruta IN ($marcas)
+             ORDER BY 1, 3"
+        );
+        $consulta->execute([...$ids, ...$ids]);
+        foreach ($consulta as $fila) {
+            $paradas[$fila['id_ruta']][] = [
+                'id' => (int) $fila['id'], 'orden' => (int) $fila['orden'],
+                'latitud' => $fila['latitud'], 'longitud' => $fila['longitud'], 'ultimaRecogida' => $fila['ultimaRecogida'],
+            ];
+        }
+
+        return array_map(fn($r) => [
+            ...$r,
+            'id' => (int) $r['id'],
+            'codigo' => self::codigo((int) $r['id']),
+            'iniciada' => (bool) $r['iniciada'],
+            'idIncidencia' => $r['idIncidencia'] === null ? null : (int) $r['idIncidencia'],
+            'rutaUltimaCamion' => $r['rutaUltimaCamion'] === null ? null : (int) $r['rutaUltimaCamion'],
+            'idInstalacion' => (int) $r['idInstalacion'],
+            'cuadrilleros' => $cuadrillas[$r['id']] ?? [],
+            'contenedores' => $paradas[$r['id']] ?? [],
+        ], $rutas);
+    }
+
+    // próxima fecha y hora de inicio: la programada si nunca terminó, o el siguiente día de su frecuencia; null si ya no se repite
+    public static function proximoInicio(string $inicio, ?string $fin, array $dias): ?DateTime
+    {
+        $base = new DateTime($inicio);
+        if ($fin === null) {
+            return $base;
+        }
+        if (!$dias) {
+            return null;
+        }
+        $finalizada = new DateTime($fin);
+        $candidato = (clone $finalizada)->setTime((int) $base->format('H'), (int) $base->format('i'));
+        if ($candidato <= $finalizada) {
+            $candidato->modify('+1 day');
+        }
+        for ($i = 0; $i < 7; $i++) {
+            if (in_array(self::DIAS[(int) $candidato->format('N') - 1], $dias, true)) {
+                return $candidato;
+            }
+            $candidato->modify('+1 day');
+        }
+        return null;
+    }
+
+    // RF-CON-02: el contenedor es una parada de una ruta en curso de la que participa el cuadrillero
+    public static function contenedorEnRutaIniciada(PDO $bd, int $idCuadrillero, int $idContenedor): bool
+    {
+        $consulta = $bd->prepare(
+            'SELECT 1 FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
+             LEFT JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia
+             WHERE rc.id_cuadrillero = ? AND r.iniciada
+               AND (inc.id_contenedor = ? OR EXISTS (SELECT 1 FROM ruta_contenedor rct WHERE rct.id_ruta = r.id_ruta AND rct.id_contenedor = ?))
+             LIMIT 1'
+        );
+        $consulta->execute([$idCuadrillero, $idContenedor, $idContenedor]);
+        return (bool) $consulta->fetch();
+    }
+
+    // RF-RUT-03: al iniciar, la cuadrilla pasa a trabajar, el camión a circular y la incidencia a estar en curso
+    public static function iniciar(PDO $bd, array $ruta, int $idUsuario): bool
+    {
+        $bd->beginTransaction();
+        try {
+            $consulta = $bd->prepare(
+                'UPDATE ruta SET iniciada = TRUE, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_ruta = ? AND NOT iniciada'
+            );
+            $consulta->execute([$idUsuario, $ruta['id']]);
+            if ($consulta->rowCount() === 0) {
+                $bd->rollBack();
+                return false;
+            }
+
+            $bd->prepare(
+                'UPDATE cuadrillero SET esta_trabajando = TRUE WHERE id_usuario IN (SELECT id_cuadrillero FROM ruta_cuadrillero WHERE id_ruta = ?)'
+            )->execute([$ruta['id']]);
+
+            // una ruta solo puede ser la última de un camión, así que se libera de cualquier otro
+            $bd->prepare('UPDATE camion SET id_ruta_ultima = NULL WHERE id_ruta_ultima = ? AND matricula <> ?')
+                ->execute([$ruta['id'], $ruta['matricula']]);
+            $bd->prepare(
+                "UPDATE camion SET estado = 'En circulación', id_ruta_ultima = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                 WHERE matricula = ?"
+            )->execute([$ruta['id'], $idUsuario, $ruta['matricula']]);
+
+            if ($ruta['idIncidencia'] !== null) {
+                $bd->prepare(
+                    "UPDATE incidencia SET estado = 'En curso', fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                     WHERE id_incidencia = ? AND estado = 'Abierta'"
+                )->execute([$idUsuario, $ruta['idIncidencia']]);
+            }
+
+            $bd->commit();
+            return true;
+        } catch (PDOException $e) {
+            $bd->rollBack();
+            throw $e;
+        }
+    }
+
+    // RF-INS-04, RF-RUT-04: el operario finaliza la ruta y registra la nueva ocupación de su instalación
+    public static function finalizar(PDO $bd, array $ruta, int $idOperario, float $ocupacion): bool
+    {
+        $bd->beginTransaction();
+        try {
+            $consulta = $bd->prepare(
+                'UPDATE ruta SET iniciada = FALSE, ultima_finalizacion = NOW(), id_operario_finaliza = ?,
+                        fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                 WHERE id_ruta = ? AND iniciada'
+            );
+            $consulta->execute([$idOperario, $idOperario, $ruta['id']]);
+            if ($consulta->rowCount() === 0) {
+                $bd->rollBack();
+                return false;
+            }
+
+            $bd->prepare(
+                'UPDATE cuadrillero SET esta_trabajando = FALSE WHERE id_usuario IN (SELECT id_cuadrillero FROM ruta_cuadrillero WHERE id_ruta = ?)'
+            )->execute([$ruta['id']]);
+            $bd->prepare(
+                "UPDATE camion SET estado = 'No disponible', fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE matricula = ?"
+            )->execute([$idOperario, $ruta['matricula']]);
+            Instalacion::actualizarOcupacion($bd, $ruta['idInstalacion'], $ocupacion, $idOperario);
+
+            $bd->commit();
+            return true;
+        } catch (PDOException $e) {
+            $bd->rollBack();
+            throw $e;
+        }
+    }
 }

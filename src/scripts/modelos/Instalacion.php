@@ -86,4 +86,48 @@ class Instalacion
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'maquinaria' => (int) $f['maquinaria']], $consulta->fetchAll());
     }
+
+    // RF-INS-03: al llegar al 100% queda cerrada como destino; si baja de ese valor vuelve a estar activa
+    public static function actualizarOcupacion(PDO $bd, int $id, float $ocupacion, int $idUsuario): void
+    {
+        $bd->prepare(
+            "UPDATE instalacion SET capacidad_ocupada = ?,
+                    estado_operativo = CASE WHEN estado_operativo = 'Fuera de servicio' THEN estado_operativo
+                                            WHEN ? >= capacidad_total THEN 'Cerrado por capacidad' ELSE 'Activa' END,
+                    fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE id_instalacion = ?"
+        )->execute([$ocupacion, $ocupacion, $idUsuario, $id]);
+    }
+
+    // RF-INS-06: cantidad de cada tipo de maquinaria del catálogo en la instalación
+    public static function maquinaria(PDO $bd, int $id): array
+    {
+        $consulta = $bd->prepare(
+            'SELECT t.id_tipo_maquinaria AS id, t.nombre, COALESCE(m.cantidad, 0) AS cantidad
+             FROM tipo_maquinaria t
+             LEFT JOIN instalacion_maquinaria m ON m.id_tipo_maquinaria = t.id_tipo_maquinaria AND m.id_instalacion = ?
+             ORDER BY t.id_tipo_maquinaria'
+        );
+        $consulta->execute([$id]);
+        return array_map(fn($f) => ['id' => (int) $f['id'], 'nombre' => $f['nombre'], 'cantidad' => (int) $f['cantidad']], $consulta->fetchAll());
+    }
+
+    // recibe [idTipoMaquinaria => cantidad]; toda instalación tiene una fila por tipo desde su alta (RF-INS-05)
+    public static function actualizarMaquinaria(PDO $bd, int $id, array $cantidades, int $idUsuario): void
+    {
+        $bd->beginTransaction();
+        try {
+            $consulta = $bd->prepare(
+                'UPDATE instalacion_maquinaria SET cantidad = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                 WHERE id_instalacion = ? AND id_tipo_maquinaria = ? AND cantidad <> ?'
+            );
+            foreach ($cantidades as $idTipo => $cantidad) {
+                $consulta->execute([$cantidad, $idUsuario, $id, $idTipo, $cantidad]);
+            }
+            $bd->commit();
+        } catch (PDOException $e) {
+            $bd->rollBack();
+            throw $e;
+        }
+    }
 }

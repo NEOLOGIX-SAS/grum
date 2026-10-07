@@ -58,4 +58,15 @@ class Camion
         $consulta->execute($valores);
         return $consulta->fetchAll();
     }
+
+    // RF-RUT-04: el coordinador deja disponible el camión que quedó "No disponible" al terminar la ruta
+    public static function liberar(PDO $bd, string $matricula, int $idUsuario): bool
+    {
+        $consulta = $bd->prepare(
+            "UPDATE camion SET estado = 'Disponible', fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE matricula = ? AND estado = 'No disponible'"
+        );
+        $consulta->execute([$idUsuario, $matricula]);
+        return $consulta->rowCount() > 0;
+    }
 }

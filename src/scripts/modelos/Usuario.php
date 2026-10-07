@@ -242,4 +242,13 @@ class Usuario
             $bd->prepare('UPDATE usuario SET estado = ? WHERE id_usuario = ?')->execute([$estado, $id]);
         }
     }
+
+    // RF-OPE-01: instalación a la que pertenece el operario activo, o null si no lo es
+    public static function instalacionOperario(PDO $bd, int $id): ?int
+    {
+        $consulta = $bd->prepare('SELECT id_instalacion FROM operario WHERE id_usuario = ? AND fecha_baja IS NULL');
+        $consulta->execute([$id]);
+        $idInstalacion = $consulta->fetchColumn();
+        return $idInstalacion === false ? null : (int) $idInstalacion;
+    }
 }
