@@ -22,9 +22,9 @@ switch ($accion) {
         usuarios_bajaPropia($bd, $idUsuario, $datos['clave'] ?? '');
         responderJson(['success' => true]);
 
-    case 'buscar':
+    case 'listar':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => usuarios_buscar($bd, $idUsuario, trim($_GET['texto'] ?? ''))]);
+        responderJson(['success' => true, 'data' => usuarios_listar($bd, $idUsuario, trim($_GET['texto'] ?? ''), $_GET['rol'] ?? '')]);
 
     case 'rol-gestion':
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
