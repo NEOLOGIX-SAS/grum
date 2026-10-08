@@ -38,14 +38,6 @@ $activa = fn(string $v) => $v === $vista ? ' is-active' : '';
 <body class="sin-encabezado" data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
 
   <main id="top">
-    <section class="dash-hero">
-      <div class="container">
-        <div class="eyebrow">Panel de administración</div>
-        <h1 class="dash-hero__title">Hola, <span id="greetName">Administrador</span></h1>
-        <p class="dash-hero__lead">Desde acá gestionás usuarios, flota, rutas e incidencias de GRUM.</p>
-      </div>
-    </section>
-
     <section class="dash">
       <div class="container">
         <button type="button" class="dash__mobile-toggle" id="sidebarMobileToggle" aria-label="Abrir menú del panel" aria-expanded="false">
