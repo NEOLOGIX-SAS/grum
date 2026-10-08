@@ -107,11 +107,10 @@ function incidentCardHtml(inc, withAdminActions) {
     </article>`;
 }
 
-// nombre del administrador en el panel lateral y el saludo
+// nombre del administrador en el panel lateral
 function renderAdminSummary(name) {
   document.getElementById('sidebarAvatar').textContent = initials(name);
   document.getElementById('sidebarName').textContent = name;
-  document.getElementById('greetName').textContent = name.split(' ')[0];
 }
 
 async function cargarAdmin() {
