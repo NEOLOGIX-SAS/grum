@@ -36,24 +36,46 @@ class Usuario
         return $fila;
     }
 
-    // RF-USR-02: filtro por ID (si es numérico), nombre o email
-    public static function buscar(PDO $bd, string $texto): array
+    // RF-USR-02: todos los usuarios, filtrables por ID (si es numérico), nombre o email y por rol ('vecino' = sin rol de gestión)
+    public static function listar(PDO $bd, string $texto, string $rol): array
     {
+        $condiciones = ['TRUE'];
+        $valores = [];
+        if ($texto !== '') {
+            $condiciones[] = '(u.id_usuario = ? OR u.nombre LIKE ? OR u.email LIKE ?)';
+            array_push($valores, ctype_digit($texto) ? (int) $texto : 0, "%$texto%", "%$texto%");
+        }
+        $alias = ['administrador' => 'a', 'cuadrillero' => 'c', 'operario' => 'o'];
+        if ($rol === 'vecino') {
+            $condiciones[] = 'a.id_usuario IS NULL AND c.id_usuario IS NULL AND o.id_usuario IS NULL';
+        } elseif (isset($alias[$rol])) {
+            $condiciones[] = "{$alias[$rol]}.id_usuario IS NOT NULL";
+        }
+
         $consulta = $bd->prepare(
-            "SELECT u.id_usuario, u.nombre, u.email, u.estado, e.ci IS NOT NULL AS esEmpleado
-             FROM usuario u LEFT JOIN empleado e ON e.id_usuario = u.id_usuario
-             WHERE u.id_usuario = ? OR u.nombre LIKE ? OR u.email LIKE ?
-             ORDER BY u.nombre LIMIT 20"
+            "SELECT u.id_usuario, u.nombre, u.email, u.estado,
+                    DATE_FORMAT(u.fecha_creacion, '%d/%m/%Y') AS fechaCreacion,
+                    DATE_FORMAT(u.fecha_baja, '%d/%m/%Y') AS fechaBaja,
+                    CASE WHEN a.id_usuario IS NOT NULL THEN 'administrador'
+                         WHEN c.id_usuario IS NOT NULL THEN 'cuadrillero'
+                         WHEN o.id_usuario IS NOT NULL THEN 'operario' END AS rolGestion,
+                    COALESCE(a.es_raiz, FALSE) AS esRaiz
+             FROM usuario u
+             LEFT JOIN administrador a ON a.id_usuario = u.id_usuario AND a.fecha_baja IS NULL
+             LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
+             LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
+             WHERE " . implode(' AND ', $condiciones) . ' ORDER BY u.id_usuario'
         );
-        $consulta->execute([ctype_digit($texto) ? (int) $texto : 0, "%$texto%", "%$texto%"]);
-        return array_map(fn($f) => [...$f, 'esEmpleado' => (bool) $f['esEmpleado']], $consulta->fetchAll());
+        $consulta->execute($valores);
+        return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());
     }
 
-    public static function actualizarDatos(PDO $bd, int $id, string $nombre, string $email): void
+    // el modificador es el propio usuario cuando edita su perfil, o el administrador que lo editó
+    public static function actualizarDatos(PDO $bd, int $id, string $nombre, string $email, int $idModificador): void
     {
         $bd->prepare(
             'UPDATE usuario SET nombre = ?, email = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_usuario = ?'
-        )->execute([$nombre, $email, $id, $id]);
+        )->execute([$nombre, $email, $idModificador, $id]);
     }
 
     public static function claveCorrecta(PDO $bd, int $id, string $clave): bool
@@ -152,12 +174,12 @@ class Usuario
     }
 
     // crea la fila de empleado si no existe, o actualiza CI y carné si ya existe
-    public static function guardarDatosEmpleado(PDO $bd, int $id, string $ci, string $vencimiento): void
+    public static function guardarDatosEmpleado(PDO $bd, int $id, string $ci, string $vencimiento, int $idModificador): void
     {
         if (self::esEmpleado($bd, $id)) {
             $bd->prepare(
                 'UPDATE empleado SET ci = ?, vencimiento_carne_salud = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_usuario = ?'
-            )->execute([$ci, $vencimiento, $id, $id]);
+            )->execute([$ci, $vencimiento, $idModificador, $id]);
         } else {
             $bd->prepare('INSERT INTO empleado (id_usuario, ci, vencimiento_carne_salud) VALUES (?, ?, ?)')
                 ->execute([$id, $ci, $vencimiento]);
@@ -234,12 +256,12 @@ class Usuario
         return $consulta->fetchAll();
     }
 
-    public static function establecerEstado(PDO $bd, int $id, string $estado): void
+    // RF-USR-07: la baja definitiva también registra su fecha
+    public static function establecerEstado(PDO $bd, int $id, string $estado, int $idModificador): void
     {
-        if ($estado === 'Eliminado') {
-            $bd->prepare("UPDATE usuario SET estado = 'Eliminado', fecha_baja = NOW() WHERE id_usuario = ?")->execute([$id]);
-        } else {
-            $bd->prepare('UPDATE usuario SET estado = ? WHERE id_usuario = ?')->execute([$estado, $id]);
-        }
+        $fechaBaja = $estado === 'Eliminado' ? ', fecha_baja = NOW()' : '';
+        $bd->prepare(
+            "UPDATE usuario SET estado = ?$fechaBaja, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_usuario = ?"
+        )->execute([$estado, $idModificador, $id]);
     }
 }

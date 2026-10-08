@@ -46,7 +46,7 @@ function usuarios_actualizarPerfil(PDO $bd, int $idUsuario, array $datos): array
     }
 
     try {
-        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email);
+        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email, $idUsuario);
     } catch (PDOException $e) {
         if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
             responderJson(['success' => false, 'message' => 'Ese correo ya está registrado en otra cuenta.'], 409);
@@ -82,14 +82,14 @@ function usuarios_cambiarClave(PDO $bd, int $idUsuario, string $actual, string $
     }
 }
 
-// RF-USR-02: el administrador filtra usuarios por ID, nombre o email
-function usuarios_buscar(PDO $bd, int $idAdmin, string $texto): array
+// RF-USR-02: el administrador consulta todos los usuarios y los filtra por ID, nombre, email o rol
+function usuarios_listar(PDO $bd, int $idAdmin, string $texto, string $rol): array
 {
     usuarios_exigirAdmin($bd, $idAdmin);
-    if (mb_strlen($texto) < 2) {
-        responderJson(['success' => false, 'message' => 'Escribí al menos 2 caracteres para buscar.'], 400);
+    if ($rol !== '' && $rol !== 'vecino' && !in_array($rol, ROLES_GESTION, true)) {
+        responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
     }
-    return Usuario::buscar($bd, $texto);
+    return Usuario::listar($bd, $texto, $rol);
 }
 
 // RF-USR-02, RF-CUA-01, RF-OPE-01, RF-ADM-02: dar de alta un rol de gestión, nuevo o sobre un usuario existente
@@ -134,9 +134,9 @@ function usuarios_asignarRolGestion(PDO $bd, int $idAdmin, array $datos): array
             // RF-USR-05: como máximo un rol de gestión además de vecino
             responderJson(['success' => false, 'message' => 'Ese usuario ya tiene un rol de gestión asignado.'], 409);
         }
-        usuarios_guardarDatosEmpleado($bd, $idUsuario, $actual, $datos);
+        usuarios_guardarDatosEmpleado($bd, $idUsuario, $actual, $datos, $idAdmin);
     } else {
-        $idUsuario = usuarios_crearUsuarioEmpleado($bd, $datos);
+        $idUsuario = usuarios_crearUsuarioEmpleado($bd, $datos, $idAdmin);
         $claveGenerada = generarClaveTemporal();
         Usuario::establecerClave($bd, $idUsuario, $claveGenerada, true);
     }
@@ -151,7 +151,7 @@ function usuarios_asignarRolGestion(PDO $bd, int $idAdmin, array $datos): array
 }
 
 // datos de empleado para un usuario NUEVO: nombre, email y CI/carné son obligatorios acá
-function usuarios_crearUsuarioEmpleado(PDO $bd, array $datos): int
+function usuarios_crearUsuarioEmpleado(PDO $bd, array $datos, int $idAdmin): int
 {
     $nombre = trim($datos['nombre'] ?? '');
     $email = trim($datos['email'] ?? '');
@@ -165,7 +165,7 @@ function usuarios_crearUsuarioEmpleado(PDO $bd, array $datos): int
 
     try {
         $idUsuario = Usuario::crear($bd, $nombre, $email);
-        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento);
+        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
         return $idUsuario;
     } catch (PDOException $e) {
         if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
@@ -177,7 +177,7 @@ function usuarios_crearUsuarioEmpleado(PDO $bd, array $datos): int
 }
 
 // datos de empleado para un usuario EXISTENTE: CI/carné solo si le faltan, y puede editar nombre y email
-function usuarios_guardarDatosEmpleado(PDO $bd, int $idUsuario, array $actual, array $datos): void
+function usuarios_guardarDatosEmpleado(PDO $bd, int $idUsuario, array $actual, array $datos, int $idAdmin): void
 {
     $nombre = trim($datos['nombre'] ?? $actual['nombre']);
     $email = trim($datos['email'] ?? $actual['email']);
@@ -188,7 +188,7 @@ function usuarios_guardarDatosEmpleado(PDO $bd, int $idUsuario, array $actual, a
         responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
     }
     try {
-        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email);
+        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email, $idAdmin);
     } catch (PDOException $e) {
         if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
             responderJson(['success' => false, 'message' => 'Ese correo ya está registrado en otra cuenta.'], 409);
@@ -201,7 +201,7 @@ function usuarios_guardarDatosEmpleado(PDO $bd, int $idUsuario, array $actual, a
     }
     [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
     try {
-        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento);
+        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
     } catch (PDOException $e) {
         if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
             responderJson(['success' => false, 'message' => 'Ya existe un empleado con esa cédula.'], 409);
@@ -274,7 +274,7 @@ function usuarios_cambiarInstalacionOperario(PDO $bd, int $idAdmin, int $idOpera
 function usuarios_gestionarBaja(PDO $bd, int $idAdmin, int $idUsuario, string $accionBaja): void
 {
     usuarios_exigirAdmin($bd, $idAdmin);
-    usuarios_aplicarBaja($bd, $idUsuario, $accionBaja);
+    usuarios_aplicarBaja($bd, $idUsuario, $accionBaja, $idAdmin);
 }
 
 // RF-USR-07: el propio usuario solicita su baja, con su contraseña como confirmación
@@ -283,11 +283,12 @@ function usuarios_bajaPropia(PDO $bd, int $idUsuario, string $clave): void
     if (!Usuario::claveCorrecta($bd, $idUsuario, $clave)) {
         responderJson(['success' => false, 'message' => 'La contraseña no es correcta.'], 403);
     }
-    usuarios_aplicarBaja($bd, $idUsuario, 'eliminar');
+    usuarios_aplicarBaja($bd, $idUsuario, 'eliminar', $idUsuario);
     cerrarSesion();
 }
 
-function usuarios_aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja): void
+// el modificador queda registrado en el usuario: el administrador que hizo el cambio, o el propio usuario en su baja
+function usuarios_aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja, int $idModificador): void
 {
     if (Usuario::esRaiz($bd, $idUsuario)) {
         responderJson(['success' => false, 'message' => 'El administrador raíz no puede suspenderse ni darse de baja.'], 403);
@@ -298,17 +299,28 @@ function usuarios_aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja): void
         responderJson(['success' => false, 'message' => 'Acción no válida.'], 400);
     }
 
-    if (in_array($accionBaja, ['suspender', 'eliminar'], true) && Usuario::rolGestion($bd, $idUsuario) !== null
-        && Usuario::tieneAsignacionActiva($bd, $idUsuario)) {
+    $actual = Usuario::porId($bd, $idUsuario);
+    if (!$actual) {
+        responderJson(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
+    }
+    // RF-USR-07: un usuario eliminado conserva sus datos, pero no se reactiva ni cambia de estado
+    if ($actual['estado'] === 'Eliminado') {
+        responderJson(['success' => false, 'message' => 'El usuario está eliminado y su estado ya no se puede cambiar.'], 409);
+    }
+
+    $rol = $actual['rolGestion'];
+    if (in_array($accionBaja, ['suspender', 'eliminar'], true) && $rol !== null && Usuario::tieneAsignacionActiva($bd, $idUsuario)) {
         responderJson(['success' => false, 'message' => 'No se puede dar de baja: tiene una incidencia o ruta activa asignada.'], 409);
     }
-
-    if ($accionBaja === 'reactivar') {
-        $actual = Usuario::porId($bd, $idUsuario);
-        if (!$actual || $actual['estado'] !== 'Suspendido') {
-            responderJson(['success' => false, 'message' => 'Solo se puede reactivar a un usuario Suspendido.'], 409);
-        }
+    if ($accionBaja === 'reactivar' && $actual['estado'] !== 'Suspendido') {
+        responderJson(['success' => false, 'message' => 'Solo se puede reactivar a un usuario Suspendido.'], 409);
     }
 
-    Usuario::establecerEstado($bd, $idUsuario, $estados[$accionBaja]);
+    $bd->beginTransaction();
+    Usuario::establecerEstado($bd, $idUsuario, $estados[$accionBaja], $idModificador);
+    // un usuario eliminado deja de ser empleado: se cierra su rol de gestión activo
+    if ($accionBaja === 'eliminar' && $rol !== null) {
+        Usuario::revocarRolGestion($bd, $idUsuario, $rol);
+    }
+    $bd->commit();
 }
