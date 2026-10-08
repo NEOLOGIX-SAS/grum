@@ -30,13 +30,3 @@ formLogin.addEventListener('submit', async (event) => {
     errorMsg.textContent = 'No se pudo conectar con el servidor.';
   }
 });
-
-// cantidad real de contenedores en funcionamiento, el mismo dato que muestra la página de inicio
-fetch('../../controlador/inicio/api/landing.php')
-  .then((res) => res.json())
-  .then((respuesta) => {
-    if (respuesta.success) {
-      document.getElementById('statContenedores').textContent = respuesta.data.contenedores.funcionales.toLocaleString('es-UY');
-    }
-  })
-  .catch(() => {});
