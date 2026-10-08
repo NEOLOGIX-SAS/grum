@@ -1,10 +1,4 @@
-/* ===========================
-   NEOLOGIX — SIGNIN
-   signin.css
-   Colores: #2C3930 (verde) | #DCD7C9 (blanco cálido)
-=========================== */
-
-/* ===== RESET Y BASE ===== */
+/* reset y base */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -13,56 +7,41 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  
-  background-image: url(https://upload.wikimedia.org/wikipedia/commons/0/0c/MontevideoFueUnaFiesta_07.jpg);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
+/* ocupa toda la pantalla, el footer queda debajo y se ve al desplazarse */
 .signin-main {
-  flex: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    url('../assets/images/fondo-ciudad.svg') bottom center / 100% auto no-repeat,
+    radial-gradient(rgba(44, 57, 48, 0.15) 1px, transparent 1px) 0 0 / 22px 22px,
+    #dcd7c9;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url(https://upload.wikimedia.org/wikipedia/commons/0/0c/MontevideoFueUnaFiesta_07.jpg);
-  background-size: cover;
-  background-position: center;
- 
-  z-index: -1;
-}
-
-
-
-/* ===== LAYOUT PRINCIPAL ===== */
+/* layout principal */
 .layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 600px;
+  min-height: 480px;
   border-radius: 20px;
   overflow: hidden;
-  border: 0.0px solid #c8c3b5;
   width: 100%;
-  max-width: 900px;
-  box-shadow: 0 4px 24px rgba(44, 57, 48, 0.15);
+  max-width: 780px;
+  box-shadow: 0 0 24px rgba(44, 57, 48, 0.5);
 }
 
-/* ===== PANEL IZQUIERDO ===== */
+/* panel izquierdo */
 .left-panel {
   position: relative;
   background: #2C3930;
   overflow: hidden;
-  min-height: 600px;
+  min-height: 480px;
 }
-
-
 
 .left-bg {
   position: absolute;
@@ -71,17 +50,16 @@ body::before {
   background-size: cover;
   background-position: center;
   opacity: 0.5;
-  filter: blur(1px) saturate(0.5);
+  filter: blur(1px) saturate(0.75);
 }
 
 .left-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, rgba(44, 57, 48, 0.75) 0%, rgba(30, 40, 34, 0.9) 100%);
+  background: linear-gradient(160deg, rgba(44, 57, 48, 0.75) 25%, rgba(30, 40, 34, 1) 100%);
 }
 
 .left-content {
-  
   position: relative;
   z-index: 2;
   padding: 2.5rem;
@@ -89,50 +67,37 @@ body::before {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-/* ===== BRAND / LOGO ===== */
+/* marca */
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 3rem;
-}
-
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  background: rgba(220, 215, 201, 0.12);
-  border: 1px solid rgba(220, 215, 201, 0.25);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  gap: 14px;
+  margin-bottom: 1.5rem;
 }
 
 .brand-isotipo {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  filter: brightness(0) invert(1);
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  src: url('../assets/fonts/Orbitron-Bold.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
 }
 
 .brand-name {
-  font-size: 17px;
-  font-weight: 500;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 34px;
+  font-weight: 400;
   color: #DCD7C9;
-  letter-spacing: -0.2px;
-}
-
-/* ===== TEXTOS PANEL IZQUIERDO ===== */
-.left-headline {
-  font-size: 26px;
-  font-weight: 500;
-  color: #DCD7C9;
-  line-height: 1.3;
-  margin-bottom: 1rem;
-  letter-spacing: -0.5px;
+  letter-spacing: 1px;
 }
 
 .left-desc {
@@ -142,34 +107,7 @@ body::before {
   max-width: 280px;
 }
 
-/* ===== ESTADÍSTICAS ===== */
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.stat-card {
-  background: rgba(220, 215, 201, 0.07);
-  border: 0.5px solid rgba(220, 215, 201, 0.15);
-  border-radius: 10px;
-  padding: 14px;
-}
-
-.stat-value {
-  font-size: 20px;
-  font-weight: 500;
-  color: #a8c5a0;
-  margin-bottom: 2px;
-}
-
-.stat-label {
-  font-size: 11px;
-  color: rgba(220, 215, 201, 0.5);
-  line-height: 1.4;
-}
-
-/* ===== PANEL DERECHO ===== */
+/* panel derecho */
 .right-panel {
   background: #DCD7C9;
   padding: 2.5rem 2rem;
@@ -178,7 +116,7 @@ body::before {
   justify-content: center;
 }
 
-/* ===== ENCABEZADO DEL FORMULARIO ===== */
+/* encabezado del formulario */
 .form-header {
   margin-bottom: 2rem;
 }
@@ -198,7 +136,7 @@ body::before {
   line-height: 1.5;
 }
 
-/* ===== CAMPOS DEL FORMULARIO ===== */
+/* campos del formulario */
 .field {
   margin-bottom: 1.1rem;
 }
@@ -242,7 +180,7 @@ body::before {
   color: #9a9588;
 }
 
-/* ===== FILA CONTRASEÑA + LINK ===== */
+/* fila contraseña + link */
 .field-row {
   display: flex;
   justify-content: space-between;
@@ -276,7 +214,7 @@ body::before {
   text-decoration: underline;
 }
 
-/* ===== RECORDAR SESIÓN ===== */
+/* recordar sesión */
 .remember {
   display: flex;
   align-items: center;
@@ -297,7 +235,7 @@ body::before {
   cursor: pointer;
 }
 
-/* ===== BOTÓN PRINCIPAL ===== */
+/* botón principal */
 .btn-main {
   width: 100%;
   height: 40px;
@@ -329,7 +267,7 @@ body::before {
   transform: scale(0.98);
 }
 
-/* ===== DIVISOR ===== */
+/* divisor */
 .divider {
   display: flex;
   align-items: center;
@@ -351,7 +289,7 @@ body::before {
   white-space: nowrap;
 }
 
-/* ===== BOTÓN GOOGLE ===== */
+/* botón google */
 .btn-google {
   width: 100%;
   height: 38px;
@@ -374,7 +312,7 @@ body::before {
   background: #cdc8ba;
 }
 
-/* ===== FOOTER ===== */
+/* footer */
 .footer-text {
   text-align: center;
   font-size: 12px;
@@ -382,7 +320,7 @@ body::before {
 }
 
 
-/*boton de crear cuenta*/
+/* boton de crear cuenta */
 
 .footer-text a {
   color: #0000EE;
@@ -396,26 +334,10 @@ body::before {
   text-decoration: underline;
 }
 
-.secure-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: #9a9588;
-  margin-top: 1rem;
-  justify-content: center;
-}
-
-.secure-badge i {
-  color: #2C3930;
-  font-size: 12px;
-}
-
-/* ===== RESPONSIVE ===== */
+/* responsive */
 @media (max-width: 640px) {
-  body {
+  .signin-main {
     padding: 0;
-    align-items: flex-start;
   }
 
   .layout {
@@ -430,14 +352,6 @@ body::before {
 
   .left-content {
     padding: 1.5rem;
-  }
-
-  .left-headline {
-    font-size: 20px;
-  }
-
-  .stats {
-    display: none;
   }
 
   .right-panel {

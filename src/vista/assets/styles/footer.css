@@ -31,7 +31,7 @@
 
 .grum-footer__top {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
   gap: 2.5rem;
   padding-bottom: 4rem;
   border-bottom: 1px solid var(--line-on-dark);
@@ -55,11 +55,23 @@
   flex: none;
 }
 
+@font-face {
+  font-family: 'Orbitron';
+  src: url('../fonts/Orbitron-Bold.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
 .grum-footer__name {
+  font-family: 'Orbitron';
   font-weight: 700;
   font-size: 1.25rem;
   letter-spacing: 0.01em;
   color: var(--cream);
+}
+
+.grum-footer__name:hover {
+  text-decoration: underline;
 }
 
 .grum-footer__desc {

@@ -138,19 +138,24 @@
 
 .dash__user-text { min-width: 0; }
 
-/* panel sin header (administrador): el hero arranca arriba y el sidebar ocupa todo el alto */
-body.sin-encabezado .dash-hero { padding-top: var(--space-4); }
-
+/* panel sin header (administrador): el sidebar ocupa todo el alto */
 body.sin-encabezado .dash__sidebar {
   display: flex;
   flex-direction: column;
 }
+
+/* el contenido usa todo el ancho que deja libre el sidebar, sin el máximo centrado de .container */
+body.sin-encabezado .container { max-width: none; }
 
 @media (min-width: 861px) {
   body.sin-encabezado .dash__sidebar {
     top: 0;
     height: 100vh;
   }
+
+  /* sin el máximo, el footer quedaría tapado por el sidebar fijo */
+  body.sin-encabezado .footer .container { padding-left: calc(260px + var(--space-3)); }
+  body.sin-encabezado.sidebar-collapsed .footer .container { padding-left: calc(72px + var(--space-3)); }
 }
 
 /* cambiar a vecino y cerrar sesión quedan al fondo del sidebar */
@@ -330,3 +335,53 @@ body.sin-encabezado .dash__sidebar {
 @media (max-width: 860px) {
   .mapa { height: 420px; }
 }
+
+/* encabezado de vista con un botón a la derecha */
+.view-head--accion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* botones de la columna gestión de una tabla */
+.acciones-tabla {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* pop-up de confirmación */
+.dialogo {
+  width: calc(100% - 2rem);
+  max-width: 420px;
+  margin: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--pine);
+  box-shadow: var(--shadow-pop);
+}
+
+.dialogo::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+.dialogo h3 { margin-bottom: 0.5rem; }
+
+.dialogo p {
+  color: var(--moss);
+  margin-bottom: var(--space-3);
+}
+
+.dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.btn--peligro {
+  background: #c0392b;
+  color: #fff;
+}
+
+.btn--peligro:hover { background: #a93226; }
