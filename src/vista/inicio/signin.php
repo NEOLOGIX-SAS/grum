@@ -13,43 +13,20 @@
 <main class="signin-main">
 <div class="layout">
 
-  <!-- PANEL IZQUIERDO -->
+  <!-- panel izquierdo -->
   <div class="left-panel">
     <div class="left-bg"></div>
     <div class="left-overlay"></div>
     <div class="left-content">
-      <div>
-        <div class="brand">
-          <div class="brand-icon">
-            <img src="../assets/images/grum_logos/isotipotransparente.png" alt="Neologix isotipo" class="brand-isotipo" />
-          </div>
-          <span class="brand-name">Gestion de Residuos Urbanos de Montevideo</span>
-        </div>
-        <h2 class="left-headline">Gestión inteligente de residuos urbanos</h2>
-        <p class="left-desc">Plataforma tecnológica para municipios, intendencias y los residentes de Montevideo. Trazabilidad, control y análisis en tiempo real.</p>
+      <div class="brand">
+        <img src="../assets/images/grum_logos/isotipo_monocromatico_invertido.png" alt="GRUM isotipo" class="brand-isotipo" draggable="false" />
+        <span class="brand-name">GRUM</span>
       </div>
-      <div class="stats">
-        <div class="stat-card">
-          <div class="stat-value">+8</div>
-          <div class="stat-label">Municipios conectados</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">98%</div>
-          <div class="stat-label">Uptime del sistema</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="statContenedores">—</div>
-          <div class="stat-label">Contenedores en funcionamiento</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">24/7</div>
-          <div class="stat-label">Soporte técnico</div>
-        </div>
-      </div>
+      <p class="left-desc">Plataforma tecnológica para municipios, intendencias y los residentes de Montevideo. Trazabilidad, control y análisis en tiempo real.</p>
     </div>
   </div>
 
-  <!-- PANEL DERECHO -->
+  <!-- panel derecho -->
   <div class="right-panel">
     <div class="form-header">
       <p class="form-title">Iniciá sesión</p>
@@ -101,11 +78,6 @@
 
     </form>
 
-  
-    <div class="secure-badge">
-      <i class="ti ti-shield-check"></i>
-      Conexión segura — SSL/TLS encriptado
-    </div>
     <div class="createaccount">
   <p class="footer-text">
     
