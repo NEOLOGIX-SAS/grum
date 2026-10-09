@@ -19,6 +19,7 @@
       }
     </style>
   </noscript>
+  <link rel="stylesheet" href="../assets/styles/imagenes.css" />
 </head>
 
 <body>

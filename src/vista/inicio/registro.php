@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   <link rel="stylesheet" href="registro.css" />
   <link rel="stylesheet" href="../assets/styles/footer.css" />
+  <link rel="stylesheet" href="../assets/styles/imagenes.css" />
 </head>
 <body>
 

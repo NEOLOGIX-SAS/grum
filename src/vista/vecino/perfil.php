@@ -17,6 +17,7 @@ if (!sesionActiva('vecino')) {
   <link rel="stylesheet" href="../assets/styles/global.css" />
   <link rel="stylesheet" href="../assets/styles/dashboard.css" />
   <link rel="stylesheet" href="../assets/styles/perfil.css" />
+  <link rel="stylesheet" href="../assets/styles/imagenes.css" />
 </head>
 
 <body>
