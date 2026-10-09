@@ -18,7 +18,7 @@ formLogin.addEventListener('submit', async (event) => {
   }
 
   try {
-    const res = await fetch('../../controlador/inicio/signin.php', { method: 'POST', body: new FormData(formLogin) });
+    const res = await fetch('../../controlador/inicio/api/signin.php', { method: 'POST', body: new FormData(formLogin) });
     const respuesta = await res.json();
 
     if (respuesta.success) {

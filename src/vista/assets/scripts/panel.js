@@ -1,7 +1,7 @@
 'use strict';
 
 // las rutas se resuelven desde este archivo, así sirven igual para cualquier página del panel, esté en la carpeta que esté
-const urlApis = new URL('../../../controlador/scripts/apis/', document.currentScript.src).href;
+const urlApis = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
 const urlLogin = new URL('../../inicio/signin.php', document.currentScript.src).href;
 
 // utilidades

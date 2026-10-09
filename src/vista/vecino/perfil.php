@@ -16,7 +16,7 @@ if (!sesionActiva('vecino')) {
   <link rel="icon" type="image/png" href="../assets/images/grum_logos/imagotipo.png" />
   <link rel="stylesheet" href="../assets/styles/global.css" />
   <link rel="stylesheet" href="../assets/styles/dashboard.css" />
-  <link rel="stylesheet" href="../assets/styles/perfil.css" />
+  <link rel="stylesheet" href="perfil.css" />
   <link rel="stylesheet" href="../assets/styles/imagenes.css" />
 </head>
 
@@ -46,7 +46,7 @@ if (!sesionActiva('vecino')) {
           </button>
           <div class="account-menu__drop" id="accountDrop">
             <a href="../inicio/index.php">Volver al sitio</a>
-            <a href="../../controlador/vecino/logout.php" id="logoutLink">Cerrar sesión</a>
+            <a href="../../controlador/inicio/api/logout.php" id="logoutLink">Cerrar sesión</a>
           </div>
         </div>
 

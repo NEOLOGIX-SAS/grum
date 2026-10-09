@@ -43,7 +43,7 @@ formRegistro.addEventListener('submit', async (event) => {
   }
 
   try {
-    const res = await fetch('../../controlador/inicio/registro.php', { method: 'POST', body: new FormData(formRegistro) });
+    const res = await fetch('../../controlador/inicio/api/registro.php', { method: 'POST', body: new FormData(formRegistro) });
     const respuesta = await res.json();
     mostrarMsg(respuesta.message, respuesta.success);
 

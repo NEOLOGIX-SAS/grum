@@ -2,9 +2,9 @@
   'use strict';
 
   const API = {
-    perfil: '../../controlador/scripts/apis/usuarios.php',
-    clave: '../../controlador/scripts/apis/usuarios.php?accion=clave',
-    incidencias: '../../controlador/scripts/apis/incidencias.php',
+    perfil: '../../controlador/administrador/api/usuarios.php',
+    clave: '../../controlador/administrador/api/usuarios.php?accion=clave',
+    incidencias: '../../controlador/administrador/api/incidencias.php',
   };
   const URL_LOGIN = '../inicio/signin.php';
 
