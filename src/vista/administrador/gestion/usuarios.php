@@ -1,6 +1,7 @@
 <?php
+$perfil = 'administrador';
 $vista = 'usuarios';
-require __DIR__ . '/../../assets/modules/panel-admin.php';
+require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
   <div class="view-head view-head--accion">
@@ -8,11 +9,11 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
       <h2>Usuarios</h2>
       <p>Todos los usuarios registrados en el sistema. Filtrá por ID, nombre, email o rol.</p>
     </div>
-    <a href="usuario.php" class="btn btn--accent">Nuevo empleado</a>
+    <a href="usuarios/modificar.php" class="btn btn--accent">Nuevo empleado</a>
   </div>
 
   <form class="card-form" id="formFiltroUsuarios">
-    <div class="form-row">
+    <div class="form-row form-row--filtro">
       <div class="field">
         <label for="filtroTexto">ID, nombre o email</label>
         <input type="text" id="filtroTexto" placeholder="Ej: 5, Lucía o lucia@correo.uy" />
@@ -27,8 +28,8 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
           <option value="operario">Operario</option>
         </select>
       </div>
+      <button type="submit" class="btn btn--accent">Buscar</button>
     </div>
-    <button type="submit" class="btn btn--accent">Buscar</button>
   </form>
 
   <div class="data-table-wrap">
@@ -63,4 +64,4 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
 </dialog>
 
 <script src="usuarios.js"></script>
-<?php require __DIR__ . '/../../assets/modules/pie-admin.php'; ?>
+<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
