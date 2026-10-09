@@ -1,6 +1,7 @@
 <?php
+$perfil = 'administrador';
 $vista = 'contenedores';
-require __DIR__ . '/../../assets/modules/panel-admin.php';
+require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <!-- contenedores (RF-CON-01) -->
 <div class="view is-active">
@@ -60,7 +61,7 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
   </div>
 
   <form class="card-form" id="formFiltroContenedor">
-    <div class="form-row">
+    <div class="form-row form-row--filtro">
       <div class="field">
         <label for="filtroContId">ID</label>
         <input type="number" id="filtroContId" min="1" />
@@ -83,8 +84,8 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
           <option value="Deshabilitado">Deshabilitado</option>
         </select>
       </div>
+      <button type="submit" class="btn btn--accent">Buscar</button>
     </div>
-    <button type="submit" class="btn btn--accent">Buscar</button>
   </form>
 
   <div class="data-table-wrap">
@@ -107,4 +108,4 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
 </div>
 
 <script src="contenedores.js"></script>
-<?php require __DIR__ . '/../../assets/modules/pie-admin.php'; ?>
+<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>

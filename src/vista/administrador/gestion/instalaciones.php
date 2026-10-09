@@ -1,6 +1,7 @@
 <?php
+$perfil = 'administrador';
 $vista = 'instalaciones';
-require __DIR__ . '/../../assets/modules/panel-admin.php';
+require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <!-- instalaciones (RF-INS-01, RF-INS-02) -->
 <div class="view is-active">
@@ -73,7 +74,7 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
   </div>
 
   <form class="card-form" id="formFiltroInstalacion">
-    <div class="form-row">
+    <div class="form-row form-row--filtro">
       <div class="field">
         <label for="filtroInsId">ID</label>
         <input type="number" id="filtroInsId" min="1" />
@@ -82,8 +83,6 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
         <label for="filtroInsNombre">Nombre</label>
         <input type="text" id="filtroInsNombre" />
       </div>
-    </div>
-    <div class="form-row">
       <div class="field">
         <label for="filtroInsTipo">Tipo</label>
         <select id="filtroInsTipo">
@@ -110,8 +109,8 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
           <option value="Mezclado">Mezclado</option>
         </select>
       </div>
+      <button type="submit" class="btn btn--accent">Buscar</button>
     </div>
-    <button type="submit" class="btn btn--accent">Buscar</button>
   </form>
 
   <div class="data-table-wrap">
@@ -136,4 +135,4 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
 </div>
 
 <script src="instalaciones.js"></script>
-<?php require __DIR__ . '/../../assets/modules/pie-admin.php'; ?>
+<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>

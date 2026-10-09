@@ -1,6 +1,7 @@
 <?php
+$perfil = 'administrador';
 $vista = 'dashboard';
-require __DIR__ . '/../assets/modules/panel-admin.php';
+require __DIR__ . '/../assets/modules/panel.php';
 ?>
 <div class="view is-active">
   <div class="view-head">
@@ -18,4 +19,4 @@ require __DIR__ . '/../assets/modules/panel-admin.php';
 </div>
 
 <script src="admin.js"></script>
-<?php require __DIR__ . '/../assets/modules/pie-admin.php'; ?>
+<?php require __DIR__ . '/../assets/modules/panel-pie.php'; ?>

@@ -1,6 +1,7 @@
 <?php
+$perfil = 'administrador';
 $vista = 'flota';
-require __DIR__ . '/../../assets/modules/panel-admin.php';
+require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
   <div class="view-head">
@@ -137,4 +138,4 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
 </div>
 
 <script src="flota.js"></script>
-<?php require __DIR__ . '/../../assets/modules/pie-admin.php'; ?>
+<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>

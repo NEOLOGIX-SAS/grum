@@ -1,6 +1,7 @@
 <?php
+$perfil = 'administrador';
 $vista = 'mapa';
-require __DIR__ . '/../../assets/modules/panel-admin.php';
+require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
@@ -73,4 +74,4 @@ require __DIR__ . '/../../assets/modules/panel-admin.php';
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="mapa.js"></script>
-<?php require __DIR__ . '/../../assets/modules/pie-admin.php'; ?>
+<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
