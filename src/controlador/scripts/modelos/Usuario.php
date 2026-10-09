@@ -5,11 +5,12 @@ class Usuario
     {
         $consulta = $bd->prepare(
             "SELECT u.id_usuario, u.nombre, u.email, u.estado, u.cambio_clave_pendiente,
-                    e.ci, e.vencimiento_carne_salud AS vencimientoCrudo,
+                    e.ci, e.vencimiento_carne_salud AS vencimientoIso,
                     DATE_FORMAT(e.vencimiento_carne_salud, '%d/%m/%Y') AS vencimientoCarne,
                     CASE WHEN a.id_usuario IS NOT NULL THEN 'administrador'
                          WHEN c.id_usuario IS NOT NULL THEN 'cuadrillero'
-                         WHEN o.id_usuario IS NOT NULL THEN 'operario' END AS rolGestion
+                         WHEN o.id_usuario IS NOT NULL THEN 'operario' END AS rolGestion,
+                    o.id_instalacion AS idInstalacion, COALESCE(a.es_raiz, FALSE) AS esRaiz
              FROM usuario u
              LEFT JOIN empleado e ON e.id_usuario = u.id_usuario
              LEFT JOIN administrador a ON a.id_usuario = u.id_usuario AND a.fecha_baja IS NULL
@@ -24,15 +25,15 @@ class Usuario
         }
 
         $fila['esEmpleado'] = $fila['ci'] !== null;
+        $fila['esRaiz'] = (bool) $fila['esRaiz'];
         $fila['advertenciaCarne'] = null;
-        if ($fila['vencimientoCrudo'] !== null) {
+        if ($fila['vencimientoIso'] !== null) {
             // RF-USR-02: avisar si el carné vence dentro de 30 días
-            $diasRestantes = (int) (new DateTime())->diff(new DateTime($fila['vencimientoCrudo']))->format('%r%a');
+            $diasRestantes = (int) (new DateTime())->diff(new DateTime($fila['vencimientoIso']))->format('%r%a');
             if ($diasRestantes >= 0 && $diasRestantes <= 30) {
                 $fila['advertenciaCarne'] = "El carné de salud vence en $diasRestantes día(s).";
             }
         }
-        unset($fila['vencimientoCrudo']);
         return $fila;
     }
 
@@ -186,19 +187,28 @@ class Usuario
         }
     }
 
+    // cada rol tiene una fila por usuario: si ya lo tuvo y se le revocó, la misma fila se vuelve a dar de alta
     public static function asignarAdministrador(PDO $bd, int $id): void
     {
-        $bd->prepare('INSERT INTO administrador (id_usuario) VALUES (?)')->execute([$id]);
+        $bd->prepare(
+            'INSERT INTO administrador (id_usuario) VALUES (?) ON DUPLICATE KEY UPDATE fecha_alta = NOW(), fecha_baja = NULL'
+        )->execute([$id]);
     }
 
     public static function asignarCuadrillero(PDO $bd, int $id): void
     {
-        $bd->prepare('INSERT INTO cuadrillero (id_usuario) VALUES (?)')->execute([$id]);
+        $bd->prepare(
+            'INSERT INTO cuadrillero (id_usuario) VALUES (?)
+             ON DUPLICATE KEY UPDATE esta_trabajando = FALSE, fecha_alta = NOW(), fecha_baja = NULL'
+        )->execute([$id]);
     }
 
     public static function asignarOperario(PDO $bd, int $id, int $idInstalacion): void
     {
-        $bd->prepare('INSERT INTO operario (id_usuario, id_instalacion) VALUES (?, ?)')->execute([$id, $idInstalacion]);
+        $bd->prepare(
+            'INSERT INTO operario (id_usuario, id_instalacion) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE id_instalacion = ?, fecha_alta = NOW(), fecha_baja = NULL'
+        )->execute([$id, $idInstalacion, $idInstalacion]);
     }
 
     public static function cambiarInstalacionOperario(PDO $bd, int $id, int $idInstalacion, int $idAdmin): void
