@@ -1,14 +1,4 @@
-/* ===========================================================
-   GRUM — Panel de cuadrilla
-   Todo lo compartido con el resto del panel interno vive en
-   global.css, dashboard.css y dashboard-panel.css. Lo único
-   propio de esta página es el modo oscuro forzado: cuadrillero.js
-   alterna la clase "dark-theme" (no "dark-mode", que es la que usan
-   admin.js y perfil.js), así que necesita su propio bloque de reglas
-   con colores fijos en vez de los tokens de global.css.
-   Cargar después de global.css, dashboard.css y dashboard-panel.css.
-   =========================================================== */
-
+/* cuadrillero.js alterna dark-theme (no dark-mode), así que esta página tiene su propio modo oscuro con colores fijos */
 body.dark-theme {
   background-color: #121816 !important;
   color: #e0e6e3 !important;
