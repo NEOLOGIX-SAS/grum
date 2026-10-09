@@ -8,16 +8,8 @@ $dirVista = realpath(__DIR__ . '/../..');
 $dirPagina = dirname(realpath($_SERVER['SCRIPT_FILENAME']));
 $raiz = str_repeat('../', substr_count(substr($dirPagina, strlen($dirVista)), '/'));
 
-// el rol de sesión es 'vecino' (RF-USR-03): el rol de gestión real se comprueba en la base y tiene que ser el $perfil de la página
-if (!sesionActiva('vecino')) {
-  header("Location: {$raiz}inicio/signin.php");
-  exit();
-}
-$usuarioPanel = Usuario::porId($bd, (int) $_SESSION['usr_id']);
-if (!$usuarioPanel || $usuarioPanel['rolGestion'] !== $perfil) {
-  header("Location: {$raiz}vecino/perfil.php");
-  exit();
-}
+// el rol de gestión del usuario tiene que ser el $perfil de la página
+$usuarioPanel = exigirRolPagina($bd, $perfil, $raiz);
 $esRaiz = $perfil === 'administrador' && Usuario::esRaiz($bd, $usuarioPanel['id_usuario']);
 
 $configPanel = (require __DIR__ . '/menus.php')[$perfil];
@@ -62,7 +54,7 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
       Menú
     </button>
     <h1 class="panel-encabezado__titulo"><?= $titulo ?></h1>
-    <a href="<?= $raiz ?>../controlador/vecino/logout.php" class="panel-encabezado__btn">
+    <a href="<?= $raiz ?>../controlador/inicio/api/logout.php" class="panel-encabezado__btn">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
         <path d="m16 17 5-5-5-5" />
