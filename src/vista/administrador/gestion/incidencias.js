@@ -9,8 +9,6 @@
     const list = document.getElementById('incidentList');
     const empty = document.getElementById('incidentEmpty');
 
-    marcarPendientes(incidencias);
-
     if (!incidencias.length) {
       list.innerHTML = '';
       empty.classList.add('is-visible');
