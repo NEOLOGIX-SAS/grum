@@ -1,12 +1,12 @@
 <?php
 // módulo de camiones (RF-CAM): la lógica de negocio, sin tocar la petición HTTP
-require_once __DIR__ . '/../modelos/Camion.php';
-require_once __DIR__ . '/usuarios.php';
+require_once __DIR__ . '/../scripts/modelos/Camion.php';
+require_once __DIR__ . '/../scripts/sesion.php';
 
 // RF-CAM-01: solo el administrador da de alta camiones
 function camiones_crear(PDO $bd, int $idAdmin, array $datos): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
 
     // la matrícula se guarda sin espacios ni guiones y en mayúsculas
     $matricula = strtoupper(preg_replace('/[\s-]/', '', $datos['matricula'] ?? ''));
@@ -67,6 +67,6 @@ function camiones_crear(PDO $bd, int $idAdmin, array $datos): array
 // RF-CAM-02: consulta filtrando por matrícula y estado
 function camiones_buscar(PDO $bd, int $idAdmin, array $filtros): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     return Camion::buscar($bd, $filtros);
 }

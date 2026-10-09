@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../respuesta.php';
-require_once __DIR__ . '/../database_connection.php';
-require_once __DIR__ . '/../sesion.php';
-require_once __DIR__ . '/../controladores/rutas.php';
+require_once __DIR__ . '/../../scripts/respuesta.php';
+require_once __DIR__ . '/../../scripts/database_connection.php';
+require_once __DIR__ . '/../../scripts/sesion.php';
+require_once __DIR__ . '/../rutas.php';
 
 $idUsuario = requerirSesion('vecino');
 

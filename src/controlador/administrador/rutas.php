@@ -1,15 +1,15 @@
 <?php
 // módulo de rutas (RF-RUT): la lógica de negocio, sin tocar la petición HTTP
-require_once __DIR__ . '/../modelos/Ruta.php';
-require_once __DIR__ . '/../modelos/Camion.php';
-require_once __DIR__ . '/../modelos/Contenedor.php';
-require_once __DIR__ . '/../modelos/Instalacion.php';
-require_once __DIR__ . '/usuarios.php';
+require_once __DIR__ . '/../scripts/modelos/Ruta.php';
+require_once __DIR__ . '/../scripts/modelos/Camion.php';
+require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
+require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
+require_once __DIR__ . '/../scripts/sesion.php';
 
 // RF-RUT-01: el administrador crea la ruta de recolección; los contenedores llegan en el orden de visita calculado
 function rutas_crear(PDO $bd, int $idAdmin, array $datos): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
 
     $tipoResiduo = $datos['tipoResiduo'] ?? '';
     $idInstalacion = filter_var($datos['idInstalacion'] ?? null, FILTER_VALIDATE_INT);
@@ -71,6 +71,6 @@ function rutas_crear(PDO $bd, int $idAdmin, array $datos): array
 // RF-RUT-02: el administrador consulta todas las rutas
 function rutas_listar(PDO $bd, int $idAdmin): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     return Ruta::listar($bd);
 }

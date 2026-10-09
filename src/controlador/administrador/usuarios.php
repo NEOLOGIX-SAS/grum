@@ -1,25 +1,10 @@
 <?php
 // módulo de usuarios y accesos (RF-USR, RF-ADM, RF-CUA, RF-OPE): la lógica de negocio, sin tocar la petición HTTP
-require_once __DIR__ . '/../modelos/Usuario.php';
-require_once __DIR__ . '/../modelos/Instalacion.php';
+require_once __DIR__ . '/../scripts/modelos/Usuario.php';
+require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
+require_once __DIR__ . '/../scripts/sesion.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
-
-// el rol de sesión siempre es 'vecino' (RF-USR-03); estas funciones consultan el rol de gestión real en la base
-function usuarios_exigirAdmin(PDO $bd, int $idUsuario): void
-{
-    if (Usuario::rolGestion($bd, $idUsuario) !== 'administrador') {
-        responderJson(['success' => false, 'message' => 'No tenés permiso para hacer esto.'], 403);
-    }
-}
-
-function usuarios_exigirRaiz(PDO $bd, int $idUsuario): void
-{
-    usuarios_exigirAdmin($bd, $idUsuario);
-    if (!Usuario::esRaiz($bd, $idUsuario)) {
-        responderJson(['success' => false, 'message' => 'Solo el administrador raíz puede hacer esto.'], 403);
-    }
-}
 
 function usuarios_obtenerPerfil(PDO $bd, int $idUsuario): array
 {
@@ -85,7 +70,7 @@ function usuarios_cambiarClave(PDO $bd, int $idUsuario, string $actual, string $
 // RF-USR-02: el administrador consulta todos los usuarios y los filtra por ID, nombre, email o rol
 function usuarios_listar(PDO $bd, int $idAdmin, string $texto, string $rol): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     if ($rol !== '' && $rol !== 'vecino' && !in_array($rol, ROLES_GESTION, true)) {
         responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
     }
@@ -96,7 +81,7 @@ function usuarios_listar(PDO $bd, int $idAdmin, string $texto, string $rol): arr
 // que se le muestra al administrador y el empleado cambia en su primer inicio de sesión
 function usuarios_crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     [$rol, $idInstalacion] = usuarios_validarRolNuevo($bd, $idAdmin, $datos);
     // RF-ADM-02: el rol de administrador solo se asigna a un usuario que ya existe
     if ($rol === 'administrador') {
@@ -124,7 +109,7 @@ function usuarios_crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
 // datos de un usuario para su formulario de modificación
 function usuarios_obtenerUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     $usuario = Usuario::porId($bd, $idUsuario);
     if (!$usuario) {
         responderJson(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
@@ -219,7 +204,7 @@ function usuarios_validarRolNuevo(PDO $bd, int $idAdmin, array $datos): array
     }
     // RF-ADM-02: solo el raíz da de alta administradores
     if ($rol === 'administrador') {
-        usuarios_exigirRaiz($bd, $idAdmin);
+        exigirRaiz($bd, $idAdmin);
     }
     return [$rol, $rol === 'operario' ? usuarios_validarInstalacion($bd, $datos) : null];
 }
@@ -258,7 +243,7 @@ function usuarios_validarDatosEmpleado(array $datos): array
 // RF-ADM-03, RF-CUA-02, RF-OPE-02: listar los usuarios con un rol de gestión, con filtros
 function usuarios_listarPorRol(PDO $bd, int $idAdmin, string $rol, array $filtros): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     $rolTabla = strtolower($rol);
     if (!in_array($rolTabla, ROLES_GESTION, true)) {
         responderJson(['success' => false, 'message' => 'Elegí un rol de gestión válido.'], 400);
@@ -278,9 +263,9 @@ function usuarios_revocarRol(PDO $bd, int $idAdmin, int $idUsuario): void
         responderJson(['success' => false, 'message' => 'No se puede revocar el rol del administrador raíz.'], 403);
     }
     if ($rol === 'administrador') {
-        usuarios_exigirRaiz($bd, $idAdmin);
+        exigirRaiz($bd, $idAdmin);
     } else {
-        usuarios_exigirAdmin($bd, $idAdmin);
+        exigirRol($bd, $idAdmin, 'administrador');
     }
     if (Usuario::tieneAsignacionActiva($bd, $idUsuario)) {
         responderJson(['success' => false, 'message' => 'No se puede revocar el rol: tiene una incidencia o ruta activa asignada.'], 409);
@@ -291,7 +276,7 @@ function usuarios_revocarRol(PDO $bd, int $idAdmin, int $idUsuario): void
 // RF-OPE-02
 function usuarios_cambiarInstalacionOperario(PDO $bd, int $idAdmin, int $idOperario, int $idInstalacion): void
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     if (Usuario::rolGestion($bd, $idOperario) !== 'operario') {
         responderJson(['success' => false, 'message' => 'Ese usuario no es operario.'], 404);
     }
@@ -304,7 +289,7 @@ function usuarios_cambiarInstalacionOperario(PDO $bd, int $idAdmin, int $idOpera
 // RF-USR-07: el administrador suspende, da de baja o reactiva a otro usuario
 function usuarios_gestionarBaja(PDO $bd, int $idAdmin, int $idUsuario, string $accionBaja): void
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     usuarios_aplicarBaja($bd, $idUsuario, $accionBaja, $idAdmin);
 }
 

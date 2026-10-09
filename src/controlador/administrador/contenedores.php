@@ -1,12 +1,12 @@
 <?php
 // módulo de contenedores (RF-CON): la lógica de negocio, sin tocar la petición HTTP
-require_once __DIR__ . '/../modelos/Contenedor.php';
-require_once __DIR__ . '/usuarios.php';
+require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
+require_once __DIR__ . '/../scripts/sesion.php';
 
 // RF-CON-01: solo el administrador da de alta contenedores
 function contenedores_crear(PDO $bd, int $idAdmin, array $datos): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
 
     $tipo = $datos['tipo'] ?? '';
     $estado = $datos['estado'] ?? '';
@@ -42,6 +42,6 @@ function contenedores_crear(PDO $bd, int $idAdmin, array $datos): array
 
 function contenedores_buscar(PDO $bd, int $idAdmin, array $filtros): array
 {
-    usuarios_exigirAdmin($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
     return Contenedor::buscar($bd, $filtros);
 }

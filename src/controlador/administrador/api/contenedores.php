@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/../respuesta.php';
-require_once __DIR__ . '/../database_connection.php';
-require_once __DIR__ . '/../seguridad.php';
-require_once __DIR__ . '/../sesion.php';
-require_once __DIR__ . '/../controladores/contenedores.php';
+require_once __DIR__ . '/../../scripts/respuesta.php';
+require_once __DIR__ . '/../../scripts/database_connection.php';
+require_once __DIR__ . '/../../scripts/seguridad.php';
+require_once __DIR__ . '/../../scripts/sesion.php';
+require_once __DIR__ . '/../contenedores.php';
 
 $idUsuario = requerirSesion('vecino');
 
