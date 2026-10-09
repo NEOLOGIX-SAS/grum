@@ -528,7 +528,7 @@ El sistema debe responder a las peticiones del usuario en menos de dos segundos,
 
   ##### ***Mantenibilidad*** {#mantenibilidad}
 
-    El sistema debe implementarse con código limpio y correctamente documentado, siguiendo una estructura MVC para cada perfil y convenciones de nomenclatura consistentes. Además, el sistema debe contar con documentación de las APIs que faciliten su mantenimiento a lo largo del tiempo.
+    El sistema debe implementarse con código limpio y correctamente documentado, siguiendo una estructura MVC y convenciones de nomenclatura consistentes. Además, el sistema debe contar con documentación de las APIs que faciliten su mantenimiento a lo largo del tiempo.
 
 * **Identificador**: RNF-05  
 * **Requisito**: Código limpio y documentado.  
