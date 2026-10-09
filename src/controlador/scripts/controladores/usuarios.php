@@ -92,66 +92,112 @@ function usuarios_listar(PDO $bd, int $idAdmin, string $texto, string $rol): arr
     return Usuario::listar($bd, $texto, $rol);
 }
 
-// RF-USR-02, RF-CUA-01, RF-OPE-01, RF-ADM-02: dar de alta un rol de gestión, nuevo o sobre un usuario existente
-function usuarios_asignarRolGestion(PDO $bd, int $idAdmin, array $datos): array
+// RF-USR-02, RF-CUA-01, RF-OPE-01: alta de un empleado con una cuenta nueva y una contraseña generada,
+// que se le muestra al administrador y el empleado cambia en su primer inicio de sesión
+function usuarios_crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
 {
-    $rolGestion = $datos['rolGestion'] ?? '';
-    $rolTabla = strtolower($rolGestion);
-    if (!in_array($rolTabla, ROLES_GESTION, true)) {
-        responderJson(['success' => false, 'message' => 'Elegí un rol de gestión válido.'], 400);
+    usuarios_exigirAdmin($bd, $idAdmin);
+    [$rol, $idInstalacion] = usuarios_validarRolNuevo($bd, $idAdmin, $datos);
+    // RF-ADM-02: el rol de administrador solo se asigna a un usuario que ya existe
+    if ($rol === 'administrador') {
+        responderJson(['success' => false, 'message' => 'El rol de administrador solo se asigna a un usuario existente.'], 400);
     }
+    [$nombre, $email] = usuarios_validarNombreEmail($datos);
+    [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
+    $claveGenerada = generarClaveTemporal();
 
-    // RF-ADM-02: solo el raíz da de alta administradores; el resto de los roles los da cualquier administrador
-    if ($rolTabla === 'administrador') {
-        usuarios_exigirRaiz($bd, $idAdmin);
-    } else {
-        usuarios_exigirAdmin($bd, $idAdmin);
-    }
-
-    $idInstalacion = null;
-    if ($rolTabla === 'operario') {
-        $idInstalacion = filter_var($datos['idInstalacion'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($idInstalacion === false || !Instalacion::existeActiva($bd, $idInstalacion)) {
-            responderJson(['success' => false, 'message' => 'Indicá una instalación válida.'], 400);
-        }
-    }
-
-    $idUsuarioExistente = filter_var($datos['idUsuario'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-    // RF-ADM-02: al administrador solo se le asigna el rol a un usuario que ya existe, nunca se crea la cuenta acá
-    if ($idUsuarioExistente === false && $rolTabla === 'administrador') {
-        responderJson(['success' => false, 'message' => 'Indicá el usuario al que se le asigna el rol de administrador.'], 400);
-    }
-
-    $claveGenerada = null;
-    if ($idUsuarioExistente !== false) {
-        $idUsuario = $idUsuarioExistente;
-        $actual = Usuario::porId($bd, $idUsuario);
-        if (!$actual) {
-            responderJson(['success' => false, 'message' => 'No existe un usuario con ese ID.'], 404);
-        }
-        if ($actual['rolGestion'] !== null) {
-            // RF-USR-05: como máximo un rol de gestión además de vecino
-            responderJson(['success' => false, 'message' => 'Ese usuario ya tiene un rol de gestión asignado.'], 409);
-        }
-        usuarios_guardarDatosEmpleado($bd, $idUsuario, $actual, $datos, $idAdmin);
-    } else {
-        $idUsuario = usuarios_crearUsuarioEmpleado($bd, $datos, $idAdmin);
-        $claveGenerada = generarClaveTemporal();
+    try {
+        $bd->beginTransaction();
+        $idUsuario = Usuario::crear($bd, $nombre, $email);
         Usuario::establecerClave($bd, $idUsuario, $claveGenerada, true);
+        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
+        usuarios_asignarRol($bd, $idUsuario, $rol, $idInstalacion);
+        $bd->commit();
+    } catch (PDOException $e) {
+        $bd->rollBack();
+        usuarios_errorGuardado($e, 'No se pudo crear el empleado.');
     }
-
-    match ($rolTabla) {
-        'administrador' => Usuario::asignarAdministrador($bd, $idUsuario),
-        'cuadrillero' => Usuario::asignarCuadrillero($bd, $idUsuario),
-        'operario' => Usuario::asignarOperario($bd, $idUsuario, $idInstalacion),
-    };
 
     return ['idUsuario' => $idUsuario, 'claveGenerada' => $claveGenerada];
 }
 
-// datos de empleado para un usuario NUEVO: nombre, email y CI/carné son obligatorios acá
-function usuarios_crearUsuarioEmpleado(PDO $bd, array $datos, int $idAdmin): int
+// datos de un usuario para su formulario de modificación
+function usuarios_obtenerUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
+{
+    usuarios_exigirAdmin($bd, $idAdmin);
+    $usuario = Usuario::porId($bd, $idUsuario);
+    if (!$usuario) {
+        responderJson(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
+    }
+    return $usuario;
+}
+
+// RF-USR-02, RF-USR-04, RF-USR-05, RF-OPE-02: el administrador corrige los datos de un usuario, cambia la instalación
+// de un operario o le asigna un rol de gestión si no tiene; queda registrado como quien lo modificó
+function usuarios_modificar(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
+{
+    $actual = usuarios_obtenerUsuario($bd, $idAdmin, $idUsuario);
+    if ($actual['esRaiz']) {
+        responderJson(['success' => false, 'message' => 'El administrador raíz no se puede modificar.'], 403);
+    }
+    if ($actual['estado'] === 'Eliminado') {
+        responderJson(['success' => false, 'message' => 'El usuario está eliminado y sus datos ya no se pueden modificar.'], 409);
+    }
+    // los datos de otro administrador solo los cambia el raíz, así nadie más puede cambiar el email con el que inicia sesión
+    if ($actual['rolGestion'] === 'administrador' && $idUsuario !== $idAdmin && !Usuario::esRaiz($bd, $idAdmin)) {
+        responderJson(['success' => false, 'message' => 'Solo el administrador raíz puede modificar los datos de otro administrador.'], 403);
+    }
+
+    [$nombre, $email] = usuarios_validarNombreEmail($datos);
+
+    // RF-USR-05: un solo rol de gestión además de vecino, así que solo se asigna si todavía no tiene
+    $rolNuevo = null;
+    $idInstalacion = null;
+    if ($actual['rolGestion'] === null && ($datos['rolGestion'] ?? '') !== '') {
+        [$rolNuevo, $idInstalacion] = usuarios_validarRolNuevo($bd, $idAdmin, $datos);
+    }
+
+    // RF-USR-04: CI y carné los carga o corrige un administrador, y son obligatorios para tener un rol de gestión
+    $esEmpleado = $actual['esEmpleado'] || $rolNuevo !== null;
+    if ($esEmpleado) {
+        [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
+    }
+
+    $nuevaInstalacion = null;
+    if ($actual['rolGestion'] === 'operario' && (int) ($datos['idInstalacion'] ?? 0) !== $actual['idInstalacion']) {
+        $nuevaInstalacion = usuarios_validarInstalacion($bd, $datos);
+    }
+
+    try {
+        $bd->beginTransaction();
+        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email, $idAdmin);
+        if ($esEmpleado) {
+            Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
+        }
+        if ($nuevaInstalacion !== null) {
+            Usuario::cambiarInstalacionOperario($bd, $idUsuario, $nuevaInstalacion, $idAdmin);
+        }
+        if ($rolNuevo !== null) {
+            usuarios_asignarRol($bd, $idUsuario, $rolNuevo, $idInstalacion);
+        }
+        $bd->commit();
+    } catch (PDOException $e) {
+        $bd->rollBack();
+        usuarios_errorGuardado($e, 'No se pudieron guardar los cambios.');
+    }
+}
+
+// un correo o una cédula repetidos se informan como conflicto; cualquier otro error, como falla del servidor
+function usuarios_errorGuardado(PDOException $e, string $mensaje): void
+{
+    if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+        responderJson(['success' => false, 'message' => 'Ya existe otra cuenta con ese correo o esa cédula.'], 409);
+    }
+    error_log($e->getMessage());
+    responderJson(['success' => false, 'message' => $mensaje], 500);
+}
+
+function usuarios_validarNombreEmail(array $datos): array
 {
     $nombre = trim($datos['nombre'] ?? '');
     $email = trim($datos['email'] ?? '');
@@ -161,54 +207,39 @@ function usuarios_crearUsuarioEmpleado(PDO $bd, array $datos, int $idAdmin): int
     if (!emailValido($email)) {
         responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
     }
-    [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
-
-    try {
-        $idUsuario = Usuario::crear($bd, $nombre, $email);
-        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
-        return $idUsuario;
-    } catch (PDOException $e) {
-        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-            responderJson(['success' => false, 'message' => 'Ya existe una cuenta con ese correo o esa cédula.'], 409);
-        }
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudo crear el usuario.'], 500);
-    }
+    return [$nombre, $email];
 }
 
-// datos de empleado para un usuario EXISTENTE: CI/carné solo si le faltan, y puede editar nombre y email
-function usuarios_guardarDatosEmpleado(PDO $bd, int $idUsuario, array $actual, array $datos, int $idAdmin): void
+// RF-USR-05, RF-ADM-02, RF-OPE-01: el rol de gestión a asignar y, para el operario, su instalación
+function usuarios_validarRolNuevo(PDO $bd, int $idAdmin, array $datos): array
 {
-    $nombre = trim($datos['nombre'] ?? $actual['nombre']);
-    $email = trim($datos['email'] ?? $actual['email']);
-    if (!nombreValido($nombre)) {
-        responderJson(['success' => false, 'message' => 'El nombre solo puede tener letras y espacios.'], 400);
+    $rol = strtolower($datos['rolGestion'] ?? '');
+    if (!in_array($rol, ROLES_GESTION, true)) {
+        responderJson(['success' => false, 'message' => 'Elegí un rol de gestión válido.'], 400);
     }
-    if (!emailValido($email)) {
-        responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
+    // RF-ADM-02: solo el raíz da de alta administradores
+    if ($rol === 'administrador') {
+        usuarios_exigirRaiz($bd, $idAdmin);
     }
-    try {
-        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email, $idAdmin);
-    } catch (PDOException $e) {
-        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-            responderJson(['success' => false, 'message' => 'Ese correo ya está registrado en otra cuenta.'], 409);
-        }
-        throw $e;
-    }
+    return [$rol, $rol === 'operario' ? usuarios_validarInstalacion($bd, $datos) : null];
+}
 
-    if ($actual['esEmpleado']) {
-        return;
+function usuarios_validarInstalacion(PDO $bd, array $datos): int
+{
+    $idInstalacion = filter_var($datos['idInstalacion'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($idInstalacion === false || !Instalacion::existeActiva($bd, $idInstalacion)) {
+        responderJson(['success' => false, 'message' => 'Indicá una instalación válida.'], 400);
     }
-    [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
-    try {
-        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
-    } catch (PDOException $e) {
-        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-            responderJson(['success' => false, 'message' => 'Ya existe un empleado con esa cédula.'], 409);
-        }
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudieron guardar los datos de empleado.'], 500);
-    }
+    return $idInstalacion;
+}
+
+function usuarios_asignarRol(PDO $bd, int $idUsuario, string $rol, ?int $idInstalacion): void
+{
+    match ($rol) {
+        'administrador' => Usuario::asignarAdministrador($bd, $idUsuario),
+        'cuadrillero' => Usuario::asignarCuadrillero($bd, $idUsuario),
+        'operario' => Usuario::asignarOperario($bd, $idUsuario, $idInstalacion),
+    };
 }
 
 function usuarios_validarDatosEmpleado(array $datos): array
