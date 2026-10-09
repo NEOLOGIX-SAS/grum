@@ -54,18 +54,16 @@
 
   // botones de la columna gestión según el estado y el rol de cada usuario
   function botonesGestion(u) {
-    if (u.estado === 'Eliminado') return '—';
+    // el administrador raíz no se gestiona desde la tabla: no se modifica, suspende, elimina ni pierde su rol (RF-ADM-01)
+    if (u.estado === 'Eliminado' || u.esRaiz) return '—';
     const botones = [
-      `<a href="usuario.php?id=${u.id_usuario}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${icono('modificar')}</a>`,
+      `<a href="usuarios/modificar.php?id=${u.id_usuario}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${icono('modificar')}</a>`,
     ];
-    // RF-ADM-01: el administrador raíz no se suspende, no se elimina y no pierde su rol
-    if (!u.esRaiz) {
-      if (u.estado === 'Activo') botones.push(boton('suspender', u, 'Suspender'));
-      if (u.estado === 'Suspendido') botones.push(boton('reactivar', u, 'Reactivar', ' is-edit'));
-      // RF-ADM-03: solo el raíz revoca el rol de administrador
-      if (u.rolGestion && (u.rolGestion !== 'administrador' || esRaiz)) botones.push(boton('revocar', u, 'Revocar rol'));
-      botones.push(boton('eliminar', u, 'Eliminar'));
-    }
+    if (u.estado === 'Activo') botones.push(boton('suspender', u, 'Suspender'));
+    if (u.estado === 'Suspendido') botones.push(boton('reactivar', u, 'Reactivar', ' is-edit'));
+    // RF-ADM-03: solo el raíz revoca el rol de administrador
+    if (u.rolGestion && (u.rolGestion !== 'administrador' || esRaiz)) botones.push(boton('revocar', u, 'Revocar rol'));
+    botones.push(boton('eliminar', u, 'Eliminar'));
     return `<div class="acciones-tabla">${botones.join('')}</div>`;
   }
 
@@ -129,7 +127,6 @@
         await enviarJson(`${apiUsuarios}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
       }
       cargarUsuarios();
-      contarEmpleados();
     } catch (err) {
       alert('No se pudo completar la acción: ' + err.message);
     }
