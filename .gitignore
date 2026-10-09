@@ -5,10 +5,7 @@
 
 # directorios
 .vscode/
-graphify-out/
-src/graphify-out/
-docs/con*/
-/docs/Diagrama de clases
+**/graphify-out/
 
 
 # archivos
