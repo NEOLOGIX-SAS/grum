@@ -136,26 +136,139 @@
   }
 }
 
-.dash__user-text { min-width: 0; }
+/* con este alto de línea, nombre y rol miden menos que el logo: mostrarlos u ocultarlos no cambia el alto de la fila */
+.dash__user-text {
+  min-width: 0;
+  line-height: 1.35;
+}
 
-/* panel sin header (administrador): el sidebar ocupa todo el alto */
-body.sin-encabezado .dash__sidebar {
+/* logo del panel lateral, en el lugar del avatar */
+.dash__logo {
+  display: flex;
+  flex: none;
+}
+
+.dash__logo img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+/* nombre y rol en una sola línea, cortados con "..." si no entran (también mientras el sidebar se expande); el nombre completo queda en el title */
+.dash__user-name,
+.dash__user-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* lo mismo con los nombres de los menús: mientras el sidebar se expande se cortan con "..." en vez de desbordarlo */
+.dash__nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* al colapsar, el logo no se centra de golpe: queda a la izquierda y el padding, que tiene transición, lo deja centrado en los 72px */
+@media (min-width: 861px) {
+  body.panel-gestion .dash__sidebar.is-collapsed { padding: var(--space-3) 14px; }
+  body.panel-gestion .dash__sidebar.is-collapsed .dash__user { justify-content: flex-start; }
+}
+
+/* panel del administrador: el sidebar ocupa todo el alto y el footer queda abajo aunque haya poco contenido */
+body.panel-gestion {
+  --alto-barra: 48px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body.panel-gestion main { flex: 1; }
+
+body.panel-gestion .dash { padding-bottom: var(--space-4); }
+
+body.panel-gestion .dash__sidebar {
   display: flex;
   flex-direction: column;
 }
 
 /* el contenido usa todo el ancho que deja libre el sidebar, sin el máximo centrado de .container */
-body.sin-encabezado .container { max-width: none; }
+body.panel-gestion .container { max-width: none; }
+
+/* encabezado y footer: misma altura, a la derecha del sidebar */
+.panel-encabezado,
+.panel-pie {
+  display: flex;
+  align-items: center;
+  min-height: var(--alto-barra);
+  padding: 0 var(--space-3);
+  background: var(--paper);
+}
+
+.panel-encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* el margen automático deja el título junto al botón y empuja cerrar sesión a la derecha */
+.panel-encabezado__titulo {
+  margin: 0 auto 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.panel-encabezado__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 32px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--pine);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.panel-encabezado__btn:hover { background: rgba(78, 154, 42, 0.1); }
+
+.panel-pie {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--moss);
+  font-size: 0.82rem;
+}
+
+.panel-pie a:hover { color: var(--leaf); }
+
+@media (max-width: 860px) {
+  .solo-escritorio { display: none; }
+}
 
 @media (min-width: 861px) {
-  body.sin-encabezado .dash__sidebar {
+  .solo-movil { display: none; }
+
+  /* al empezar la expansión, ícono y márgenes de los menús miden más que el sidebar angosto: sin esto aparecería la barra de scroll horizontal */
+  body.panel-gestion .dash__sidebar {
     top: 0;
     height: 100vh;
+    overflow-x: hidden;
   }
 
-  /* sin el máximo, el footer quedaría tapado por el sidebar fijo */
-  body.sin-encabezado .footer .container { padding-left: calc(260px + var(--space-3)); }
-  body.sin-encabezado.sidebar-collapsed .footer .container { padding-left: calc(72px + var(--space-3)); }
+  .panel-encabezado,
+  .panel-pie {
+    margin-left: 260px;
+    transition: margin-left 0.2s ease;
+  }
+
+  body.sidebar-collapsed .panel-encabezado,
+  body.sidebar-collapsed .panel-pie { margin-left: 72px; }
 }
 
 /* cambiar a vecino y cerrar sesión quedan al fondo del sidebar */
@@ -385,3 +498,32 @@ body.sin-encabezado .container { max-width: none; }
 }
 
 .btn--peligro:hover { background: #a93226; }
+
+/* formulario de alta y modificación de usuarios, separado en secciones */
+.form-usuario h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.form-usuario h3:first-child { margin-top: 0; }
+
+.form-usuario__aviso {
+  margin-bottom: var(--space-2);
+  color: var(--moss);
+  font-size: 0.85rem;
+}
+
+/* filtros en una sola fila: los campos se reparten el ancho y el botón queda a la derecha, alineado abajo con ellos */
+.form-row--filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+/* cada campo se estira por igual, con un mínimo: si no entran todos, pasan a la línea siguiente */
+.form-row--filtro .field {
+  flex: 1 1 9rem;
+  margin-bottom: 0;
+}
+
+.form-row--filtro .btn { height: 44px; }
