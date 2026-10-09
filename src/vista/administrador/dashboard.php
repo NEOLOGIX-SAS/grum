@@ -18,5 +18,5 @@ require __DIR__ . '/../assets/modules/panel.php';
   <div class="incident-list" id="dashboardIncidentPreview"></div>
 </div>
 
-<script src="admin.js"></script>
+<script src="dashboard.js"></script>
 <?php require __DIR__ . '/../assets/modules/panel-pie.php'; ?>
