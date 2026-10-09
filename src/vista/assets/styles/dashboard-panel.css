@@ -211,6 +211,10 @@ body.panel-gestion .container { max-width: none; }
   z-index: 40;
   gap: 0.75rem;
   border-bottom: 1px solid var(--line);
+  /* fondo semitransparente del color del tema y desenfoque: el contenido que pasa por debajo al hacer scroll se ve borroso */
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 /* el margen automático deja el título junto al botón y empuja cerrar sesión a la derecha */
