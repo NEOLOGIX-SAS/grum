@@ -46,7 +46,7 @@ body {
 .left-bg {
   position: absolute;
   inset: 0;
-  background-image: url('https://heura.net/wp-content/uploads/2020/04/Heura-gestion-de-residuos.jpg');
+  background-image: url('../assets/images/inicio-banner.webp');
   background-size: cover;
   background-position: center;
   opacity: 0.5;
