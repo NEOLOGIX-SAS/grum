@@ -41,7 +41,16 @@ switch ($accion) {
             usuarios_revocarRol($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0));
             responderJson(['success' => true]);
         }
-        responderJson(['success' => true, 'data' => usuarios_asignarRolGestion($bd, $idUsuario, $datos)], 201);
+        responderJson(['success' => true, 'data' => usuarios_crearEmpleado($bd, $idUsuario, $datos)], 201);
+
+    case 'usuario':
+        exigirMetodo('GET', 'POST');
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            responderJson(['success' => true, 'data' => usuarios_obtenerUsuario($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+        }
+        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+        usuarios_modificar($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos);
+        responderJson(['success' => true]);
 
     case 'instalacion-operario':
         exigirMetodo('POST');
