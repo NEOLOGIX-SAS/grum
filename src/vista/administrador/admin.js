@@ -1,14 +1,12 @@
 (function () {
   'use strict';
 
-  async function cargarCamiones() {
-    try {
-      return await llamarApi(`${urlApis}camiones.php`);
-    } catch (err) {
+  // si una consulta falla, el resumen se muestra igual con la lista vacía
+  const pedir = (url) =>
+    llamarApi(url).catch((err) => {
       console.error(err);
       return [];
-    }
-  }
+    });
 
   function renderDashboard(totalEmpleados, camiones, incidencias) {
     const activeCrews = datosPrueba.crews.filter((c) => c.active).length;
@@ -44,7 +42,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    const [totalEmpleados, camiones, incidencias] = await Promise.all([empleadosPanel, cargarCamiones(), incidenciasPanel]);
+    // los empleados son la suma de los usuarios con cada rol de gestión
+    const [listasEmpleados, camiones, incidencias] = await Promise.all([
+      Promise.all(['administrador', 'cuadrillero', 'operario'].map((rol) => pedir(`${urlApis}usuarios.php?accion=rol-gestion&rol=${rol}`))),
+      pedir(`${urlApis}camiones.php`),
+      pedir(`${urlApis}incidencias.php?accion=todas`),
+    ]);
+    const totalEmpleados = listasEmpleados.reduce((suma, lista) => suma + lista.length, 0);
     renderDashboard(totalEmpleados, camiones, incidencias);
   });
 })();
