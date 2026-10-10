@@ -1,25 +1,28 @@
 <?php
-$perfil = 'administrador';
-$vista = 'usuarios';
-require __DIR__ . '/../../../assets/modules/panel.php';
-
 // sin id es el alta de un empleado nuevo; con id, la modificación de ese usuario
 $idUsuario = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+// la página vuelve a la tabla desde la que se abrió: el alta siempre es de empleados
+$origen = !$idUsuario || ($_GET['desde'] ?? '') === 'empleados' ? 'empleados' : 'usuarios';
+
+$perfil = 'administrador';
+$vista = $origen;
+require __DIR__ . '/../../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
   <div class="view-head view-head--accion">
     <div>
-      <h2><?= $idUsuario ? "Modificar usuario #$idUsuario" : 'Nuevo empleado' ?></h2>
+      <h2><?= $idUsuario ? "Modificar usuario #$idUsuario" : 'Nuevo usuario empleado' ?></h2>
       <p id="usrResumen">
         <?= $idUsuario
           ? 'Los cambios quedan registrados a tu nombre.'
           : 'Se crea una cuenta nueva con una contraseña generada, que el empleado cambia en su primer inicio de sesión.' ?>
       </p>
     </div>
-    <a href="../usuarios.php" class="btn btn--ghost">Volver a usuarios</a>
+    <a href="../<?= $origen ?>.php" class="btn btn--ghost">Volver a <?= $origen ?></a>
   </div>
 
-  <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?? '' ?>">
+  <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?? '' ?>"
+    data-volver="../<?= $origen ?>.php">
     <h3>Datos personales</h3>
     <div class="form-row">
       <div class="field">
@@ -58,9 +61,11 @@ $idUsuario = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['
         <select id="usrInstalacion"></select>
       </div>
     </div>
-    <p class="form-usuario__aviso" id="usrAvisoRol" hidden>Para cambiar el rol, primero revocalo desde la tabla de usuarios.</p>
+    <p class="form-usuario__aviso" id="usrAvisoRol" hidden>Para cambiar el rol, primero revocalo desde la tabla de
+      usuarios.</p>
 
-    <button type="submit" class="btn btn--accent" id="usrGuardar"><?= $idUsuario ? 'Guardar cambios' : 'Crear empleado' ?></button>
+    <button type="submit" class="btn btn--accent"
+      id="usrGuardar"><?= $idUsuario ? 'Guardar cambios' : 'Crear empleado' ?></button>
     <div class="form-success" id="usrExito"></div>
   </form>
 </div>
