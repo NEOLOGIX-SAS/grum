@@ -129,10 +129,10 @@
 
     const exito = elegir('usrExito');
     try {
-      // al guardar una modificación se vuelve a la tabla de usuarios
+      // al guardar una modificación se vuelve a la tabla desde la que se abrió la página
       if (idUsuario) {
         await enviarJson(`${apiUsuarios}?accion=usuario`, 'POST', { ...datos, idUsuario });
-        window.location.href = '../usuarios.php';
+        window.location.href = form.dataset.volver;
         return;
       }
       const resultado = await enviarJson(`${apiUsuarios}?accion=rol-gestion`, 'POST', datos);
