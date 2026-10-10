@@ -4,9 +4,8 @@ $vista = 'incidencias';
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
-  <div class="view-head">
-    <h2>Incidencias</h2>
-    <p>Todos los reportes enviados por los vecinos. Podés cancelar los que estén abiertos o en curso.</p>
+  <div class="bloque-titulo">
+    <h2>Consulta</h2>
   </div>
 
   <div class="card-form">

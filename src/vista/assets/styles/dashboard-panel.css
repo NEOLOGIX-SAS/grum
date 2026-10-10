@@ -398,8 +398,6 @@ body.panel-gestion .dash__nav-item {
 
 .mapa-ruta { margin-bottom: var(--space-3); }
 
-.mapa-ruta h3 { margin-bottom: var(--space-2); }
-
 .mapa-ruta__modo {
   display: flex;
   align-items: center;
@@ -478,14 +476,20 @@ body.panel-gestion .dash__nav-item {
   .mapa { height: 420px; }
 }
 
-/* encabezado de vista con un botón a la derecha */
-.view-head--accion {
+/* título de cada bloque de una vista (alta, búsqueda, consulta...), con un botón opcional a la derecha */
+.bloque-titulo {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
 }
+
+.view > .bloque-titulo:first-child { margin-top: 0; }
+
+/* la tabla va justo debajo de su etiqueta */
+.bloque-titulo + .data-table-wrap { margin-top: 0; }
 
 /* botones de la columna gestión de una tabla */
 .acciones-tabla {
@@ -541,6 +545,9 @@ body.panel-gestion .dash__nav-item {
   color: var(--moss);
   font-size: 0.85rem;
 }
+
+/* sin texto (por ejemplo, el estado en un alta) no ocupa lugar */
+.form-usuario__aviso:empty { display: none; }
 
 /* filtros en una sola fila: los campos se reparten el ancho y el botón queda a la derecha, alineado abajo con ellos */
 .form-row--filtro {

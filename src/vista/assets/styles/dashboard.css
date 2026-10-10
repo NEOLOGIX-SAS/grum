@@ -183,7 +183,8 @@
 
 .view-head { margin-bottom: var(--space-3); }
 
-.view-head h2 {
+.view-head h2,
+.bloque-titulo h2 {
   font-size: 1.4rem;
   margin-bottom: 0.35rem;
 }

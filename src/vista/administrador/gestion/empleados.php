@@ -4,11 +4,8 @@ $vista = 'empleados';
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
-  <div class="view-head view-head--accion">
-    <div>
-      <h2>Empleados</h2>
-      <p>Usuarios con rol de cuadrillero u operario. Filtrá por ID, nombre o CI, por rol, por si el cuadrillero está trabajando o por la instalación del operario.</p>
-    </div>
+  <div class="bloque-titulo">
+    <h2>Búsqueda</h2>
     <a href="usuarios/modificar.php" class="btn btn--accent">Nuevo empleado</a>
   </div>
 
@@ -44,6 +41,9 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
   </form>
 
+  <div class="bloque-titulo">
+    <h2>Consulta</h2>
+  </div>
   <?php
   $tabla = ['id' => 'tablaEmpleados', 'columnas' => ['ID', 'Nombre', 'Email', 'CI', 'Rol', 'Instalación', 'Trabajando', 'Carné vence', 'Estado', 'Gestión']];
   require __DIR__ . '/../../assets/modules/tabla.php';

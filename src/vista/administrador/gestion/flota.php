@@ -4,11 +4,6 @@ $vista = 'camiones';
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
-  <div class="view-head">
-    <h2>Rutas y flota</h2>
-    <p>Alta y baja de cuadrillas, camiones y rutas de recolección.</p>
-  </div>
-
   <div class="subtabs" id="fleetSubtabs">
     <button type="button" class="subtab is-active" data-subview="cuadrillas">Cuadrillas</button>
     <button type="button" class="subtab" data-subview="camiones">Camiones</button>

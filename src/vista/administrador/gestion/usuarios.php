@@ -4,9 +4,8 @@ $vista = 'usuarios';
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
-  <div class="view-head">
-    <h2>Usuarios</h2>
-    <p>Todos los usuarios registrados en el sistema. Filtrá por ID, nombre, email o rol.</p>
+  <div class="bloque-titulo">
+    <h2>Búsqueda</h2>
   </div>
 
   <form class="card-form" id="formFiltroUsuarios">
@@ -29,6 +28,9 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
   </form>
 
+  <div class="bloque-titulo">
+    <h2>Consulta</h2>
+  </div>
   <?php
   $tabla = ['id' => 'tablaUsuarios', 'columnas' => ['ID', 'Nombre', 'Email', 'Rol', 'Estado', 'Alta', 'Baja', 'Gestión']];
   require __DIR__ . '/../../assets/modules/tabla.php';

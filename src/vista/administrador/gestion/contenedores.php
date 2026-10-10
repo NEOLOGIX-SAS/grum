@@ -5,9 +5,8 @@ require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <!-- contenedores (RF-CON-01) -->
 <div class="view is-active">
-  <div class="view-head">
-    <h2>Alta de contenedor</h2>
-    <p>Registrá un contenedor nuevo con su ubicación y estado.</p>
+  <div class="bloque-titulo">
+    <h2>Alta</h2>
   </div>
 
   <form class="card-form" id="formContenedor">
@@ -55,9 +54,8 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <div class="form-success" id="contExito"></div>
   </form>
 
-  <div class="view-head">
-    <h2>Contenedores</h2>
-    <p>Buscá por ID, tipo de residuo o estado operativo. Dejá los filtros vacíos para ver todos.</p>
+  <div class="bloque-titulo">
+    <h2>Búsqueda</h2>
   </div>
 
   <form class="card-form" id="formFiltroContenedor">
@@ -88,6 +86,9 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
   </form>
 
+  <div class="bloque-titulo">
+    <h2>Consulta</h2>
+  </div>
   <?php
   $tabla = ['id' => 'tablaContenedores', 'columnas' => ['ID', 'Tipo', 'Ubicación', 'Estado', 'Capacidad', 'Uso', 'Alta', 'Última recogida']];
   require __DIR__ . '/../../assets/modules/tabla.php';

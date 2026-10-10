@@ -5,9 +5,8 @@ require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <!-- instalaciones (RF-INS-01, RF-INS-02) -->
 <div class="view is-active">
-  <div class="view-head">
-    <h2>Alta de instalación</h2>
-    <p>Registrá un vertedero o centro de acopio. Arranca con 0 unidades de cada tipo de maquinaria.</p>
+  <div class="bloque-titulo">
+    <h2>Alta</h2>
   </div>
 
   <form class="card-form" id="formInstalacion">
@@ -68,9 +67,8 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <div class="form-success" id="insExito"></div>
   </form>
 
-  <div class="view-head">
-    <h2>Instalaciones</h2>
-    <p>Filtrá por ID, nombre, tipo, estado o tipo de residuo. Dejá los filtros vacíos para ver todas.</p>
+  <div class="bloque-titulo">
+    <h2>Búsqueda</h2>
   </div>
 
   <form class="card-form" id="formFiltroInstalacion">
@@ -113,6 +111,9 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
   </form>
 
+  <div class="bloque-titulo">
+    <h2>Consulta</h2>
+  </div>
   <?php
   $tabla = ['id' => 'tablaInstalaciones', 'columnas' => ['ID', 'Nombre', 'Tipo', 'Estado', 'Ubicación', 'Ocupación', 'Tolerancia', 'Residuos', 'Maquinaria', 'RUT']];
   require __DIR__ . '/../../assets/modules/tabla.php';

@@ -4,15 +4,12 @@ $vista = 'mapa';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
-
 <div class="view is-active">
-  <div class="view-head">
-    <h2>Mapa de Montevideo</h2>
-    <p>Contenedores, incidencias abiertas, instalaciones y rutas. Hacé clic en un marcador para ver su detalle.</p>
+  <div class="bloque-titulo">
+    <h2>Alta de ruta</h2>
   </div>
 
   <form class="card-form mapa-ruta" id="formRuta">
-    <h3>Nueva ruta de recolección</h3>
     <div class="form-row">
       <div class="field">
         <label for="rutaInstalacion">Instalación de partida y destino</label>
@@ -60,6 +57,9 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <div class="form-success" id="rutaExito"></div>
   </form>
 
+  <div class="bloque-titulo">
+    <h2>Consulta</h2>
+  </div>
   <div class="mapa-capas" id="mapaCapas">
     <label><input type="checkbox" value="contenedores" checked /> Contenedores</label>
     <label><input type="checkbox" value="incidencias" checked /> Incidencias abiertas</label>
