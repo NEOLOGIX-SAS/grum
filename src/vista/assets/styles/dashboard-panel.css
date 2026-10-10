@@ -169,10 +169,18 @@
   text-overflow: ellipsis;
 }
 
-/* al colapsar, el logo no se centra de golpe: queda a la izquierda y el padding, que tiene transición, lo deja centrado en los 72px */
+/* al colapsar, el logo y los íconos no se centran de golpe: quedan a la izquierda y el padding, que tiene transición, los deja centrados en los 72px */
 @media (min-width: 861px) {
-  body.panel-gestion .dash__sidebar.is-collapsed { padding: var(--space-3) 14px; }
+  body.panel-gestion .dash__sidebar.is-collapsed { padding: var(--space-2) 14px; }
   body.panel-gestion .dash__sidebar.is-collapsed .dash__user { justify-content: flex-start; }
+  body.panel-gestion .dash__sidebar.is-collapsed .dash__nav-item {
+    justify-content: flex-start;
+    padding: 0 13px;
+  }
+
+  /* el texto no se oculta de golpe: se va recortando con "..." mientras el sidebar se angosta, hasta no verse */
+  body.panel-gestion .dash__sidebar.is-collapsed .dash__user-text,
+  body.panel-gestion .dash__sidebar.is-collapsed .dash__nav-label { display: block; }
 }
 
 /* panel del administrador: el sidebar ocupa todo el alto y el footer queda abajo aunque haya poco contenido */
@@ -190,6 +198,7 @@ body.panel-gestion .dash { padding-bottom: var(--space-4); }
 body.panel-gestion .dash__sidebar {
   display: flex;
   flex-direction: column;
+  padding-block: var(--space-2);
 }
 
 /* el contenido usa todo el ancho que deja libre el sidebar, sin el máximo centrado de .container */
@@ -275,14 +284,30 @@ body.panel-gestion .container { max-width: none; }
   body.sidebar-collapsed .panel-pie { margin-left: 72px; }
 }
 
-/* cambiar a vecino y cerrar sesión quedan al fondo del sidebar */
-.dash__acciones {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: auto;
-  padding-top: var(--space-2);
+/* separadores del sidebar: una línea con la misma distancia arriba y abajo */
+.dash__separador {
+  margin: var(--space-2) 0;
+  border: 0;
   border-top: 1px solid var(--line);
+}
+
+/* el separador de abajo toma el espacio libre de arriba suyo, así queda anclado al fondo junto con cambiar a vecino */
+.dash__nav + .dash__separador { margin-top: auto; }
+
+/* sin espacio libre (pantallas bajas), el menú igual deja 16px sobre ese separador */
+body.panel-gestion .dash__nav { margin-bottom: var(--space-2); }
+
+/* en el panel, la línea bajo el usuario es el separador, así que se quita la de la cabecera del usuario */
+body.panel-gestion .dash__user {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+/* 38px de alto para que el sidebar entre sin scroll; 13px a los costados centran el ícono de 18px en el botón colapsado de 44px */
+body.panel-gestion .dash__nav-item {
+  height: 38px;
+  padding: 0 13px;
 }
 
 /* mapa del administrador */

@@ -21,6 +21,35 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
+  position: relative;
+}
+
+/* botón chico a la landing con el estilo de .btn--ghost de global.css */
+.back-link {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 0.75rem;
+  background: transparent;
+  border: 1px solid rgba(44, 57, 48, 0.16);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2C3930;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.back-link:hover {
+  border-color: #2C3930;
+}
+
+.back-link i {
+  font-size: 14px;
 }
 
 /* layout principal */
@@ -338,6 +367,14 @@ body {
 @media (max-width: 640px) {
   .signin-main {
     padding: 0;
+    flex-direction: column;
+  }
+
+  /* en móvil queda arriba de la tarjeta para no tapar la marca */
+  .back-link {
+    position: static;
+    align-self: flex-start;
+    margin: 0.75rem 1rem;
   }
 
   .layout {
