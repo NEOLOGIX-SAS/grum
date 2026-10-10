@@ -240,6 +240,17 @@ function usuarios_validarDatosEmpleado(array $datos): array
     return [$ci, $vencimiento];
 }
 
+// RF-CUA-02, RF-OPE-02: el administrador consulta los empleados (cuadrilleros y operarios) con filtros
+function usuarios_listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    if (!in_array($filtros['rol'], ['', 'cuadrillero', 'operario'], true) || !in_array($filtros['estaTrabajando'], ['', '0', '1'], true)
+        || ($filtros['idInstalacion'] !== '' && !ctype_digit($filtros['idInstalacion']))) {
+        responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
+    }
+    return Usuario::listarEmpleados($bd, $filtros);
+}
+
 // RF-ADM-03, RF-CUA-02, RF-OPE-02: listar los usuarios con un rol de gestión, con filtros
 function usuarios_listarPorRol(PDO $bd, int $idAdmin, string $rol, array $filtros): array
 {

@@ -225,6 +225,49 @@ class Usuario
         $bd->prepare("UPDATE $tabla SET fecha_baja = NOW() WHERE id_usuario = ?")->execute([$id]);
     }
 
+    // RF-CUA-02, RF-OPE-02: cuadrilleros y operarios, filtrables por ID, nombre o CI, por rol, por si el cuadrillero está trabajando y por la instalación del operario
+    public static function listarEmpleados(PDO $bd, array $filtros): array
+    {
+        $condiciones = ['(c.id_usuario IS NOT NULL OR o.id_usuario IS NOT NULL)', "u.estado <> 'Eliminado'"];
+        $valores = [];
+        if ($filtros['texto'] !== '') {
+            $condiciones[] = '(u.id_usuario = ? OR u.nombre LIKE ? OR e.ci LIKE ?)';
+            array_push($valores, ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0, "%{$filtros['texto']}%", "%{$filtros['texto']}%");
+        }
+        if ($filtros['rol'] === 'cuadrillero') {
+            $condiciones[] = 'c.id_usuario IS NOT NULL';
+        } elseif ($filtros['rol'] === 'operario') {
+            $condiciones[] = 'o.id_usuario IS NOT NULL';
+        }
+        if ($filtros['estaTrabajando'] !== '') {
+            $condiciones[] = 'c.esta_trabajando = ?';
+            $valores[] = $filtros['estaTrabajando'] === '1';
+        }
+        if ($filtros['idInstalacion'] !== '') {
+            $condiciones[] = 'o.id_instalacion = ?';
+            $valores[] = (int) $filtros['idInstalacion'];
+        }
+
+        $consulta = $bd->prepare(
+            "SELECT u.id_usuario, u.nombre, u.email, u.estado, e.ci,
+                    DATE_FORMAT(e.vencimiento_carne_salud, '%d/%m/%Y') AS vencimientoCarne,
+                    DATEDIFF(e.vencimiento_carne_salud, CURDATE()) AS diasCarne,
+                    CASE WHEN c.id_usuario IS NOT NULL THEN 'cuadrillero' ELSE 'operario' END AS rol,
+                    c.esta_trabajando AS estaTrabajando, i.nombre AS instalacion
+             FROM usuario u
+             JOIN empleado e ON e.id_usuario = u.id_usuario
+             LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
+             LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
+             LEFT JOIN instalacion i ON i.id_instalacion = o.id_instalacion
+             WHERE " . implode(' AND ', $condiciones) . ' ORDER BY u.id_usuario'
+        );
+        $consulta->execute($valores);
+        return array_map(
+            fn($f) => [...$f, 'estaTrabajando' => $f['estaTrabajando'] === null ? null : (bool) $f['estaTrabajando']],
+            $consulta->fetchAll()
+        );
+    }
+
     // filtros: id, nombre, ci y, según el rol, esta_trabajando (cuadrillero) o id_instalacion (operario)
     public static function listarPorRol(PDO $bd, string $rol, array $filtros): array
     {
