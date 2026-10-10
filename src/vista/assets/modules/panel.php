@@ -84,6 +84,8 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
             </div>
           </div>
 
+          <hr class="dash__separador" />
+
           <nav class="dash__nav" id="dashNav">
             <?php foreach ($configPanel['items'] as $clave => $item): ?>
               <a href="<?= $raiz . $item['ruta'] ?>" class="dash__nav-item<?= $clave === $vista ? ' is-active' : '' ?>">
@@ -93,6 +95,8 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
               </a>
             <?php endforeach; ?>
           </nav>
+
+          <hr class="dash__separador" />
 
           <div class="dash__acciones">
             <a href="<?= $raiz ?>vecino/perfil.php" class="dash__nav-item">

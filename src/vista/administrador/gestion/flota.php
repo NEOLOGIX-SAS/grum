@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'flota';
+$vista = 'camiones';
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
