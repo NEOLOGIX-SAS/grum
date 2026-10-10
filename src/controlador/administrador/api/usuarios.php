@@ -34,6 +34,10 @@ switch ($accion) {
         ];
         responderJson(['success' => true, 'data' => usuarios_listarEmpleados($bd, $idUsuario, $filtros)]);
 
+    case 'administradores':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => usuarios_listarAdministradores($bd, $idUsuario, trim($_GET['texto'] ?? ''))]);
+
     case 'rol-gestion':
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $filtros = [

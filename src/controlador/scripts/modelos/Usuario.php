@@ -268,6 +268,28 @@ class Usuario
         );
     }
 
+    // RF-ADM-03: administradores con rol vigente, el raíz primero, filtrables por ID, nombre o email
+    public static function listarAdministradores(PDO $bd, string $texto): array
+    {
+        $condicion = '';
+        $valores = [];
+        if ($texto !== '') {
+            $condicion = 'AND (u.id_usuario = ? OR u.nombre LIKE ? OR u.email LIKE ?)';
+            $valores = [ctype_digit($texto) ? (int) $texto : 0, "%$texto%", "%$texto%"];
+        }
+        $consulta = $bd->prepare(
+            "SELECT u.id_usuario, u.nombre, u.email, u.estado, e.ci, a.es_raiz AS esRaiz,
+                    DATE_FORMAT(a.fecha_alta, '%d/%m/%Y %H:%i') AS fechaAlta
+             FROM administrador a
+             JOIN usuario u ON u.id_usuario = a.id_usuario
+             JOIN empleado e ON e.id_usuario = a.id_usuario
+             WHERE a.fecha_baja IS NULL AND u.estado <> 'Eliminado' $condicion
+             ORDER BY a.es_raiz DESC, u.id_usuario"
+        );
+        $consulta->execute($valores);
+        return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());
+    }
+
     // filtros: id, nombre, ci y, según el rol, esta_trabajando (cuadrillero) o id_instalacion (operario)
     public static function listarPorRol(PDO $bd, string $rol, array $filtros): array
     {
