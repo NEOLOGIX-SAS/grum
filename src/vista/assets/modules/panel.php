@@ -3,10 +3,7 @@ require_once __DIR__ . '/../../../controlador/scripts/sesion.php';
 require_once __DIR__ . '/../../../controlador/scripts/database_connection.php';
 require_once __DIR__ . '/../../../controlador/scripts/modelos/Usuario.php';
 
-// ruta relativa desde la carpeta de la página hasta src/vista/: '../' en administrador/, '../../' en administrador/gestion/
-$dirVista = realpath(__DIR__ . '/../..');
-$dirPagina = dirname(realpath($_SERVER['SCRIPT_FILENAME']));
-$raiz = str_repeat('../', substr_count(substr($dirPagina, strlen($dirVista)), '/'));
+require_once __DIR__ . '/raiz.php';
 
 // el rol de gestión del usuario tiene que ser el $perfil de la página
 $usuarioPanel = exigirRolPagina($bd, $perfil, $raiz);
@@ -15,6 +12,9 @@ $esRaiz = $perfil === 'administrador' && Usuario::esRaiz($bd, $usuarioPanel['id_
 $configPanel = (require __DIR__ . '/menus.php')[$perfil];
 $textoRol = $esRaiz ? 'Administrador raíz' : $configPanel['rol'];
 $titulo = $configPanel['items'][$vista]['etiqueta'];
+$descripcion = 'Panel de gestión de GRUM.';
+// estilos del panel y, después, los propios que haya definido la página
+$estilos = ['assets/styles/global.css', 'assets/styles/dashboard.css', 'assets/styles/dashboard-panel.css', ...($estilos ?? [])];
 
 // el logo del panel lateral lleva a la primera página del menú del perfil, su dashboard
 $inicioPanel = reset($configPanel['items']);
@@ -23,17 +23,7 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 <!DOCTYPE html>
 <html lang="es-UY">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><?= $titulo ?> - GRUM</title>
-  <meta name="description" content="Panel de gestión de GRUM." />
-  <link rel="icon" type="image/png" href="<?= $raiz ?>assets/images/grum_logos/isotipo.png" />
-  <link rel="stylesheet" href="<?= $raiz ?>assets/styles/global.css" />
-  <link rel="stylesheet" href="<?= $raiz ?>assets/styles/dashboard.css" />
-  <link rel="stylesheet" href="<?= $raiz ?>assets/styles/dashboard-panel.css" />
-  <link rel="stylesheet" href="<?= $raiz ?>assets/styles/imagenes.css" />
-</head>
+<?php require __DIR__ . '/cabecera.php'; ?>
 
 <body class="panel-gestion" data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
 

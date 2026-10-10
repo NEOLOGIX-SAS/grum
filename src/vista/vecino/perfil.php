@@ -8,17 +8,12 @@ if (!sesionActiva('vecino')) {
 <!DOCTYPE html>
 <html lang="es-UY">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi cuenta — GRUM</title>
-  <meta name="description" content="Gestioná tus datos y reportá incidencias de recolección con GRUM." />
-  <link rel="icon" type="image/png" href="../assets/images/grum_logos/imagotipo.png" />
-  <link rel="stylesheet" href="../assets/styles/global.css" />
-  <link rel="stylesheet" href="../assets/styles/dashboard.css" />
-  <link rel="stylesheet" href="perfil.css" />
-  <link rel="stylesheet" href="../assets/styles/imagenes.css" />
-</head>
+<?php
+$titulo = 'Mi cuenta';
+$descripcion = 'Gestioná tus datos y reportá incidencias de recolección con GRUM.';
+$estilos = ['assets/styles/global.css', 'assets/styles/dashboard.css', 'vecino/perfil.css'];
+require __DIR__ . '/../assets/modules/cabecera.php';
+?>
 
 <body>
 

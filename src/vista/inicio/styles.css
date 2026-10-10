@@ -510,6 +510,14 @@
   }
 }
 
+/* sin javascript nada revela el contenido al hacer scroll, así que se muestra directamente */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ---------- Modo oscuro (propio de la landing) ----------
    No hay ningún botón de alternancia en index.php todavía;
    se deja preparado para cuando se conecte, con su propio

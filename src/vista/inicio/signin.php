@@ -1,15 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-UY">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neologix — Iniciar sesión</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-  <link rel="stylesheet" href="signin.css" />
-  <link rel="stylesheet" href="../assets/styles/footer.css" />
-  <link rel="stylesheet" href="../assets/styles/imagenes.css" />
-</head>
+<?php
+$titulo = 'Iniciar sesión';
+$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'inicio/signin.css', 'assets/styles/footer.css'];
+require __DIR__ . '/../assets/modules/cabecera.php';
+?>
 
 <body>
 

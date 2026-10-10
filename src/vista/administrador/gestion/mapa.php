@@ -1,9 +1,9 @@
 <?php
 $perfil = 'administrador';
 $vista = 'mapa';
+$estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../assets/modules/panel.php';
 ?>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
 <div class="view is-active">
   <div class="view-head">

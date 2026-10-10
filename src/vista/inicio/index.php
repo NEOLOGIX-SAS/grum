@@ -1,26 +1,12 @@
 <!DOCTYPE html>
 <html lang="es-UY">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GRUM — Gestión de Residuos Urbanos de Montevideo</title>
-  <meta name="description"
-    content="GRUM coordina la recolección, clasificación y disposición de los residuos urbanos de Montevideo, barrio por barrio." />
-  <link rel="icon" type="image/png" href="../assets/images/grum_logos/isotipo.png" />
-  <link rel="stylesheet" href="../assets/styles/global.css" />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="../assets/styles/footer.css" />
-  <noscript>
-    <style>
-      [data-reveal] {
-        opacity: 1 !important;
-        transform: none !important;
-      }
-    </style>
-  </noscript>
-  <link rel="stylesheet" href="../assets/styles/imagenes.css" />
-</head>
+<?php
+$titulo = 'Inicio';
+$descripcion = 'GRUM coordina la recolección, clasificación y disposición de los residuos urbanos de Montevideo, barrio por barrio.';
+$estilos = ['assets/styles/global.css', 'inicio/styles.css', 'assets/styles/footer.css'];
+require __DIR__ . '/../assets/modules/cabecera.php';
+?>
 
 <body>
 
