@@ -4,8 +4,19 @@
   // contenedores (RF-CON-01): conectado a la api de contenedores
   const apiContenedores = `${urlApis}contenedores.php`;
 
+  // una función por columna, en el orden de los títulos de contenedores.php
+  const celdas = [
+    (c) => c.id,
+    (c) => escapeHtml(c.tipo),
+    (c) => `${c.latitud}, ${c.longitud}`,
+    (c) => escapeHtml(c.estado),
+    (c) => c.capacidad,
+    (c) => (c.esRepuesto ? 'Repuesto' : 'Desplegado'),
+    (c) => escapeHtml(c.fechaAlta),
+    (c) => (c.ultimaRecogida ? escapeHtml(c.ultimaRecogida) : 'Sin recoger'),
+  ];
+
   async function cargarContenedores() {
-    const tabla = document.getElementById('tablaContenedores');
     const filtros = new URLSearchParams();
     const id = document.getElementById('filtroContId').value.trim();
     const tipo = document.getElementById('filtroContTipo').value;
@@ -13,29 +24,7 @@
     if (id) filtros.set('id', id);
     if (tipo) filtros.set('tipo', tipo);
     if (estado) filtros.set('estado', estado);
-
-    try {
-      const contenedores = await llamarApi(`${apiContenedores}?${filtros}`);
-      tabla.innerHTML = contenedores.length
-        ? contenedores
-            .map(
-              (c) => `
-        <tr>
-          <td>${c.id}</td>
-          <td>${escapeHtml(c.tipo)}</td>
-          <td>${c.latitud}, ${c.longitud}</td>
-          <td>${escapeHtml(c.estado)}</td>
-          <td>${c.capacidad}</td>
-          <td>${c.esRepuesto ? 'Repuesto' : 'Desplegado'}</td>
-          <td>${escapeHtml(c.fechaAlta)}</td>
-          <td>${c.ultimaRecogida ? escapeHtml(c.ultimaRecogida) : 'Sin recoger'}</td>
-        </tr>`
-            )
-            .join('')
-        : '<tr><td colspan="8">No hay contenedores con esos filtros.</td></tr>';
-    } catch (err) {
-      tabla.innerHTML = `<tr><td colspan="8">${escapeHtml(err.message)}</td></tr>`;
-    }
+    await cargarTabla('tablaContenedores', `${apiContenedores}?${filtros}`, celdas, 'No hay contenedores con esos filtros.');
   }
 
   function initContenedores() {

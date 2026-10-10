@@ -36,6 +36,37 @@ const enviarJson = (url, metodo, datos) =>
     body: JSON.stringify(datos),
   });
 
+// llena una tabla de tabla.php con lo que devuelve la api (una celda por función, en el orden de las columnas) y devuelve esas filas
+async function cargarTabla(id, url, celdas, mensajeVacio) {
+  const tbody = document.getElementById(id);
+  const filaUnica = (texto) => `<tr><td colspan="${celdas.length}">${texto}</td></tr>`;
+  try {
+    const filas = await llamarApi(url);
+    tbody.innerHTML = filas.length
+      ? filas.map((fila) => `<tr>${celdas.map((celda) => `<td>${celda(fila)}</td>`).join('')}</tr>`).join('')
+      : filaUnica(mensajeVacio);
+    return filas;
+  } catch (err) {
+    tbody.innerHTML = filaUnica(escapeHtml(err.message));
+    return [];
+  }
+}
+
+// pop-up de confirmación del pie del panel: resuelve true solo si se eligió el botón de confirmar
+function confirmar({ titulo, boton, peligro }, mensaje) {
+  const dialogo = document.getElementById('dlgConfirmar');
+  const btnConfirmar = document.getElementById('dlgBoton');
+  document.getElementById('dlgTitulo').textContent = titulo;
+  document.getElementById('dlgMensaje').textContent = mensaje;
+  btnConfirmar.textContent = boton;
+  btnConfirmar.className = `btn ${peligro ? 'btn--peligro' : 'btn--accent'}`;
+  dialogo.returnValue = '';
+  dialogo.showModal();
+  return new Promise((resolve) => {
+    dialogo.addEventListener('close', () => resolve(dialogo.returnValue === 'confirmar'), { once: true });
+  });
+}
+
 // colapso del panel lateral a íconos (desktop)
 function initSidebarCollapse() {
   const layout = document.getElementById('dashLayout');

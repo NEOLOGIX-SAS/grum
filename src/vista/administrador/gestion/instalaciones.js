@@ -4,8 +4,21 @@
   // instalaciones (RF-INS-01, RF-INS-02): conectado a la api de instalaciones
   const apiInstalaciones = `${urlApis}instalaciones.php`;
 
+  // una función por columna, en el orden de los títulos de instalaciones.php
+  const celdas = [
+    (i) => i.id,
+    (i) => `${escapeHtml(i.nombre)}${i.razonSocial ? `<br><small>${escapeHtml(i.razonSocial)}</small>` : ''}`,
+    (i) => escapeHtml(i.tipo),
+    (i) => escapeHtml(i.estado),
+    (i) => `${i.latitud}, ${i.longitud}`,
+    (i) => `${i.capacidadOcupada} / ${i.capacidadTotal} (${Math.round((Number(i.capacidadOcupada) / Number(i.capacidadTotal)) * 100)}%)`,
+    (i) => i.tolerancia,
+    (i) => escapeHtml(i.tiposResiduo || ''),
+    (i) => i.maquinaria,
+    (i) => (i.rut ? escapeHtml(i.rut) : '—'),
+  ];
+
   async function cargarInstalaciones() {
-    const tabla = document.getElementById('tablaInstalaciones');
     const filtros = new URLSearchParams();
     const valores = {
       id: document.getElementById('filtroInsId').value.trim(),
@@ -18,31 +31,7 @@
       if (valor) filtros.set(clave, valor);
     });
 
-    try {
-      const instalaciones = await llamarApi(`${apiInstalaciones}?${filtros}`);
-      tabla.innerHTML = instalaciones.length
-        ? instalaciones
-            .map((i) => {
-              const porcentaje = Math.round((Number(i.capacidadOcupada) / Number(i.capacidadTotal)) * 100);
-              return `
-        <tr>
-          <td>${i.id}</td>
-          <td>${escapeHtml(i.nombre)}${i.razonSocial ? `<br><small>${escapeHtml(i.razonSocial)}</small>` : ''}</td>
-          <td>${escapeHtml(i.tipo)}</td>
-          <td>${escapeHtml(i.estado)}</td>
-          <td>${i.latitud}, ${i.longitud}</td>
-          <td>${i.capacidadOcupada} / ${i.capacidadTotal} (${porcentaje}%)</td>
-          <td>${i.tolerancia}</td>
-          <td>${escapeHtml(i.tiposResiduo || '')}</td>
-          <td>${i.maquinaria}</td>
-          <td>${i.rut ? escapeHtml(i.rut) : '—'}</td>
-        </tr>`;
-            })
-            .join('')
-        : '<tr><td colspan="10">No hay instalaciones con esos filtros.</td></tr>';
-    } catch (err) {
-      tabla.innerHTML = `<tr><td colspan="10">${escapeHtml(err.message)}</td></tr>`;
-    }
+    await cargarTabla('tablaInstalaciones', `${apiInstalaciones}?${filtros}`, celdas, 'No hay instalaciones con esos filtros.');
   }
 
   function initInstalaciones() {

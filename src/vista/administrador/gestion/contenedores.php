@@ -88,23 +88,10 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
   </form>
 
-  <div class="data-table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Tipo</th>
-          <th>Ubicación</th>
-          <th>Estado</th>
-          <th>Capacidad</th>
-          <th>Uso</th>
-          <th>Alta</th>
-          <th>Última recogida</th>
-        </tr>
-      </thead>
-      <tbody id="tablaContenedores"></tbody>
-    </table>
-  </div>
+  <?php
+  $tabla = ['id' => 'tablaContenedores', 'columnas' => ['ID', 'Tipo', 'Ubicación', 'Estado', 'Capacidad', 'Uso', 'Alta', 'Última recogida']];
+  require __DIR__ . '/../../assets/modules/tabla.php';
+  ?>
 </div>
 
 <script src="contenedores.js"></script>

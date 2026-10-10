@@ -113,25 +113,10 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
   </form>
 
-  <div class="data-table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Tipo</th>
-          <th>Estado</th>
-          <th>Ubicación</th>
-          <th>Ocupación</th>
-          <th>Tolerancia</th>
-          <th>Residuos</th>
-          <th>Maquinaria</th>
-          <th>RUT</th>
-        </tr>
-      </thead>
-      <tbody id="tablaInstalaciones"></tbody>
-    </table>
-  </div>
+  <?php
+  $tabla = ['id' => 'tablaInstalaciones', 'columnas' => ['ID', 'Nombre', 'Tipo', 'Estado', 'Ubicación', 'Ocupación', 'Tolerancia', 'Residuos', 'Maquinaria', 'RUT']];
+  require __DIR__ . '/../../assets/modules/tabla.php';
+  ?>
 </div>
 
 <script src="instalaciones.js"></script>
