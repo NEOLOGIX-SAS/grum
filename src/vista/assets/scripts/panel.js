@@ -47,6 +47,12 @@ function initSidebarCollapse() {
     layout.classList.toggle('is-sidebar-collapsed', isCollapsed);
     document.body.classList.toggle('sidebar-collapsed', isCollapsed);
     collapseBtn.setAttribute('aria-expanded', String(!isCollapsed));
+
+    // colapsado solo se ven los íconos, así que el nombre de cada botón aparece como tooltip
+    sidebar.querySelectorAll('.dash__nav-item').forEach((item) => {
+      if (isCollapsed) item.title = item.querySelector('.dash__nav-label').textContent;
+      else item.removeAttribute('title');
+    });
   }
 
   applyCollapsed(localStorage.getItem('sidebarCollapsed') === 'true');
