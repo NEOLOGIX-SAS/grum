@@ -14,6 +14,11 @@
 <body>
 
   <main class="signin-main">
+    <a href="index.php" class="back-link">
+      <i class="ti ti-arrow-left"></i>
+      Volver al inicio
+    </a>
+
     <div class="layout">
 
       <!-- panel izquierdo -->
