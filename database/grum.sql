@@ -264,7 +264,7 @@ ALTER TABLE camion ADD CONSTRAINT fk_camion_ruta_ultima FOREIGN KEY (id_ruta_ult
 -- se insertan los tipos de maquinarias
 INSERT INTO tipo_maquinaria (nombre) VALUES ('Compactador'), ('Pala'), ('Excavadora'), ('Prensa enfardadora'), ('Cinta transportadora'), ('Tolvas'), ('Clasificadores'), ('Autoelevador'), ('Grúa'), ('Equipos de lavado'), ('Balanza para camiones'), ('Equipos de monitoreo de gases'), ('Equipo de mantenimiento');
 
--- se inserta el usuario administrador
+-- se inserta el usuario administrador raiz
 INSERT INTO usuario (nombre, email, contrasenia_hash, salt) VALUES ('Administrador Raíz', 'admin@grum.uy', '73965af70f0de2b757c61d55c599b2eafc106ce9b01ea8f31d49c9d512d7ba9e', 'fDFnt00iGArq');
 -- email: admin@grum.uy
 -- contraseña: admin

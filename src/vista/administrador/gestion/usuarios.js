@@ -1,0 +1,109 @@
+(function () {
+  'use strict';
+
+  // usuarios (RF-USR-02, RF-USR-05, RF-USR-07, RF-ADM-03): listado general con sus acciones de gestión
+  const apiUsuarios = `${urlApis}usuarios.php`;
+  const esRaiz = document.body.dataset.esRaiz === '1';
+  let usuarios = [];
+
+  // textos del pop-up de confirmación de cada acción
+  const confirmaciones = {
+    suspender: {
+      titulo: 'Suspender usuario',
+      boton: 'Suspender',
+      peligro: true,
+      mensaje: (u) => `${u.nombre} no podrá iniciar sesión hasta que lo reactives.`,
+    },
+    reactivar: {
+      titulo: 'Reactivar usuario',
+      boton: 'Reactivar',
+      peligro: false,
+      mensaje: (u) => `${u.nombre} podrá volver a iniciar sesión.`,
+    },
+    revocar: {
+      titulo: 'Revocar rol',
+      boton: 'Revocar rol',
+      peligro: true,
+      mensaje: (u) => `${u.nombre} deja de ser ${u.rolGestion} y sigue usando el sistema como vecino.`,
+    },
+    eliminar: {
+      titulo: 'Eliminar usuario',
+      boton: 'Eliminar',
+      peligro: true,
+      mensaje: (u) =>
+        `${u.nombre} pasa a estado Eliminado${u.rolGestion ? ` y pierde su rol de ${u.rolGestion}` : ''}. ` +
+        'Sus datos se conservan, pero la cuenta no se puede reactivar.',
+    },
+  };
+
+  // botones de la columna gestión según el estado y el rol de cada usuario
+  function botonesGestion(u) {
+    // el administrador raíz no se gestiona desde la tabla: no se modifica, suspende, elimina ni pierde su rol (RF-ADM-01)
+    if (u.estado === 'Eliminado' || u.esRaiz) return '—';
+    const botones = [
+      `<a href="usuarios/modificar.php?id=${u.id_usuario}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${iconoAccion('modificar')}</a>`,
+    ];
+    if (u.estado === 'Activo') botones.push(botonAccion('suspender', u.id_usuario, 'Suspender'));
+    if (u.estado === 'Suspendido') botones.push(botonAccion('reactivar', u.id_usuario, 'Reactivar', ' is-edit'));
+    // RF-ADM-03: solo el raíz revoca el rol de administrador
+    if (u.rolGestion && (u.rolGestion !== 'administrador' || esRaiz)) botones.push(botonAccion('revocar', u.id_usuario, 'Revocar rol'));
+    botones.push(botonAccion('eliminar', u.id_usuario, 'Eliminar'));
+    return `<div class="acciones-tabla">${botones.join('')}</div>`;
+  }
+
+  function textoRol(u) {
+    if (!u.rolGestion) return 'Vecino';
+    return u.rolGestion[0].toUpperCase() + u.rolGestion.slice(1) + (u.esRaiz ? ' (raíz)' : '');
+  }
+
+  // una función por columna, en el orden de los títulos de usuarios.php
+  const celdas = [
+    (u) => u.id_usuario,
+    (u) => escapeHtml(u.nombre),
+    (u) => escapeHtml(u.email),
+    textoRol,
+    (u) => `<span class="status-chip status-chip--${chipEstadoUsuario[u.estado]}">${escapeHtml(u.estado)}</span>`,
+    (u) => u.fechaCreacion,
+    (u) => u.fechaBaja ?? '—',
+    botonesGestion,
+  ];
+
+  async function cargarUsuarios() {
+    const filtros = new URLSearchParams({
+      accion: 'listar',
+      texto: document.getElementById('filtroTexto').value.trim(),
+      rol: document.getElementById('filtroRol').value,
+    });
+    usuarios = await cargarTabla('tablaUsuarios', `${apiUsuarios}?${filtros}`, celdas, 'No hay usuarios con esos filtros.');
+  }
+
+  async function ejecutarAccion(accion, u) {
+    if (!(await confirmar(confirmaciones[accion], confirmaciones[accion].mensaje(u)))) return;
+    try {
+      if (accion === 'revocar') {
+        await enviarJson(`${apiUsuarios}?accion=rol-gestion`, 'DELETE', { idUsuario: u.id_usuario });
+      } else {
+        await enviarJson(`${apiUsuarios}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
+      }
+      cargarUsuarios();
+    } catch (err) {
+      alert('No se pudo completar la acción: ' + err.message);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('formFiltroUsuarios').addEventListener('submit', (e) => {
+      e.preventDefault();
+      cargarUsuarios();
+    });
+
+    document.getElementById('tablaUsuarios').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-accion]');
+      if (!btn) return;
+      const u = usuarios.find((x) => String(x.id_usuario) === btn.dataset.id);
+      ejecutarAccion(btn.dataset.accion, u);
+    });
+
+    cargarUsuarios();
+  });
+})();

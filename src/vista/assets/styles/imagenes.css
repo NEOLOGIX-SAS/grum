@@ -1,0 +1,6 @@
+/* las imágenes no se arrastran ni se seleccionan; el mouse actúa sobre lo que las contiene, así un enlace mantiene su cursor, su clic y su clic derecho */
+img {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
