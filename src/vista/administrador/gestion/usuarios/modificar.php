@@ -2,27 +2,24 @@
 // sin id es el alta de un empleado nuevo; con id, la modificación de ese usuario
 $idUsuario = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
 // la página vuelve a la tabla desde la que se abrió: el alta siempre es de empleados
-$origen = !$idUsuario || ($_GET['desde'] ?? '') === 'empleados' ? 'empleados' : 'usuarios';
+$desde = $_GET['desde'] ?? '';
+$origen = !$idUsuario ? 'empleados' : (in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'usuarios');
+// rol de gestión ya elegido al llegar, por ejemplo desde el alta de administradores
+$rolSugerido = in_array($_GET['rol'] ?? '', ['cuadrillero', 'operario', 'administrador'], true) ? $_GET['rol'] : '';
 
 $perfil = 'administrador';
 $vista = $origen;
 require __DIR__ . '/../../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
-  <div class="view-head view-head--accion">
-    <div>
-      <h2><?= $idUsuario ? "Modificar usuario #$idUsuario" : 'Nuevo usuario empleado' ?></h2>
-      <p id="usrResumen">
-        <?= $idUsuario
-          ? 'Los cambios quedan registrados a tu nombre.'
-          : 'Se crea una cuenta nueva con una contraseña generada, que el empleado cambia en su primer inicio de sesión.' ?>
-      </p>
-    </div>
+  <div class="bloque-titulo">
+    <h2><?= $idUsuario ? 'Modificación' : 'Alta' ?></h2>
     <a href="../<?= $origen ?>.php" class="btn btn--ghost">Volver a <?= $origen ?></a>
   </div>
+  <p class="form-usuario__aviso" id="usrResumen"></p>
 
   <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?? '' ?>"
-    data-volver="../<?= $origen ?>.php">
+    data-volver="../<?= $origen ?>.php" data-rol="<?= $rolSugerido ?>">
     <h3>Datos personales</h3>
     <div class="form-row">
       <div class="field">

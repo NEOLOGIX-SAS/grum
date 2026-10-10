@@ -40,6 +40,8 @@
       .join('');
     select.disabled = Boolean(actual);
     elegir('usrAvisoRol').hidden = !actual;
+    // el rol que llega elegido (por ejemplo desde el alta de administradores) se aplica solo si está entre las opciones
+    if (roles.includes(form.dataset.rol)) select.value = form.dataset.rol;
   }
 
   // los datos de empleado se piden en el alta, si ya es empleado o si se le asigna un rol
