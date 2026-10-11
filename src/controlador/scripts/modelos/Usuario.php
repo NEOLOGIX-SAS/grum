@@ -37,6 +37,58 @@ class Usuario
         return $fila;
     }
 
+    // todos los datos de un usuario para su detalle, nunca la contraseña: fechas de la cuenta, quién modificó cada parte, datos del rol e historial de roles
+    public static function detalle(PDO $bd, int $id): ?array
+    {
+        $usuario = self::porId($bd, $id);
+        if (!$usuario) {
+            return null;
+        }
+        $formato = "'%d/%m/%Y %H:%i'";
+        $consulta = $bd->prepare(
+            "SELECT DATE_FORMAT(u.fecha_creacion, $formato) AS fechaCreacion,
+                    DATE_FORMAT(u.fecha_ultimo_acceso, $formato) AS ultimoAcceso,
+                    DATE_FORMAT(u.fecha_baja, $formato) AS fechaBaja,
+                    DATE_FORMAT(u.fecha_modificacion, $formato) AS cuentaModificada, mu.id_usuario AS idModificadorCuenta, mu.nombre AS modificadorCuenta,
+                    DATE_FORMAT(e.fecha_modificacion, $formato) AS empleadoModificado, me.id_usuario AS idModificadorEmpleado, me.nombre AS modificadorEmpleado,
+                    e.vencimiento_carne_salud < CURDATE() AS carneVencido,
+                    c.esta_trabajando AS estaTrabajando, i.nombre AS instalacion,
+                    DATE_FORMAT(o.fecha_modificacion, $formato) AS operarioModificado, mo.id_usuario AS idModificadorOperario, mo.nombre AS modificadorOperario
+             FROM usuario u
+             LEFT JOIN usuario mu ON mu.id_usuario = u.id_usuario_modificacion
+             LEFT JOIN empleado e ON e.id_usuario = u.id_usuario
+             LEFT JOIN usuario me ON me.id_usuario = e.id_usuario_modificacion
+             LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
+             LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
+             LEFT JOIN instalacion i ON i.id_instalacion = o.id_instalacion
+             LEFT JOIN usuario mo ON mo.id_usuario = o.id_usuario_modificacion
+             WHERE u.id_usuario = ?"
+        );
+        $consulta->execute([$id]);
+        $extra = $consulta->fetch();
+
+        // RF-ADM-02, RF-CUA-01, RF-OPE-01: cada rol que tuvo, con su alta y su baja (sin baja si sigue vigente)
+        $roles = $bd->prepare(
+            "SELECT 'administrador' AS rol, es_raiz AS esRaiz, DATE_FORMAT(fecha_alta, $formato) AS fechaAlta, DATE_FORMAT(fecha_baja, $formato) AS fechaBaja, fecha_alta AS orden
+             FROM administrador WHERE id_usuario = ?
+             UNION ALL
+             SELECT 'cuadrillero', FALSE, DATE_FORMAT(fecha_alta, $formato), DATE_FORMAT(fecha_baja, $formato), fecha_alta FROM cuadrillero WHERE id_usuario = ?
+             UNION ALL
+             SELECT 'operario', FALSE, DATE_FORMAT(fecha_alta, $formato), DATE_FORMAT(fecha_baja, $formato), fecha_alta FROM operario WHERE id_usuario = ?
+             ORDER BY orden DESC"
+        );
+        $roles->execute([$id, $id, $id]);
+
+        return [
+            ...$usuario,
+            ...$extra,
+            'carneVencido' => (bool) $extra['carneVencido'],
+            'estaTrabajando' => $extra['estaTrabajando'] === null ? null : (bool) $extra['estaTrabajando'],
+            'cambio_clave_pendiente' => (bool) $usuario['cambio_clave_pendiente'],
+            'roles' => array_map(fn($r) => ['rol' => $r['rol'], 'esRaiz' => (bool) $r['esRaiz'], 'fechaAlta' => $r['fechaAlta'], 'fechaBaja' => $r['fechaBaja']], $roles->fetchAll()),
+        ];
+    }
+
     // RF-USR-02: todos los usuarios, filtrables por ID (si es numérico), nombre o email y por rol ('vecino' = sin rol de gestión)
     public static function listar(PDO $bd, string $texto, string $rol): array
     {

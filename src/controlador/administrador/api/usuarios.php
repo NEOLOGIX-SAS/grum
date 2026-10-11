@@ -55,6 +55,10 @@ switch ($accion) {
         }
         responderJson(['success' => true, 'data' => usuarios_crearEmpleado($bd, $idUsuario, $datos)], 201);
 
+    case 'detalle':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => usuarios_detalle($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+
     case 'usuario':
         exigirMetodo('GET', 'POST');
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {

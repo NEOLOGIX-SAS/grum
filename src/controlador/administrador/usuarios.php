@@ -240,6 +240,17 @@ function usuarios_validarDatosEmpleado(array $datos): array
     return [$ci, $vencimiento];
 }
 
+// el administrador consulta todos los datos de un usuario
+function usuarios_detalle(PDO $bd, int $idAdmin, int $idUsuario): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $detalle = Usuario::detalle($bd, $idUsuario);
+    if (!$detalle) {
+        responderJson(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
+    }
+    return $detalle;
+}
+
 // RF-CUA-02, RF-OPE-02: el administrador consulta los empleados (cuadrilleros y operarios) con filtros
 function usuarios_listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
 {
