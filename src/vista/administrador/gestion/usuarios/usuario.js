@@ -5,11 +5,12 @@
   const apiUsuarios = `${urlApis}usuarios.php`;
   const elegir = (id) => document.getElementById(id);
   const vista = elegir('detalleUsuario');
-  const nombresRol = { administrador: 'Administrador', cuadrillero: 'Cuadrillero', operario: 'Operario' };
+  const nombresRol = { vecino: 'Vecino', administrador: 'Administrador', cuadrillero: 'Cuadrillero', operario: 'Operario' };
+  const sinDatos = 'Sin datos';
 
-  // cada bloque es una lista de pares título y valor; un valor vacío se muestra como guion
+  // cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
   function llenarDatos(id, pares) {
-    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? '—'}</dd></div>`).join('');
+    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? sinDatos}</dd></div>`).join('');
   }
 
   const chipEstado = (estado) => `<span class="status-chip status-chip--${chipEstadoUsuario[estado]}">${escapeHtml(estado)}</span>`;
@@ -29,10 +30,20 @@
 
   const celdasRoles = [
     (r) => textoRol(r.rol, r.esRaiz),
-    (r) => r.fechaAlta,
-    (r) => r.fechaBaja ?? '—',
-    (r) => (r.fechaBaja ? 'Revocado' : 'Vigente'),
+    (r) => r.fechaAlta ?? sinDatos,
+    (r) => r.fechaBaja ?? sinDatos,
+    (r) => r.estado ?? sinDatos,
   ];
+
+  // todos los roles del sistema en orden fijo: vecino es el rol base de toda cuenta (RF-USR-05) y los de gestión salen del historial
+  function filasRoles(u) {
+    const vecino = { rol: 'vecino', fechaAlta: u.fechaCreacion, fechaBaja: u.fechaBaja, estado: u.fechaBaja ? 'Dado de baja' : 'Vigente' };
+    const gestion = ['administrador', 'cuadrillero', 'operario'].map((rol) => {
+      const r = u.roles.find((x) => x.rol === rol);
+      return r ? { ...r, estado: r.fechaBaja ? 'Revocado' : 'Vigente' } : { rol };
+    });
+    return [vecino, ...gestion];
+  }
 
   function mostrar(u) {
     llenarDatos('datosCuenta', [
@@ -57,7 +68,7 @@
     if (u.rolGestion === 'cuadrillero') datosRol.push(['Está trabajando', u.estaTrabajando ? 'Sí' : 'No']);
     if (u.rolGestion === 'operario') datosRol.push(['Instalación', `#${u.idInstalacion} · ${escapeHtml(u.instalacion)}`]);
     llenarDatos('datosRol', datosRol);
-    llenarTabla('tablaRoles', u.roles, celdasRoles, 'Nunca tuvo un rol de gestión.');
+    llenarTabla('tablaRoles', filasRoles(u), celdasRoles, sinDatos);
 
     const cambios = [['Datos de la cuenta', cambio(u.cuentaModificada, u.idModificadorCuenta, u.modificadorCuenta)]];
     if (u.esEmpleado) cambios.push(['Datos de empleado', cambio(u.empleadoModificado, u.idModificadorEmpleado, u.modificadorEmpleado)]);
