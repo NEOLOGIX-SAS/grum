@@ -1,14 +1,13 @@
 (function () {
   'use strict';
 
-  // empleados (RF-USR-02, RF-USR-05, RF-CUA-02, RF-OPE-02): cuadrilleros y operarios, con su alta, modificación y revocación de rol
   const API_USUARIOS = `${URL_APIS}usuarios.php`;
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   const NOMBRES_ROL = { cuadrillero: 'Cuadrillero', operario: 'Operario' };
   let empleados = [];
 
   // el carné vencido suspende al empleado (RF-USR-04) y el que vence en 30 días o menos se marca como aviso (RF-USR-02)
-  function celdaCarne(e) {
+  function generarCeldaCarne(e) {
     if (e.diasCarne > 30) return e.vencimientoCarne;
     let aviso = `Vence en ${e.diasCarne} día${e.diasCarne === 1 ? '' : 's'}`;
     if (e.diasCarne === 0) aviso = 'Vence hoy';
@@ -17,25 +16,25 @@
   }
 
   // modificar abre el formulario, que al guardar vuelve a esta tabla; revocar deja al empleado solo como vecino (RF-USR-05)
-  function botonesGestion(e) {
+  function generarBotonesGestion(e) {
     return `<div class="acciones-tabla">
-      <a href="usuarios/modificar.php?id=${e.id_usuario}&desde=empleados" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${iconoAccion('modificar')}</a>
-      ${botonAccion('revocar', e.id_usuario, 'Revocar rol')}
+      <a href="usuarios/modificar.php?id=${e.id_usuario}&desde=empleados" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
+      ${generarBotonAccion('revocar', e.id_usuario, 'Revocar rol')}
     </div>`;
   }
 
   // una función por columna, en el orden de los títulos de empleados.php
   const CELDAS = [
     (e) => e.id_usuario,
-    (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle">${escapeHtml(e.nombre)}</a>`,
-    (e) => escapeHtml(e.email),
-    (e) => escapeHtml(e.ci),
+    (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle">${escaparHtml(e.nombre)}</a>`,
+    (e) => escaparHtml(e.email),
+    (e) => escaparHtml(e.ci),
     (e) => NOMBRES_ROL[e.rol],
-    (e) => (e.rol === 'operario' ? escapeHtml(e.instalacion) : '—'),
+    (e) => (e.rol === 'operario' ? escaparHtml(e.instalacion) : '—'),
     (e) => (e.rol === 'cuadrillero' ? (e.estaTrabajando ? 'Sí' : 'No') : '—'),
-    celdaCarne,
-    (e) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[e.estado]}">${escapeHtml(e.estado)}</span>`,
-    botonesGestion,
+    generarCeldaCarne,
+    (e) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[e.estado]}">${escaparHtml(e.estado)}</span>`,
+    generarBotonesGestion,
   ];
 
   async function cargarEmpleados() {
@@ -55,10 +54,10 @@
       const instalaciones = await llamarApi(API_INSTALACIONES);
       document.getElementById('filtroInstalacion').insertAdjacentHTML(
         'beforeend',
-        instalaciones.map((i) => `<option value="${i.id}">#${i.id} · ${escapeHtml(i.nombre)}</option>`).join('')
+        instalaciones.map((i) => `<option value="${i.id}">#${i.id} · ${escaparHtml(i.nombre)}</option>`).join('')
       );
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
     }
   }
 
@@ -71,19 +70,19 @@
     try {
       await enviarJson(`${API_USUARIOS}?accion=rol-gestion`, 'DELETE', { idUsuario: e.id_usuario });
       cargarEmpleados();
-    } catch (err) {
-      alert('No se pudo revocar el rol: ' + err.message);
+    } catch (error) {
+      alert('No se pudo revocar el rol: ' + error.message);
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('formFiltroEmpleados').addEventListener('submit', (ev) => {
-      ev.preventDefault();
+    document.getElementById('formFiltroEmpleados').addEventListener('submit', (evento) => {
+      evento.preventDefault();
       cargarEmpleados();
     });
 
-    document.getElementById('tablaEmpleados').addEventListener('click', (ev) => {
-      const btn = ev.target.closest('[data-accion="revocar"]');
+    document.getElementById('tablaEmpleados').addEventListener('click', (evento) => {
+      const btn = evento.target.closest('[data-accion="revocar"]');
       if (!btn) return;
       revocarRol(empleados.find((e) => String(e.id_usuario) === btn.dataset.id));
     });

@@ -27,8 +27,8 @@ const validarDatos = (nombreUsr, emailUsr, claveUsr, confirmarUsr) => {
   return '';
 };
 
-formRegistro.addEventListener('submit', async (event) => {
-  event.preventDefault();
+formRegistro.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
   mostrarMsg('');
 
   const errorValidacion = validarDatos(
@@ -43,11 +43,11 @@ formRegistro.addEventListener('submit', async (event) => {
   }
 
   try {
-    const res = await fetch('../../controlador/inicio/api/registro.php', { method: 'POST', body: new FormData(formRegistro) });
-    const respuesta = await res.json();
-    mostrarMsg(respuesta.message, respuesta.success);
+    const respuesta = await fetch('../../controlador/inicio/api/registro.php', { method: 'POST', body: new FormData(formRegistro) });
+    const cuerpo = await respuesta.json();
+    mostrarMsg(cuerpo.message, cuerpo.success);
 
-    if (respuesta.success) {
+    if (cuerpo.success) {
       setTimeout(() => { window.location.href = 'signin.php'; }, 1500);
     }
   } catch (error) {

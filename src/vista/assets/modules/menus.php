@@ -1,10 +1,10 @@
 <?php
-// por perfil: texto del rol, script propio opcional e ítems del menú (clave = $vista, ruta desde src/vista/, ícono = interior de un svg 24x24)
+// por perfil: texto del rol, script propio opcional y opciones del menú (clave = $vista, ruta desde src/vista/, ícono = interior de un svg 24x24)
 return [
   'administrador' => [
     'rol' => 'Administrador',
     'script' => 'administrador/panel-admin.js',
-    'items' => [
+    'opciones' => [
       'dashboard' => [
         'etiqueta' => 'Dashboard',
         'ruta' => 'administrador/dashboard.php',

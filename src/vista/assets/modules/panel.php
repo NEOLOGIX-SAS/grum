@@ -9,15 +9,15 @@ require_once __DIR__ . '/raiz.php';
 $usuarioPanel = exigirRolPagina($bd, $perfil, $raiz);
 $esRaiz = $perfil === 'administrador' && Usuario::esRaiz($bd, $usuarioPanel['id_usuario']);
 
-$configPanel = (require __DIR__ . '/menus.php')[$perfil];
-$textoRol = $esRaiz ? 'Administrador raíz' : $configPanel['rol'];
-$titulo = $configPanel['items'][$vista]['etiqueta'];
+$configuracionPanel = (require __DIR__ . '/menus.php')[$perfil];
+$textoRol = $esRaiz ? 'Administrador raíz' : $configuracionPanel['rol'];
+$titulo = $configuracionPanel['opciones'][$vista]['etiqueta'];
 $descripcion = 'Panel de gestión de GRUM.';
 // estilos del panel y, después, los propios que haya definido la página
 $estilos = ['assets/styles/global.css', 'assets/styles/dashboard.css', 'assets/styles/dashboard-panel.css', ...($estilos ?? [])];
 
 // el logo del panel lateral lleva a la primera página del menú del perfil, su dashboard
-$inicioPanel = reset($configPanel['items']);
+$inicioPanel = reset($configuracionPanel['opciones']);
 $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 ?>
 <!DOCTYPE html>
@@ -77,11 +77,11 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
           <hr class="dash__separador" />
 
           <nav class="dash__nav" id="dashNav">
-            <?php foreach ($configPanel['items'] as $clave => $item): ?>
-              <a href="<?= $raiz . $item['ruta'] ?>" class="dash__nav-item<?= $clave === $vista ? ' is-active' : '' ?>">
+            <?php foreach ($configuracionPanel['opciones'] as $clave => $opcion): ?>
+              <a href="<?= $raiz . $opcion['ruta'] ?>" class="dash__nav-item<?= $clave === $vista ? ' is-active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.6"><?= $item['icono'] ?></svg>
-                <span class="dash__nav-label"><?= $item['etiqueta'] ?></span>
+                  stroke-width="1.6"><?= $opcion['icono'] ?></svg>
+                <span class="dash__nav-label"><?= $opcion['etiqueta'] ?></span>
               </a>
             <?php endforeach; ?>
           </nav>
@@ -103,8 +103,8 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 
         <!-- se cargan antes del contenido para aplicar el modo oscuro y el menú colapsado sin parpadeo -->
         <script src="<?= $raiz ?>assets/scripts/panel.js"></script>
-        <?php if (isset($configPanel['script'])): ?>
-          <script src="<?= $raiz . $configPanel['script'] ?>"></script>
+        <?php if (isset($configuracionPanel['script'])): ?>
+          <script src="<?= $raiz . $configuracionPanel['script'] ?>"></script>
         <?php endif; ?>
 
         <div class="dash__panel">

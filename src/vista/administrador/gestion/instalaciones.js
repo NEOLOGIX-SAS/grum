@@ -1,21 +1,20 @@
 (function () {
   'use strict';
 
-  // instalaciones (RF-INS-01, RF-INS-02): conectado a la api de instalaciones
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
 
   // una función por columna, en el orden de los títulos de instalaciones.php
   const CELDAS = [
     (i) => i.id,
-    (i) => `${escapeHtml(i.nombre)}${i.razonSocial ? `<br><small>${escapeHtml(i.razonSocial)}</small>` : ''}`,
-    (i) => escapeHtml(i.tipo),
-    (i) => escapeHtml(i.estado),
+    (i) => `${escaparHtml(i.nombre)}${i.razonSocial ? `<br><small>${escaparHtml(i.razonSocial)}</small>` : ''}`,
+    (i) => escaparHtml(i.tipo),
+    (i) => escaparHtml(i.estado),
     (i) => `${i.latitud}, ${i.longitud}`,
     (i) => `${i.capacidadOcupada} / ${i.capacidadTotal} (${Math.round((Number(i.capacidadOcupada) / Number(i.capacidadTotal)) * 100)}%)`,
     (i) => i.tolerancia,
-    (i) => escapeHtml(i.tiposResiduo || ''),
+    (i) => escaparHtml(i.tiposResiduo || ''),
     (i) => i.maquinaria,
-    (i) => (i.rut ? escapeHtml(i.rut) : '—'),
+    (i) => (i.rut ? escaparHtml(i.rut) : '—'),
   ];
 
   async function cargarInstalaciones() {
@@ -34,7 +33,7 @@
     await cargarTabla('tablaInstalaciones', `${API_INSTALACIONES}?${filtros}`, CELDAS, 'No hay instalaciones con esos filtros.');
   }
 
-  function initInstalaciones() {
+  function iniciarInstalaciones() {
     const form = document.getElementById('formInstalacion');
     const exito = document.getElementById('insExito');
 
@@ -60,11 +59,11 @@
       try {
         const resultado = await enviarJson(API_INSTALACIONES, 'POST', datos);
         exito.textContent = `✓ Instalación creada con ID ${resultado.id} (estado: ${resultado.estado}).`;
-        showSuccess(exito);
+        mostrarExito(exito);
         form.reset();
         cargarInstalaciones();
-      } catch (err) {
-        alert('No se pudo crear la instalación: ' + err.message);
+      } catch (error) {
+        alert('No se pudo crear la instalación: ' + error.message);
       }
     });
 
@@ -75,7 +74,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initInstalaciones();
+    iniciarInstalaciones();
     cargarInstalaciones();
   });
 })();

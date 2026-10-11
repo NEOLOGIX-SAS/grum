@@ -36,7 +36,7 @@ function cerrarSesion(): void
 }
 
 // comprueba el rol y que la sesión no superó su duración desde el inicio de sesión
-function sesionActiva(string $rol): bool
+function tieneSesionActiva(string $rol): bool
 {
     iniciarSesion();
 
@@ -54,7 +54,7 @@ function sesionActiva(string $rol): bool
 // para los endpoints: devuelve el id del usuario o responde 401
 function requerirSesion(string $rol): int
 {
-    if (!sesionActiva($rol)) {
+    if (!tieneSesionActiva($rol)) {
         responderJson(['success' => false, 'message' => 'La sesión no está activa o expiró.'], 401);
     }
     return (int) $_SESSION['usr_id'];
@@ -79,7 +79,7 @@ function exigirRaiz(PDO $bd, int $idUsuario): void
 // para las páginas de gestión: devuelve el usuario o redirige al login o a su perfil; $raiz es la ruta hasta src/vista/
 function exigirRolPagina(PDO $bd, string $rol, string $raiz): array
 {
-    if (!sesionActiva('vecino')) {
+    if (!tieneSesionActiva('vecino')) {
         header("Location: {$raiz}inicio/signin.php");
         exit();
     }

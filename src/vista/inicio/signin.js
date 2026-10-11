@@ -1,8 +1,8 @@
 const formLogin = document.getElementById('form_login');
 const errorMsg = document.getElementById('errorMsg');
 
-formLogin.addEventListener('submit', async (event) => {
-  event.preventDefault();
+formLogin.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
   errorMsg.textContent = '';
 
   const emailUsr = formLogin.usr_email.value.trim();
@@ -18,13 +18,13 @@ formLogin.addEventListener('submit', async (event) => {
   }
 
   try {
-    const res = await fetch('../../controlador/inicio/api/signin.php', { method: 'POST', body: new FormData(formLogin) });
-    const respuesta = await res.json();
+    const respuesta = await fetch('../../controlador/inicio/api/signin.php', { method: 'POST', body: new FormData(formLogin) });
+    const cuerpo = await respuesta.json();
 
-    if (respuesta.success) {
+    if (cuerpo.success) {
       window.location.href = '../vecino/perfil.php';
     } else {
-      errorMsg.textContent = respuesta.message;
+      errorMsg.textContent = cuerpo.message;
     }
   } catch (error) {
     errorMsg.textContent = 'No se pudo conectar con el servidor.';

@@ -1,35 +1,34 @@
 (function () {
   'use strict';
 
-  // incidencias (RF-INC-02): conectado a la api de incidencias
   const API_INCIDENCIAS = `${URL_APIS}incidencias.php`;
   let incidencias = [];
 
-  function renderIncidents() {
-    const list = document.getElementById('incidentList');
-    const empty = document.getElementById('incidentEmpty');
+  function mostrarIncidencias() {
+    const lista = document.getElementById('incidentList');
+    const msgVacio = document.getElementById('incidentEmpty');
 
     if (!incidencias.length) {
-      list.innerHTML = '';
-      empty.classList.add('is-visible');
+      lista.innerHTML = '';
+      msgVacio.classList.add('is-visible');
       return;
     }
-    empty.classList.remove('is-visible');
-    list.innerHTML = incidencias.map((inc) => incidentCardHtml(inc, true)).join('');
+    msgVacio.classList.remove('is-visible');
+    lista.innerHTML = incidencias.map((inc) => generarTarjetaIncidencia(inc, true)).join('');
   }
 
   async function cargarIncidencias() {
     const orden = document.getElementById('ordenIncidencias').value;
     try {
       incidencias = await llamarApi(`${API_INCIDENCIAS}?accion=todas&orden=${orden}`);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
       incidencias = [];
     }
-    renderIncidents();
+    mostrarIncidencias();
   }
 
-  function initIncidencias() {
+  function iniciarIncidencias() {
     document.getElementById('ordenIncidencias').addEventListener('change', cargarIncidencias);
 
     document.getElementById('incidentList').addEventListener('click', async (e) => {
@@ -38,14 +37,14 @@
       try {
         await enviarJson(`${API_INCIDENCIAS}?accion=cancelar`, 'POST', { idIncidencia: Number(btn.dataset.cancelar) });
         cargarIncidencias();
-      } catch (err) {
-        alert('No se pudo cancelar la incidencia: ' + err.message);
+      } catch (error) {
+        alert('No se pudo cancelar la incidencia: ' + error.message);
       }
     });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initIncidencias();
+    iniciarIncidencias();
     cargarIncidencias();
   });
 })();

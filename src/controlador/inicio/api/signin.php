@@ -25,7 +25,7 @@ try {
 }
 
 // mismo mensaje si el usuario no existe o la clave no coincide, para no revelar qué emails están registrados
-if (!$usuario || !hash_equals($usuario['contrasenia_hash'], hashClave($clave, $usuario['salt']))) {
+if (!$usuario || !hash_equals($usuario['contrasenia_hash'], calcularHashClave($clave, $usuario['salt']))) {
     responderJson(['success' => false, 'message' => 'Email o contraseña incorrectos.'], 401);
 }
 

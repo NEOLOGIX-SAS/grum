@@ -3,41 +3,41 @@
 
   // si una consulta falla, el resumen se muestra igual con la lista vacía
   const pedir = (url) =>
-    llamarApi(url).catch((err) => {
-      console.error(err);
+    llamarApi(url).catch((error) => {
+      console.error(error);
       return [];
     });
 
-  function renderDashboard(totalEmpleados, camiones, incidencias) {
-    const activeCrews = DATOS_PRUEBA.crews.filter((c) => c.active).length;
-    const activeTrucks = camiones.filter((c) => c.estado !== 'Dado de baja').length;
-    const activeRoutes = DATOS_PRUEBA.routes.filter((r) => r.active).length;
-    const pendingIncidents = incidencias.filter(estaPendiente).length;
-    const resolvedIncidents = incidencias.filter((i) => i.estado === 'Resuelta').length;
+  function mostrarDashboard(totalEmpleados, camiones, incidencias) {
+    const cuadrillasActivas = DATOS_PRUEBA.cuadrillas.filter((c) => c.activo).length;
+    const camionesActivos = camiones.filter((c) => c.estado !== 'Dado de baja').length;
+    const rutasActivas = DATOS_PRUEBA.rutas.filter((r) => r.activo).length;
+    const incidenciasPendientes = incidencias.filter(estaPendiente).length;
+    const incidenciasResueltas = incidencias.filter((i) => i.estado === 'Resuelta').length;
 
-    const cards = [
-      { label: 'Empleados', value: totalEmpleados },
-      { label: 'Cuadrillas activas', value: activeCrews },
-      { label: 'Camiones activos', value: activeTrucks },
-      { label: 'Rutas activas', value: activeRoutes },
-      { label: 'Incidencias pendientes', value: pendingIncidents, accent: pendingIncidents > 0 },
-      { label: 'Incidencias resueltas', value: resolvedIncidents },
+    const tarjetas = [
+      { etiqueta: 'Empleados', valor: totalEmpleados },
+      { etiqueta: 'Cuadrillas activas', valor: cuadrillasActivas },
+      { etiqueta: 'Camiones activos', valor: camionesActivos },
+      { etiqueta: 'Rutas activas', valor: rutasActivas },
+      { etiqueta: 'Incidencias pendientes', valor: incidenciasPendientes, destacada: incidenciasPendientes > 0 },
+      { etiqueta: 'Incidencias resueltas', valor: incidenciasResueltas },
     ];
 
-    document.getElementById('statsGrid').innerHTML = cards
+    document.getElementById('statsGrid').innerHTML = tarjetas
       .map(
         (c) => `
         <div class="stat-card">
-          <div class="stat-card__label">${c.label}</div>
-          <div class="stat-card__value${c.accent ? ' is-accent' : ''}">${c.value}</div>
+          <div class="stat-card__label">${c.etiqueta}</div>
+          <div class="stat-card__value${c.destacada ? ' is-accent' : ''}">${c.valor}</div>
         </div>`
       )
       .join('');
 
-    const preview = document.getElementById('dashboardIncidentPreview');
-    const latest = incidencias.slice().sort((a, b) => b.id - a.id).slice(0, 3);
-    preview.innerHTML = latest.length
-      ? latest.map((inc) => incidentCardHtml(inc, false)).join('')
+    const vistaPrevia = document.getElementById('dashboardIncidentPreview');
+    const ultimas = incidencias.slice().sort((a, b) => b.id - a.id).slice(0, 3);
+    vistaPrevia.innerHTML = ultimas.length
+      ? ultimas.map((inc) => generarTarjetaIncidencia(inc, false)).join('')
       : '<p>No hay incidencias reportadas.</p>';
   }
 
@@ -49,6 +49,6 @@
       pedir(`${URL_APIS}incidencias.php?accion=todas`),
     ]);
     const totalEmpleados = listasEmpleados.reduce((suma, lista) => suma + lista.length, 0);
-    renderDashboard(totalEmpleados, camiones, incidencias);
+    mostrarDashboard(totalEmpleados, camiones, incidencias);
   });
 })();

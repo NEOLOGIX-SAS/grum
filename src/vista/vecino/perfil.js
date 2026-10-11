@@ -16,12 +16,12 @@
   let listaIncidencias = [];
 
   async function llamarApi(url, opciones) {
-    const res = await fetch(url, opciones);
-    const cuerpo = await res.json().catch(() => ({}));
-    if (res.status === 401) {
+    const respuesta = await fetch(url, opciones);
+    const cuerpo = await respuesta.json().catch(() => ({}));
+    if (respuesta.status === 401) {
       window.location.href = URL_LOGIN;
     }
-    if (!res.ok || cuerpo.success === false) {
+    if (!respuesta.ok || cuerpo.success === false) {
       throw new Error(cuerpo.message || 'Error de red');
     }
     return cuerpo.data;
@@ -34,8 +34,8 @@
       body: JSON.stringify(datos),
     });
 
-  // ---------- Utilidades ----------
-  const iniciales = (nombre) =>
+  // utilidades
+  const obtenerIniciales = (nombre) =>
     nombre
       .split(' ')
       .filter(Boolean)
@@ -47,13 +47,13 @@
   const escapar = (texto) =>
     String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-  function mostrarExito(el) {
-    el.classList.add('is-visible');
-    window.clearTimeout(el._temporizador);
-    el._temporizador = window.setTimeout(() => el.classList.remove('is-visible'), 3200);
+  function mostrarExito(elemento) {
+    elemento.classList.add('is-visible');
+    window.clearTimeout(elemento.temporizadorOcultar);
+    elemento.temporizadorOcultar = window.setTimeout(() => elemento.classList.remove('is-visible'), 3200);
   }
 
-  function formatoTiempo(minutos) {
+  function formatearTiempo(minutos) {
     if (minutos === null) return '';
     if (minutos < 60) return `${minutos} min`;
     if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
@@ -61,14 +61,14 @@
   }
 
   // mismas reglas que el registro: 12 caracteres o más, con minúscula, mayúscula, número y carácter especial
-  const claveValida = (clave) =>
+  const esClaveValida = (clave) =>
     clave.length >= 12 && /\p{Ll}/u.test(clave) && /\p{Lu}/u.test(clave) && /[0-9]/.test(clave) && /[^\p{L}\p{N}]/u.test(clave);
 
-  // ---------- Header / sidebar ----------
-  function pintarResumenUsuario() {
+  // encabezado y panel lateral
+  function mostrarResumenUsuario() {
     const nombre = datosPerfil.nombre || '';
-    document.getElementById('headerAvatar').textContent = iniciales(nombre);
-    document.getElementById('sidebarAvatar').textContent = iniciales(nombre);
+    document.getElementById('headerAvatar').textContent = obtenerIniciales(nombre);
+    document.getElementById('sidebarAvatar').textContent = obtenerIniciales(nombre);
     document.getElementById('headerName').textContent = nombre;
     document.getElementById('sidebarName').textContent = nombre;
     document.getElementById('sidebarEmail').textContent = datosPerfil.email || '';
@@ -77,15 +77,15 @@
     // RF-USR-06: acceso al dashboard del rol de gestión asignado
     const menuCuenta = document.getElementById('accountDrop');
     if (datosPerfil.rolGestion === 'administrador' && !document.getElementById('linkPanelAdmin')) {
-      const linkPanelAdmin = document.createElement('a');
-      linkPanelAdmin.id = 'linkPanelAdmin';
-      linkPanelAdmin.href = '../administrador/dashboard.php';
-      linkPanelAdmin.textContent = 'Panel de administración';
-      menuCuenta.prepend(linkPanelAdmin);
+      const enlacePanelAdmin = document.createElement('a');
+      enlacePanelAdmin.id = 'linkPanelAdmin';
+      enlacePanelAdmin.href = '../administrador/dashboard.php';
+      enlacePanelAdmin.textContent = 'Panel de administración';
+      menuCuenta.prepend(enlacePanelAdmin);
     }
   }
 
-  // ---------- Navegación entre vistas ----------
+  // navegación entre vistas
   function iniciarNavegacion() {
     const botones = document.querySelectorAll('.dash__nav-item');
     const vistas = document.querySelectorAll('.view');
@@ -96,10 +96,10 @@
     }
 
     botones.forEach((btn) => btn.addEventListener('click', () => activarVista(btn.dataset.view)));
-    window.__activarVista = activarVista;
+    window.activarVista = activarVista;
   }
 
-  // ---------- Perfil ----------
+  // perfil
   function llenarFormPerfil() {
     const inputNombre = document.getElementById('p-nombre');
     inputNombre.value = datosPerfil.nombre;
@@ -123,11 +123,11 @@
           nombre: document.getElementById('p-nombre').value.trim(),
           email: document.getElementById('p-email').value.trim(),
         });
-        pintarResumenUsuario();
+        mostrarResumenUsuario();
         llenarFormPerfil();
         mostrarExito(exito);
-      } catch (err) {
-        alert('No se pudieron guardar los cambios: ' + err.message);
+      } catch (error) {
+        alert('No se pudieron guardar los cambios: ' + error.message);
       }
     });
   }
@@ -143,7 +143,7 @@
       const nueva = document.getElementById('c-nueva').value;
       const confirmar = document.getElementById('c-confirmar').value;
 
-      if (!claveValida(nueva)) {
+      if (!esClaveValida(nueva)) {
         alert('La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.');
         return;
       }
@@ -156,8 +156,8 @@
         await enviarJson(API.clave, { actual, nueva, confirmar });
         form.reset();
         mostrarExito(exito);
-      } catch (err) {
-        alert('No se pudo cambiar la contraseña: ' + err.message);
+      } catch (error) {
+        alert('No se pudo cambiar la contraseña: ' + error.message);
       }
     });
   }
@@ -174,8 +174,8 @@
     document.getElementById('toggle-theme').addEventListener('click', alternarModoOscuro);
   });
 
-  // ---------- Incidencias ----------
-  function pintarIncidencias(resumen) {
+  // incidencias
+  function mostrarIncidencias(resumen) {
     const lista = document.getElementById('incidentList');
     const vacio = document.getElementById('incidentEmpty');
 
@@ -195,7 +195,7 @@
     lista.innerHTML = listaIncidencias
       .map((inc) => {
         const paso = PASO_ESTADO[inc.estado] || 0;
-        const tiempo = formatoTiempo(inc.minutos);
+        const tiempo = formatearTiempo(inc.minutos);
         const etiquetaTiempo = tiempo ? ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${tiempo}` : '';
         return `
         <article class="incident-card">
@@ -220,7 +220,7 @@
   async function cargarIncidencias() {
     const datos = await llamarApi(API.incidencias);
     listaIncidencias = datos.incidencias;
-    pintarIncidencias(datos.resumen);
+    mostrarIncidencias(datos.resumen);
   }
 
   function iniciarFormIncidencia() {
@@ -240,14 +240,14 @@
         mostrarExito(exito);
         form.reset();
 
-        window.setTimeout(() => window.__activarVista('incidencias'), 900);
-      } catch (err) {
-        alert('No se pudo enviar el reporte: ' + err.message);
+        window.setTimeout(() => window.activarVista('incidencias'), 900);
+      } catch (error) {
+        alert('No se pudo enviar el reporte: ' + error.message);
       }
     });
   }
 
-  // ---------- Menú de cuenta ----------
+  // menú de cuenta
   function iniciarMenuCuenta() {
     const menu = document.getElementById('accountMenu');
     const disparador = document.getElementById('accountTrigger');
@@ -265,7 +265,7 @@
     });
   }
 
-  // ---------- Menú móvil (reutiliza el header de la landing) ----------
+  // menú móvil, reutiliza el encabezado de la landing
   function iniciarMenuMovil() {
     const boton = document.getElementById('navToggle');
     const nav = document.getElementById('nav');
@@ -277,7 +277,7 @@
     });
   }
 
-  // ---------- Init ----------
+  // inicio
   document.addEventListener('DOMContentLoaded', async () => {
     iniciarNavegacion();
     iniciarFormPerfil();
@@ -288,11 +288,11 @@
 
     try {
       datosPerfil = await llamarApi(API.perfil);
-      pintarResumenUsuario();
+      mostrarResumenUsuario();
       llenarFormPerfil();
       await cargarIncidencias();
-    } catch (err) {
-      console.error('No se pudieron cargar los datos de la cuenta:', err);
+    } catch (error) {
+      console.error('No se pudieron cargar los datos de la cuenta:', error);
     }
   });
 })();

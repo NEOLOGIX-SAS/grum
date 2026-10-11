@@ -3,6 +3,7 @@ class Usuario
 {
     public const ALIAS_ROL = ['administrador' => 'a', 'cuadrillero' => 'c', 'operario' => 'o'];
     public const TABLAS_ROL = ['administrador' => 'administrador', 'cuadrillero' => 'cuadrillero', 'operario' => 'operario'];
+    public const FORMATO_FECHA_HORA = "'%d/%m/%Y %H:%i'";
 
     public static function porId(PDO $bd, int $id): ?array
     {
@@ -47,7 +48,8 @@ class Usuario
         if (!$usuario) {
             return null;
         }
-        $formato = "'%d/%m/%Y %H:%i'";
+        // copia local porque PHP no interpola constantes dentro del SQL
+        $formato = self::FORMATO_FECHA_HORA;
         $consulta = $bd->prepare(
             "SELECT DATE_FORMAT(u.fecha_creacion, $formato) AS fechaCreacion,
                     DATE_FORMAT(u.fecha_ultimo_acceso, $formato) AS ultimoAcceso,
@@ -138,7 +140,7 @@ class Usuario
         $consulta = $bd->prepare('SELECT contrasenia_hash, salt FROM usuario WHERE id_usuario = ?');
         $consulta->execute([$id]);
         $fila = $consulta->fetch();
-        return $fila && hash_equals($fila['contrasenia_hash'], hashClave($clave, $fila['salt']));
+        return $fila && hash_equals($fila['contrasenia_hash'], calcularHashClave($clave, $fila['salt']));
     }
 
     public static function cambiarClave(PDO $bd, int $id, string $claveNueva): void
@@ -147,7 +149,7 @@ class Usuario
         $bd->prepare(
             'UPDATE usuario SET contrasenia_hash = ?, salt = ?, cambio_clave_pendiente = FALSE,
              fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_usuario = ?'
-        )->execute([hashClave($claveNueva, $salt), $salt, $id, $id]);
+        )->execute([calcularHashClave($claveNueva, $salt), $salt, $id, $id]);
     }
 
     // RF-USR-03: se actualiza en cada inicio de sesión exitoso
@@ -194,9 +196,7 @@ class Usuario
         return (bool) $consulta->fetchColumn();
     }
 
-    // RF-USR-05 / RF-USR-07: una incidencia se resuelve mediante una ruta, así que revisar ruta_cuadrillero
-    // alcanza para los dos casos. No hay una tabla equivalente para detectar una asignación futura de un
-    // operario, así que para ese rol esta función no encuentra nada y no bloquea (limitación del modelo).
+    // RF-USR-05, RF-USR-07: ruta_cuadrillero cubre incidencias y rutas; el operario no tiene tabla equivalente y no se bloquea
     public static function tieneAsignacionActiva(PDO $bd, int $id): bool
     {
         $consulta = $bd->prepare(
@@ -218,7 +218,7 @@ class Usuario
     {
         $salt = generarSalt();
         $bd->prepare('UPDATE usuario SET contrasenia_hash = ?, salt = ?, cambio_clave_pendiente = ? WHERE id_usuario = ?')
-            ->execute([hashClave($clave, $salt), $salt, $cambioPendiente, $id]);
+            ->execute([calcularHashClave($clave, $salt), $salt, $cambioPendiente, $id]);
     }
 
     public static function esEmpleado(PDO $bd, int $id): bool
@@ -272,7 +272,7 @@ class Usuario
         )->execute([$idInstalacion, $idAdmin, $id]);
     }
 
-    // RF-USR-05: revoca el rol de gestión; el usuario sigue existiendo con su rol Vecino
+    // RF-USR-05: revoca el rol de gestión; el usuario sigue existiendo con su rol vecino
     public static function revocarRolGestion(PDO $bd, int $id, string $rol): void
     {
         $tabla = self::TABLAS_ROL[$rol];

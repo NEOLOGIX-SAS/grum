@@ -13,15 +13,15 @@ if ($nombre === '' || $email === '' || $clave === '') {
     responderJson(['success' => false, 'message' => 'Completá todos los campos para continuar.'], 400);
 }
 
-if (!nombreValido($nombre)) {
+if (!esNombreValido($nombre)) {
     responderJson(['success' => false, 'message' => 'El nombre solo puede tener letras y espacios.'], 400);
 }
 
-if (!emailValido($email)) {
+if (!esEmailValido($email)) {
     responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
 }
 
-if (!claveValida($clave)) {
+if (!esClaveValida($clave)) {
     responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.'], 400);
 }
 
@@ -33,7 +33,7 @@ $salt = generarSalt();
 
 try {
     $bd->prepare('INSERT INTO usuario (nombre, email, contrasenia_hash, salt) VALUES (?, ?, ?, ?)')
-        ->execute([$nombre, $email, hashClave($clave, $salt), $salt]);
+        ->execute([$nombre, $email, calcularHashClave($clave, $salt), $salt]);
 } catch (PDOException $e) {
     // 1062: el email ya existe (clave única de la tabla usuario)
     if ((int) ($e->errorInfo[1] ?? 0) === 1062) {

@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  // alta de empleados (RF-USR-02) y modificación de usuarios (RF-USR-04, RF-USR-05, RF-OPE-02)
   const API_USUARIOS = `${URL_APIS}usuarios.php`;
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   const esRaiz = document.body.dataset.esRaiz === '1';
@@ -14,16 +13,16 @@
   let usuario = null;
 
   // dígito verificador uruguayo: pesos 2,9,8,7,6,3,4 sobre los primeros 7 dígitos
-  function digitoCi(ci) {
+  function calcularDigitoCi(ci) {
     const suma = [2, 9, 8, 7, 6, 3, 4].reduce((total, peso, i) => total + peso * Number(ci[i]), 0);
     return (10 - (suma % 10)) % 10;
   }
 
-  const ciValida = (ci) => /^[0-9]{8}$/.test(ci) && digitoCi(ci) === Number(ci[7]);
+  const esCiValida = (ci) => /^[0-9]{8}$/.test(ci) && calcularDigitoCi(ci) === Number(ci[7]);
 
   function bloquear(mensaje) {
     elegir('usrResumen').textContent = mensaje;
-    form.querySelectorAll('input, select, button').forEach((el) => (el.disabled = true));
+    form.querySelectorAll('input, select, button').forEach((elemento) => (elemento.disabled = true));
   }
 
   // alta: cuadrillero u operario; sin rol: ninguno, cuadrillero, operario o, solo para el raíz, administrador (RF-ADM-02);
@@ -64,11 +63,11 @@
         (i) => i.estado !== 'Fuera de servicio' || Number(i.id) === actual
       );
       select.innerHTML = disponibles.length
-        ? disponibles.map((i) => `<option value="${i.id}">#${i.id} · ${escapeHtml(i.nombre)}</option>`).join('')
+        ? disponibles.map((i) => `<option value="${i.id}">#${i.id} · ${escaparHtml(i.nombre)}</option>`).join('')
         : '<option value="">No hay instalaciones disponibles</option>';
       if (actual) select.value = actual;
-    } catch (err) {
-      select.innerHTML = `<option value="">${escapeHtml(err.message)}</option>`;
+    } catch (error) {
+      select.innerHTML = `<option value="">${escaparHtml(error.message)}</option>`;
     }
   }
 
@@ -88,8 +87,8 @@
     if (idUsuario) {
       try {
         await cargarUsuario();
-      } catch (err) {
-        bloquear(err.message);
+      } catch (error) {
+        bloquear(error.message);
         return;
       }
     }
@@ -107,14 +106,14 @@
 
   async function guardar(e) {
     e.preventDefault();
-    const valor = (id) => elegir(id).value.trim();
+    const obtenerValor = (id) => elegir(id).value.trim();
     const datos = {
-      nombre: valor('usrNombre'),
-      email: valor('usrEmail'),
+      nombre: obtenerValor('usrNombre'),
+      email: obtenerValor('usrEmail'),
       rolGestion: elegir('usrRol').value,
       // la CI se acepta con puntos y guion, pero la api la espera solo con los 8 dígitos
-      ci: valor('usrCi').replace(/\D/g, ''),
-      vencimientoCarne: valor('usrCarne'),
+      ci: obtenerValor('usrCi').replace(/\D/g, ''),
+      vencimientoCarne: obtenerValor('usrCarne'),
       idInstalacion: elegir('usrInstalacion').value,
     };
 
@@ -123,8 +122,8 @@
         alert(`La cédula tiene ${datos.ci.length} dígitos y debe tener 8 (incluido el dígito verificador).`);
         return;
       }
-      if (!ciValida(datos.ci)) {
-        alert(`El dígito verificador de la cédula no es correcto: con esos primeros 7 números, el último debería ser ${digitoCi(datos.ci)}.`);
+      if (!esCiValida(datos.ci)) {
+        alert(`El dígito verificador de la cédula no es correcto: con esos primeros 7 números, el último debería ser ${calcularDigitoCi(datos.ci)}.`);
         return;
       }
     }
@@ -145,9 +144,9 @@
       exito.classList.add('is-visible');
       form.reset();
       actualizarCampos();
-    } catch (err) {
+    } catch (error) {
       exito.classList.remove('is-visible');
-      alert('No se pudieron guardar los datos: ' + err.message);
+      alert('No se pudieron guardar los datos: ' + error.message);
     }
   }
 

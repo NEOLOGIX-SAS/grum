@@ -1,5 +1,4 @@
 <?php
-// módulo de instalaciones (RF-INS): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 
@@ -46,7 +45,7 @@ function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
     if (mb_strlen($razonSocial) > 150) {
         responderJson(['success' => false, 'message' => 'La razón social puede tener hasta 150 caracteres.'], 400);
     }
-    if ($rut !== '' && !rutValido($rut)) {
+    if ($rut !== '' && !esRutValido($rut)) {
         responderJson(['success' => false, 'message' => 'El RUT no es válido según la nomenclatura de la DGI (12 dígitos).'], 400);
     }
 

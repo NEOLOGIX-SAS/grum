@@ -1,5 +1,4 @@
 <?php
-// módulo de usuarios y accesos (RF-USR, RF-ADM, RF-CUA, RF-OPE): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../scripts/modelos/Usuario.php';
 require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
@@ -24,10 +23,10 @@ function actualizarPerfil(PDO $bd, int $idUsuario, array $datos): array
     $nombre = $actual['esEmpleado'] ? $actual['nombre'] : trim($datos['nombre'] ?? '');
     $email = trim($datos['email'] ?? '');
 
-    if (!nombreValido($nombre)) {
+    if (!esNombreValido($nombre)) {
         responderJson(['success' => false, 'message' => 'El nombre solo puede tener letras y espacios.'], 400);
     }
-    if (!emailValido($email)) {
+    if (!esEmailValido($email)) {
         responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
     }
 
@@ -53,7 +52,7 @@ function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, st
         // 403 y no 401: con 401 el navegador entiende que la sesión se perdió y redirige al login
         responderJson(['success' => false, 'message' => 'La contraseña actual no es correcta.'], 403);
     }
-    if (!claveValida($nueva)) {
+    if (!esClaveValida($nueva)) {
         responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.'], 400);
     }
     if ($nueva !== $confirmar) {
@@ -78,8 +77,7 @@ function listarUsuarios(PDO $bd, int $idAdmin, string $texto, string $rol): arra
     return Usuario::listar($bd, $texto, $rol);
 }
 
-// RF-USR-02, RF-CUA-01, RF-OPE-01: alta de un empleado con una cuenta nueva y una contraseña generada,
-// que se le muestra al administrador y el empleado cambia en su primer inicio de sesión
+// RF-USR-02, RF-CUA-01, RF-OPE-01: alta de un empleado con una contraseña generada, que cambia en su primer inicio de sesión
 function crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
@@ -118,8 +116,7 @@ function obtenerUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
     return $usuario;
 }
 
-// RF-USR-02, RF-USR-04, RF-USR-05, RF-OPE-02: el administrador corrige los datos de un usuario, cambia la instalación
-// de un operario o le asigna un rol de gestión si no tiene; queda registrado como quien lo modificó
+// RF-USR-02, RF-USR-04, RF-USR-05, RF-OPE-02: el administrador corrige los datos, la instalación del operario o asigna un rol de gestión
 function modificarUsuario(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
 {
     $actual = obtenerUsuario($bd, $idAdmin, $idUsuario);
@@ -187,10 +184,10 @@ function validarNombreEmail(array $datos): array
 {
     $nombre = trim($datos['nombre'] ?? '');
     $email = trim($datos['email'] ?? '');
-    if (!nombreValido($nombre)) {
+    if (!esNombreValido($nombre)) {
         responderJson(['success' => false, 'message' => 'El nombre solo puede tener letras y espacios.'], 400);
     }
-    if (!emailValido($email)) {
+    if (!esEmailValido($email)) {
         responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
     }
     return [$nombre, $email];
@@ -232,7 +229,7 @@ function validarDatosEmpleado(array $datos): array
 {
     $ci = trim($datos['ci'] ?? '');
     $vencimiento = trim($datos['vencimientoCarne'] ?? '');
-    if (!ciValida($ci)) {
+    if (!esCiValida($ci)) {
         responderJson(['success' => false, 'message' => 'La cédula debe tener 8 dígitos con el dígito verificador correcto.'], 400);
     }
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $vencimiento)) {

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../controlador/scripts/sesion.php';
-if (!sesionActiva('vecino')) {
+if (!tieneSesionActiva('vecino')) {
   header('Location: ../inicio/signin.php');
   exit();
 }
@@ -17,7 +17,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
 
 <body>
 
-  <!-- ===================== HEADER ===================== -->
+  <!-- encabezado -->
   <header class="header is-scrolled" id="header">
     <div class="container header__bar">
       <a href="../inicio/index.php" class="brand">
@@ -65,7 +65,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
     <section class="dash">
       <div class="container dash__layout">
 
-        <!--SIDEBAR-->
+        <!-- panel lateral -->
         <aside class="dash__sidebar">
           <div class="dash__user">
             <span class="avatar" id="sidebarAvatar"></span>
@@ -101,10 +101,10 @@ require __DIR__ . '/../assets/modules/cabecera.php';
           </nav>
         </aside>
 
-        <!-- ===================== PANEL ===================== -->
+        <!-- panel -->
         <div class="dash__panel">
 
-          <!-- ---------- VISTA: PERFIL ---------- -->
+          <!-- vista: perfil -->
           <div class="view is-active" data-view="perfil">
             <div class="view-head">
               <h2>Mi perfil</h2>
@@ -166,7 +166,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
             </form>
           </div>
 
-          <!-- ---------- VISTA: REPORTAR INCIDENCIA ---------- -->
+          <!-- vista: reportar incidencia -->
           <div class="view" data-view="reportar">
             <div class="view-head">
               <h2>Reportar una incidencia</h2>
@@ -200,7 +200,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
             </form>
           </div>
 
-          <!-- ---------- VISTA: MIS INCIDENCIAS ---------- -->
+          <!-- vista: mis incidencias -->
           <div class="view" data-view="incidencias">
             <div class="view-head">
               <h2>Mis incidencias</h2>
@@ -219,7 +219,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
     </section>
   </main>
 
-  <!-- ===================== FOOTER ===================== -->
+  <!-- pie de página -->
   <footer class="footer">
     <div class="container footer__bottom" style="border-top:none; padding-top:0;">
       <span>© 2026 GRUM — Gestión de Residuos Urbanos de Montevideo.</span>

@@ -5,25 +5,25 @@ const URL_APIS = new URL('../../../controlador/administrador/api/', document.cur
 const URL_LOGIN = new URL('../../inicio/signin.php', document.currentScript.src).href;
 
 // utilidades
-function showSuccess(el) {
-  el.classList.add('is-visible');
-  window.clearTimeout(el._hideTimer);
-  el._hideTimer = window.setTimeout(() => el.classList.remove('is-visible'), 3200);
+function mostrarExito(elemento) {
+  elemento.classList.add('is-visible');
+  window.clearTimeout(elemento.temporizadorOcultar);
+  elemento.temporizadorOcultar = window.setTimeout(() => elemento.classList.remove('is-visible'), 3200);
 }
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+function escaparHtml(texto) {
+  const elemento = document.createElement('div');
+  elemento.textContent = texto;
+  return elemento.innerHTML;
 }
 
 async function llamarApi(url, opciones) {
-  const res = await fetch(url, opciones);
-  const cuerpo = await res.json().catch(() => ({}));
-  if (res.status === 401) {
+  const respuesta = await fetch(url, opciones);
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (respuesta.status === 401) {
     window.location.href = URL_LOGIN;
   }
-  if (!res.ok || cuerpo.success === false) {
+  if (!respuesta.ok || cuerpo.success === false) {
     throw new Error(cuerpo.message || 'Error de red');
   }
   return cuerpo.data;
@@ -49,8 +49,8 @@ async function cargarTabla(id, url, celdas, mensajeVacio) {
     const filas = await llamarApi(url);
     llenarTabla(id, filas, celdas, mensajeVacio);
     return filas;
-  } catch (err) {
-    llenarTabla(id, [], celdas, escapeHtml(err.message));
+  } catch (error) {
+    llenarTabla(id, [], celdas, escaparHtml(error.message));
     return [];
   }
 }
@@ -65,63 +65,63 @@ function confirmar({ titulo, boton, peligro }, mensaje) {
   btnConfirmar.className = `btn ${peligro ? 'btn--peligro' : 'btn--accent'}`;
   dialogo.returnValue = '';
   dialogo.showModal();
-  return new Promise((resolve) => {
-    dialogo.addEventListener('close', () => resolve(dialogo.returnValue === 'confirmar'), { once: true });
+  return new Promise((resolver) => {
+    dialogo.addEventListener('close', () => resolver(dialogo.returnValue === 'confirmar'), { once: true });
   });
 }
 
 // colapso del panel lateral a íconos (desktop)
-function initSidebarCollapse() {
+function iniciarColapsoSidebar() {
   const layout = document.getElementById('dashLayout');
   const sidebar = document.getElementById('dashSidebar');
-  const collapseBtn = document.getElementById('sidebarCollapseBtn');
+  const btnColapsar = document.getElementById('sidebarCollapseBtn');
 
-  function applyCollapsed(isCollapsed) {
-    sidebar.classList.toggle('is-collapsed', isCollapsed);
-    layout.classList.toggle('is-sidebar-collapsed', isCollapsed);
-    document.body.classList.toggle('sidebar-collapsed', isCollapsed);
-    collapseBtn.setAttribute('aria-expanded', String(!isCollapsed));
+  function aplicarColapso(estaColapsado) {
+    sidebar.classList.toggle('is-collapsed', estaColapsado);
+    layout.classList.toggle('is-sidebar-collapsed', estaColapsado);
+    document.body.classList.toggle('sidebar-collapsed', estaColapsado);
+    btnColapsar.setAttribute('aria-expanded', String(!estaColapsado));
 
     // colapsado solo se ven los íconos, así que el nombre de cada botón aparece como tooltip
-    sidebar.querySelectorAll('.dash__nav-item').forEach((item) => {
-      if (isCollapsed) item.title = item.querySelector('.dash__nav-label').textContent;
-      else item.removeAttribute('title');
+    sidebar.querySelectorAll('.dash__nav-item').forEach((opcion) => {
+      if (estaColapsado) opcion.title = opcion.querySelector('.dash__nav-label').textContent;
+      else opcion.removeAttribute('title');
     });
   }
 
-  applyCollapsed(localStorage.getItem('sidebarCollapsed') === 'true');
+  aplicarColapso(localStorage.getItem('sidebarCollapsed') === 'true');
 
-  collapseBtn.addEventListener('click', () => {
-    const isCollapsed = !sidebar.classList.contains('is-collapsed');
-    applyCollapsed(isCollapsed);
-    localStorage.setItem('sidebarCollapsed', isCollapsed);
+  btnColapsar.addEventListener('click', () => {
+    const estaColapsado = !sidebar.classList.contains('is-collapsed');
+    aplicarColapso(estaColapsado);
+    localStorage.setItem('sidebarCollapsed', estaColapsado);
   });
 }
 
 // panel lateral deslizante con overlay (mobile)
-function initSidebarMobile() {
+function iniciarSidebarMovil() {
   const sidebar = document.getElementById('dashSidebar');
-  const toggle = document.getElementById('sidebarMobileToggle');
+  const btnMenuMovil = document.getElementById('sidebarMobileToggle');
   const overlay = document.getElementById('dashOverlay');
 
-  function closeSidebar() {
+  function cerrarSidebar() {
     sidebar.classList.remove('is-open');
     overlay.classList.remove('is-visible');
-    toggle.setAttribute('aria-expanded', 'false');
+    btnMenuMovil.setAttribute('aria-expanded', 'false');
   }
 
-  toggle.addEventListener('click', () => {
-    const isOpen = sidebar.classList.toggle('is-open');
-    overlay.classList.toggle('is-visible', isOpen);
-    toggle.setAttribute('aria-expanded', String(isOpen));
+  btnMenuMovil.addEventListener('click', () => {
+    const estaAbierto = sidebar.classList.toggle('is-open');
+    overlay.classList.toggle('is-visible', estaAbierto);
+    btnMenuMovil.setAttribute('aria-expanded', String(estaAbierto));
   });
 
-  overlay.addEventListener('click', closeSidebar);
+  overlay.addEventListener('click', cerrarSidebar);
 }
 
 // el modo oscuro elegido en el resto del sitio también se aplica acá
 document.body.classList.toggle('dark-mode', localStorage.getItem('darkMode') === 'true');
 
 // este archivo se carga después del panel lateral, así que sus elementos ya existen
-initSidebarCollapse();
-initSidebarMobile();
+iniciarColapsoSidebar();
+iniciarSidebarMovil();

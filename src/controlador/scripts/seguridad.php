@@ -1,6 +1,6 @@
 <?php
 // la contraseña se une al salt y se hashea con SHA-256 (hexadecimal en minúsculas)
-function hashClave(string $clave, string $salt): string
+function calcularHashClave(string $clave, string $salt): string
 {
     return hash('sha256', $clave . $salt);
 }
@@ -17,18 +17,18 @@ function generarSalt(int $largo = 12): string
     return $salt;
 }
 
-function nombreValido(string $nombre): bool
+function esNombreValido(string $nombre): bool
 {
     return preg_match('/^[\p{L} ]+$/u', $nombre) === 1 && mb_strlen($nombre) <= 100;
 }
 
-function emailValido(string $email): bool
+function esEmailValido(string $email): bool
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 254;
 }
 
 // 12 caracteres o más, con minúscula, mayúscula, número y carácter especial
-function claveValida(string $clave): bool
+function esClaveValida(string $clave): bool
 {
     return mb_strlen($clave) >= 12 && preg_match('/\p{Ll}/u', $clave) === 1 && preg_match('/\p{Lu}/u', $clave) === 1
         && preg_match('/[0-9]/', $clave) === 1 && preg_match('/[^\p{L}\p{N}]/u', $clave) === 1;
@@ -37,7 +37,7 @@ function claveValida(string $clave): bool
 const PESOS_CI = [2, 9, 8, 7, 6, 3, 4];
 
 // formato de 8 dígitos y dígito verificador uruguayo (pesos 2,9,8,7,6,3,4 sobre los primeros 7)
-function ciValida(string $ci): bool
+function esCiValida(string $ci): bool
 {
     if (preg_match('/^[0-9]{8}$/', $ci) !== 1) {
         return false;
@@ -56,7 +56,7 @@ const CLAVE_MAYUSCULAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const CLAVE_NUMEROS = '0123456789';
 const CLAVE_ESPECIALES = '!@#$%&*-_';
 
-// contraseña aleatoria que cumple claveValida(): un carácter de cada tipo exigido, el resto al azar
+// contraseña aleatoria que cumple esClaveValida(): un carácter de cada tipo exigido, el resto al azar
 function generarClaveTemporal(int $largo = 14): string
 {
     $todos = CLAVE_MINUSCULAS . CLAVE_MAYUSCULAS . CLAVE_NUMEROS . CLAVE_ESPECIALES;
@@ -77,7 +77,7 @@ function generarClaveTemporal(int $largo = 14): string
 const PESOS_RUT = [4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
 // RUT de la DGI: 12 dígitos, empieza entre 01 y 21, posiciones 3 a 8 no todas en cero, 9 y 10 en "00" y dígito verificador módulo 11
-function rutValido(string $rut): bool
+function esRutValido(string $rut): bool
 {
     if (preg_match('/^[0-9]{12}$/', $rut) !== 1) {
         return false;

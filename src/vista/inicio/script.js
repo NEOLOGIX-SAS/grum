@@ -1,54 +1,49 @@
-/* ===========================================================
-   GRUM — script.js
-   Menú móvil, header al hacer scroll, reveal on scroll y form.
-   =========================================================== */
-
 document.addEventListener('DOMContentLoaded', () => {
 
-  /* ---------- Header con sombra al hacer scroll ---------- */
-  const header = document.getElementById('header');
-  const onScroll = () => {
-    header.classList.toggle('is-scrolled', window.scrollY > 8);
+  // el encabezado muestra una sombra al hacer scroll
+  const encabezado = document.getElementById('header');
+  const actualizarEncabezado = () => {
+    encabezado.classList.toggle('is-scrolled', window.scrollY > 8);
   };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  actualizarEncabezado();
+  window.addEventListener('scroll', actualizarEncabezado, { passive: true });
 
-  /* ---------- Menú móvil ---------- */
+  // menú móvil
   const nav = document.getElementById('nav');
-  const navToggle = document.getElementById('navToggle');
+  const btnNav = document.getElementById('navToggle');
 
-  navToggle.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('is-open');
-    navToggle.setAttribute('aria-expanded', String(isOpen));
+  btnNav.addEventListener('click', () => {
+    const estaAbierto = nav.classList.toggle('is-open');
+    btnNav.setAttribute('aria-expanded', String(estaAbierto));
   });
 
-  nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
+  nav.querySelectorAll('a').forEach((enlace) => {
+    enlace.addEventListener('click', () => {
       nav.classList.remove('is-open');
-      navToggle.setAttribute('aria-expanded', 'false');
+      btnNav.setAttribute('aria-expanded', 'false');
     });
   });
 
-  /* ---------- Reveal on scroll ---------- */
-  const revealEls = document.querySelectorAll('[data-reveal]');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // los elementos aparecen con una animación al entrar en pantalla
+  const elementosRevelar = document.querySelectorAll('[data-reveal]');
+  const prefiereMenosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
+  if (prefiereMenosMovimiento || !('IntersectionObserver' in window)) {
+    elementosRevelar.forEach((elemento) => elemento.classList.add('is-visible'));
   } else {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((entrada) => {
+          if (entrada.isIntersecting) {
+            entrada.target.classList.add('is-visible');
+            observador.unobserve(entrada.target);
           }
         });
       },
       { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
     );
 
-    revealEls.forEach((el) => observer.observe(el));
+    elementosRevelar.forEach((elemento) => observador.observe(elemento));
   }
 
   // cifras, tipos de residuo y cronograma desde la API de la landing
@@ -57,22 +52,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const cronograma = document.getElementById('cronograma');
 
   const ponerCifra = (nombre, valor) => {
-    document.querySelectorAll(`[data-stat="${nombre}"]`).forEach((el) => {
-      el.textContent = valor;
+    document.querySelectorAll(`[data-stat="${nombre}"]`).forEach((elemento) => {
+      elemento.textContent = valor;
     });
   };
 
   const crearElemento = (etiqueta, clase, texto) => {
-    const el = document.createElement(etiqueta);
-    el.className = clase;
-    el.textContent = texto;
-    return el;
+    const elemento = document.createElement(etiqueta);
+    elemento.className = clase;
+    elemento.textContent = texto;
+    return elemento;
   };
 
   fetch('../../controlador/inicio/api/landing.php')
-    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
-    .then((respuesta) => {
-      const datos = respuesta.data;
+    .then((respuesta) => (respuesta.ok ? respuesta.json() : Promise.reject(new Error(respuesta.status))))
+    .then((cuerpo) => {
+      const datos = cuerpo.data;
       ponerCifra('contenedores', formatoNum.format(datos.contenedores.funcionales));
       ponerCifra('dias', datos.recoleccion.diasPorSemana);
       ponerCifra('instalaciones', formatoNum.format(datos.instalaciones.total));
@@ -85,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       datos.recoleccion.cronograma.forEach(({ tipoResiduo, dias }) => {
         const fila = crearElemento('div', 'schedule-row', '');
-        // las tres primeras letras del día bastan como abreviatura: Lun, Mar, Mié, Jue, Vie, Sáb, Dom
+        // las tres primeras letras del día bastan como abreviatura (lun, mar, mié...)
         fila.append(crearElemento('span', '', tipoResiduo), crearElemento('span', '', dias.map((d) => d.slice(0, 3)).join(' · ')));
         cronograma.appendChild(fila);
       });
@@ -97,15 +92,14 @@ document.addEventListener('DOMContentLoaded', () => {
       chipsTipos.textContent = cronograma.textContent = 'No pudimos cargar los datos en este momento.';
     });
 
-  /* ---------- Formulario de contacto (sin backend todavía) ---------- */
+  // formulario de contacto, todavía sin backend
   const form = document.getElementById('contactForm');
-  const success = document.getElementById('formSuccess');
+  const msgExito = document.getElementById('formSuccess');
 
   if (form) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      // TODO: conectar con el servicio de email / CRM real de GRUM.
-      success.classList.add('is-visible');
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      msgExito.classList.add('is-visible');
       form.reset();
     });
   }

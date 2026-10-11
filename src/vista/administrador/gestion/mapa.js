@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  // mapa de Montevideo (RF-MAP-01 a RF-MAP-04) con Leaflet y OpenStreetMap
   const API_CONTENEDORES = `${URL_APIS}contenedores.php`;
   const API_INCIDENCIAS = `${URL_APIS}incidencias.php`;
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
@@ -35,7 +34,7 @@
   let abiertasPorContenedor = new Map();
   const seleccion = new Set();
   let borrador = null;
-  let timerBorrador = null;
+  let temporizadorBorrador = null;
   let versionRutas = 0;
   // los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
   const trazados = new Map();
@@ -47,16 +46,16 @@
   }
 
   // cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
-  const colorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
+  const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
 
-  function renderLeyenda() {
-    const item = (color, texto) =>
-      `<span class="mapa-leyenda__item"><span class="mapa-leyenda__color" style="background:${color}"></span>${escapeHtml(texto)}</span>`;
-    const residuos = Object.entries(COLOR_RESIDUO).map(([tipo, color]) => item(color, tipo)).join('');
-    const motivos = Object.entries(COLOR_MOTIVO).map(([motivo, color]) => item(color, motivo)).join('');
+  function mostrarLeyenda() {
+    const generarElementoLeyenda = (color, texto) =>
+      `<span class="mapa-leyenda__item"><span class="mapa-leyenda__color" style="background:${color}"></span>${escaparHtml(texto)}</span>`;
+    const residuos = Object.entries(COLOR_RESIDUO).map(([tipo, color]) => generarElementoLeyenda(color, tipo)).join('');
+    const motivos = Object.entries(COLOR_MOTIVO).map(([motivo, color]) => generarElementoLeyenda(color, motivo)).join('');
 
     document.getElementById('mapaLeyenda').innerHTML = `
-      <div class="mapa-leyenda__grupo"><strong>Tipo de residuo</strong>${residuos}${item(COLOR_VARIOS, 'Varios (instalaciones)')}</div>
+      <div class="mapa-leyenda__grupo"><strong>Tipo de residuo</strong>${residuos}${generarElementoLeyenda(COLOR_VARIOS, 'Varios (instalaciones)')}</div>
       <div class="mapa-leyenda__grupo"><strong>Incidencias por motivo</strong>${motivos}</div>`;
   }
 
@@ -64,17 +63,17 @@
   function crearIcono(clase, color, texto, tamanio) {
     return L.divIcon({
       className: '',
-      html: `<span class="mapa-marca ${clase}" style="background:${color}">${escapeHtml(texto)}</span>`,
+      html: `<span class="mapa-marca ${clase}" style="background:${color}">${escaparHtml(texto)}</span>`,
       iconSize: [tamanio, tamanio],
       iconAnchor: [tamanio / 2, tamanio / 2],
       popupAnchor: [0, -tamanio / 2],
     });
   }
 
-  const posicionDe = (fila) => [Number(fila.latitud), Number(fila.longitud)];
+  const obtenerPosicion = (fila) => [Number(fila.latitud), Number(fila.longitud)];
 
   // distancia en metros entre dos puntos [lat, lng] sobre la superficie terrestre
-  function distancia([lat1, lng1], [lat2, lng2]) {
+  function calcularDistancia([lat1, lng1], [lat2, lng2]) {
     const rad = Math.PI / 180;
     const dLat = (lat2 - lat1) * rad;
     const dLng = (lng2 - lng1) * rad;
@@ -82,13 +81,12 @@
     return 2 * 6371000 * Math.asin(Math.sqrt(a));
   }
 
-  const formatoKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
+  const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
 
-  // orden de visita más corto que sale de la instalación (índice 0) y vuelve a ella:
-  // primero el vecino más cercano y después se mejora con 2-opt hasta que no haya cambios
+  // orden de visita más corto desde la instalación (índice 0) y de vuelta: vecino más cercano y después mejora 2-opt
   function ordenarRecorrido(puntos) {
     const n = puntos.length;
-    const d = puntos.map((p) => puntos.map((q) => distancia(p, q)));
+    const d = puntos.map((p) => puntos.map((q) => calcularDistancia(p, q)));
 
     const orden = [0];
     const pendientes = new Set(puntos.keys());
@@ -121,7 +119,7 @@
     return orden.slice(1, -1);
   }
 
-  const distanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + distancia(puntos[i], p), 0);
+  const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + calcularDistancia(puntos[i], p), 0);
 
   // pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta
   async function trazarRecorrido(puntos) {
@@ -136,38 +134,38 @@
         const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
         const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
         const control = new AbortController();
-        const timer = setTimeout(() => control.abort(), 8000);
-        const res = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
-        clearTimeout(timer);
-        const cuerpo = await res.json();
+        const temporizador = setTimeout(() => control.abort(), 8000);
+        const respuesta = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
+        clearTimeout(temporizador);
+        const cuerpo = await respuesta.json();
         if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
         linea.push(...cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]));
         metros += cuerpo.routes[0].distance;
       }
       resultado = { linea, metros, porCalles: true };
     } catch {
-      resultado = { linea: puntos, metros: distanciaRecta(puntos), porCalles: false };
+      resultado = { linea: puntos, metros: calcularDistanciaRecta(puntos), porCalles: false };
     }
     trazados.set(clave, resultado);
     return resultado;
   }
 
   // RF-MAP-01: cada contenedor con su ID y un color según el tipo de residuo
-  function popupContenedor(c) {
+  function generarPopupContenedor(c) {
     return `<div class="mapa-info">
        <h3>Contenedor #${c.id}</h3>
-       <p><b>Tipo de residuo:</b> ${escapeHtml(c.tipo)}</p>
-       <p><b>Estado operativo:</b> ${escapeHtml(c.estado)}</p>
-       <p><b>Capacidad total:</b> ${escapeHtml(String(c.capacidad))}</p>
+       <p><b>Tipo de residuo:</b> ${escaparHtml(c.tipo)}</p>
+       <p><b>Estado operativo:</b> ${escaparHtml(c.estado)}</p>
+       <p><b>Capacidad total:</b> ${escaparHtml(String(c.capacidad))}</p>
        <p><b>Uso:</b> ${c.esRepuesto ? 'Repuesto' : 'Desplegado'}</p>
-       <p><b>Fecha de alta:</b> ${escapeHtml(c.fechaAlta)}</p>
-       <p><b>Última recogida:</b> ${c.ultimaRecogida ? escapeHtml(c.ultimaRecogida) : 'Sin recoger'}</p>
+       <p><b>Fecha de alta:</b> ${escaparHtml(c.fechaAlta)}</p>
+       <p><b>Última recogida:</b> ${c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin recoger'}</p>
        <p><b>Incidencias abiertas:</b> ${abiertasPorContenedor.get(Number(c.id)) ?? 0}</p>
        <p class="mapa-info__coords">${c.latitud}, ${c.longitud}</p>
      </div>`;
   }
 
-  function iconoContenedor(c) {
+  function crearIconoContenedor(c) {
     const clase = seleccion.has(Number(c.id)) ? 'mapa-marca--contenedor is-seleccionado' : 'mapa-marca--contenedor';
     return crearIcono(clase, COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS, c.id, 28);
   }
@@ -176,13 +174,13 @@
     capas.contenedores.clearLayers();
     marcasContenedor = new Map();
     datos.contenedores.forEach((c) => {
-      const marca = L.marker(posicionDe(c), { icon: iconoContenedor(c), title: `Contenedor ${c.id}`, zIndexOffset: 0 }).addTo(
+      const marca = L.marker(obtenerPosicion(c), { icon: crearIconoContenedor(c), title: `Contenedor ${c.id}`, zIndexOffset: 0 }).addTo(
         capas.contenedores
       );
       // en modo selección el clic agrega o quita el contenedor de la ruta; si no, muestra su detalle
       marca.on('click', () => {
         if (elegir('rutaModo').checked) alternarContenedor(c);
-        else L.popup({ offset: [0, -14] }).setLatLng(marca.getLatLng()).setContent(popupContenedor(c)).openOn(mapa);
+        else L.popup({ offset: [0, -14] }).setLatLng(marca.getLatLng()).setContent(generarPopupContenedor(c)).openOn(mapa);
       });
       marcasContenedor.set(Number(c.id), { marca, contenedor: c });
     });
@@ -192,7 +190,7 @@
   function dibujarIncidencias(incidencias) {
     capas.incidencias.clearLayers();
     incidencias.forEach((inc) => {
-      L.marker(posicionDe(inc), {
+      L.marker(obtenerPosicion(inc), {
         icon: crearIcono('mapa-marca--incidencia', COLOR_MOTIVO[inc.motivo] ?? COLOR_MOTIVO.Otro, '!', 22),
         title: `Incidencia #${inc.id}`,
         zIndexOffset: 2000,
@@ -200,11 +198,11 @@
         .bindPopup(
           `<div class="mapa-info">
              <h3>Incidencia #${inc.id}</h3>
-             <p><b>Motivo:</b> ${escapeHtml(inc.motivo)}</p>
-             <p><b>Estado:</b> ${escapeHtml(inc.estado)}</p>
+             <p><b>Motivo:</b> ${escaparHtml(inc.motivo)}</p>
+             <p><b>Estado:</b> ${escaparHtml(inc.estado)}</p>
              <p><b>Contenedor:</b> #${inc.idContenedor}</p>
-             <p><b>Reportada:</b> ${escapeHtml(inc.fecha)}</p>
-             <p class="mapa-info__desc">${escapeHtml(inc.descripcion)}</p>
+             <p><b>Reportada:</b> ${escaparHtml(inc.fecha)}</p>
+             <p class="mapa-info__desc">${escaparHtml(inc.descripcion)}</p>
            </div>`
         )
         .addTo(capas.incidencias);
@@ -219,17 +217,17 @@
       const color = residuos.length === 1 ? COLOR_RESIDUO[residuos[0]] ?? COLOR_VARIOS : COLOR_VARIOS;
       const porcentaje = Math.round((Number(ins.capacidadOcupada) / Number(ins.capacidadTotal)) * 100);
 
-      L.marker(posicionDe(ins), {
+      L.marker(obtenerPosicion(ins), {
         icon: crearIcono('mapa-marca--instalacion', color, ins.tipo === 'Vertedero' ? 'V' : 'CA', 36),
         title: ins.nombre,
         zIndexOffset: 1000,
       })
         .bindPopup(
           `<div class="mapa-info">
-             <h3>${escapeHtml(ins.nombre)}</h3>
-             <p><b>ID:</b> ${ins.id} · <b>Tipo:</b> ${escapeHtml(ins.tipo)}</p>
-             <p><b>Estado operativo:</b> ${escapeHtml(ins.estado)}</p>
-             <p><b>Tipos de residuo:</b> ${escapeHtml(ins.tiposResiduo || '—')}</p>
+             <h3>${escaparHtml(ins.nombre)}</h3>
+             <p><b>ID:</b> ${ins.id} · <b>Tipo:</b> ${escaparHtml(ins.tipo)}</p>
+             <p><b>Estado operativo:</b> ${escaparHtml(ins.estado)}</p>
+             <p><b>Tipos de residuo:</b> ${escaparHtml(ins.tiposResiduo || '—')}</p>
              <p><b>Ocupación:</b> ${ins.capacidadOcupada} / ${ins.capacidadTotal} (${porcentaje}%)</p>
              <p><b>Tolerancia:</b> ${ins.tolerancia}</p>
              <p><b>Maquinaria:</b> ${ins.maquinaria}</p>
@@ -240,16 +238,16 @@
     });
   }
 
-  const puntosRuta = (ruta) => {
-    const inicio = posicionDe(ruta);
-    return [inicio, ...ruta.contenedores.map(posicionDe), inicio];
+  const obtenerPuntosRuta = (ruta) => {
+    const inicio = obtenerPosicion(ruta);
+    return [inicio, ...ruta.contenedores.map(obtenerPosicion), inicio];
   };
 
   // RF-MAP-04: cada ruta guardada con su color, sus contenedores en orden de visita y la distancia total
   async function dibujarRutas() {
     const version = ++versionRutas;
     const leyenda = document.getElementById('mapaRutas');
-    const recorridos = await Promise.all(datos.rutas.map((r) => trazarRecorrido(puntosRuta(r))));
+    const recorridos = await Promise.all(datos.rutas.map((r) => trazarRecorrido(obtenerPuntosRuta(r))));
     // si mientras tanto empezó otro dibujo de las rutas, este se descarta
     if (version !== versionRutas) return;
 
@@ -260,26 +258,26 @@
     }
     datos.rutas.forEach((ruta, i) => {
       const { linea, metros, porCalles } = recorridos[i];
-      const color = colorRuta(ruta.id);
+      const color = obtenerColorRuta(ruta.id);
       const orden = ruta.contenedores.map((c) => `#${c.id}`).join(' → ');
 
       L.polyline(linea, { color, weight: 5, opacity: 0.85 })
         .bindPopup(
           `<div class="mapa-info">
-             <h3>${escapeHtml(ruta.codigo)}</h3>
-             <p><b>Tipo de residuo:</b> ${escapeHtml(ruta.tipoResiduo)}</p>
-             <p><b>Camión:</b> ${escapeHtml(ruta.matricula)}</p>
-             <p><b>Instalación:</b> ${escapeHtml(ruta.instalacion)}</p>
-             <p><b>Inicio:</b> ${escapeHtml(ruta.fechaInicio)}</p>
-             <p><b>Frecuencia:</b> ${escapeHtml(ruta.dias || 'Sin frecuencia')}</p>
-             <p><b>Distancia total:</b> ${formatoKm(metros)}${porCalles ? '' : ' (en línea recta)'}</p>
+             <h3>${escaparHtml(ruta.codigo)}</h3>
+             <p><b>Tipo de residuo:</b> ${escaparHtml(ruta.tipoResiduo)}</p>
+             <p><b>Camión:</b> ${escaparHtml(ruta.matricula)}</p>
+             <p><b>Instalación:</b> ${escaparHtml(ruta.instalacion)}</p>
+             <p><b>Inicio:</b> ${escaparHtml(ruta.fechaInicio)}</p>
+             <p><b>Frecuencia:</b> ${escaparHtml(ruta.dias || 'Sin frecuencia')}</p>
+             <p><b>Distancia total:</b> ${formatearKm(metros)}${porCalles ? '' : ' (en línea recta)'}</p>
              <p class="mapa-info__desc"><b>Orden de visita:</b> ${orden}</p>
            </div>`
         )
         .addTo(capas.rutas);
 
       ruta.contenedores.forEach((c) => {
-        L.circleMarker(posicionDe(c), { radius: 4, color, fillColor: color, fillOpacity: 1, weight: 1 })
+        L.circleMarker(obtenerPosicion(c), { radius: 4, color, fillColor: color, fillOpacity: 1, weight: 1 })
           .bindTooltip(`${ruta.codigo} · parada ${c.orden}`)
           .addTo(capas.rutas);
       });
@@ -288,17 +286,17 @@
     leyenda.innerHTML = `<div class="mapa-leyenda__grupo"><strong>Rutas</strong>${datos.rutas
       .map(
         (r, i) =>
-          `<span class="mapa-leyenda__item"><span class="mapa-leyenda__linea" style="background:${colorRuta(r.id)}"></span>${escapeHtml(
+          `<span class="mapa-leyenda__item"><span class="mapa-leyenda__linea" style="background:${obtenerColorRuta(r.id)}"></span>${escaparHtml(
             r.codigo
-          )} (${formatoKm(recorridos[i].metros)})</span>`
+          )} (${formatearKm(recorridos[i].metros)})</span>`
       )
       .join('')}</div>`;
   }
 
   function aplicarFiltroCapas() {
-    document.querySelectorAll('#mapaCapas input[type="checkbox"]').forEach((check) => {
-      if (check.checked) capas[check.value].addTo(mapa);
-      else capas[check.value].remove();
+    document.querySelectorAll('#mapaCapas input[type="checkbox"]').forEach((casilla) => {
+      if (casilla.checked) capas[casilla.value].addTo(mapa);
+      else capas[casilla.value].remove();
     });
   }
 
@@ -310,25 +308,25 @@
     const instalaciones = datos.instalaciones.filter(
       (i) => i.estado === 'Activa' && (i.tiposResiduo || '').split(', ').includes(tipo)
     );
-    const selInstalacion = elegir('rutaInstalacion');
-    const previa = selInstalacion.value;
-    selInstalacion.innerHTML = instalaciones.length
-      ? instalaciones.map((i) => `<option value="${i.id}">${escapeHtml(i.nombre)} (${escapeHtml(i.tipo)})</option>`).join('')
+    const selectInstalacion = elegir('rutaInstalacion');
+    const previa = selectInstalacion.value;
+    selectInstalacion.innerHTML = instalaciones.length
+      ? instalaciones.map((i) => `<option value="${i.id}">${escaparHtml(i.nombre)} (${escaparHtml(i.tipo)})</option>`).join('')
       : '<option value="">No hay instalaciones activas para este residuo</option>';
-    if (instalaciones.some((i) => String(i.id) === previa)) selInstalacion.value = previa;
+    if (instalaciones.some((i) => String(i.id) === previa)) selectInstalacion.value = previa;
 
     const camiones = datos.camiones.filter((c) => c.estado !== 'Dado de baja');
-    const selCamion = elegir('rutaCamion');
-    const camionPrevio = selCamion.value;
-    selCamion.innerHTML = camiones.length
-      ? camiones.map((c) => `<option value="${c.matricula}">${escapeHtml(c.matricula)} (${escapeHtml(c.estado)})</option>`).join('')
+    const selectCamion = elegir('rutaCamion');
+    const camionPrevio = selectCamion.value;
+    selectCamion.innerHTML = camiones.length
+      ? camiones.map((c) => `<option value="${c.matricula}">${escaparHtml(c.matricula)} (${escaparHtml(c.estado)})</option>`).join('')
       : '<option value="">No hay camiones registrados</option>';
-    if (camiones.some((c) => c.matricula === camionPrevio)) selCamion.value = camionPrevio;
+    if (camiones.some((c) => c.matricula === camionPrevio)) selectCamion.value = camionPrevio;
   }
 
   function refrescarMarca(id) {
-    const item = marcasContenedor.get(id);
-    if (item) item.marca.setIcon(iconoContenedor(item.contenedor));
+    const marcaContenedor = marcasContenedor.get(id);
+    if (marcaContenedor) marcaContenedor.marca.setIcon(crearIconoContenedor(marcaContenedor.contenedor));
   }
 
   function alternarContenedor(c) {
@@ -354,8 +352,8 @@
   }
 
   function programarBorrador() {
-    clearTimeout(timerBorrador);
-    timerBorrador = setTimeout(calcularBorrador, 350);
+    clearTimeout(temporizadorBorrador);
+    temporizadorBorrador = setTimeout(calcularBorrador, 350);
   }
 
   // calcula el orden de visita de la selección y lo dibuja punteado hasta que se guarde
@@ -377,10 +375,10 @@
     }
 
     const ids = [...seleccion];
-    const puntos = [posicionDe(instalacion), ...ids.map((id) => posicionDe(marcasContenedor.get(id).contenedor))];
+    const puntos = [obtenerPosicion(instalacion), ...ids.map((id) => obtenerPosicion(marcasContenedor.get(id).contenedor))];
     const orden = ordenarRecorrido(puntos).map((i) => ids[i - 1]);
-    const inicio = posicionDe(instalacion);
-    const recorrido = [inicio, ...orden.map((id) => posicionDe(marcasContenedor.get(id).contenedor)), inicio];
+    const inicio = obtenerPosicion(instalacion);
+    const recorrido = [inicio, ...orden.map((id) => obtenerPosicion(marcasContenedor.get(id).contenedor)), inicio];
     const claveActual = orden.join(',') + '|' + instalacion.id;
     borrador = { orden, clave: claveActual };
 
@@ -394,7 +392,7 @@
     L.polyline(linea, { color: COLOR_BORRADOR, weight: 4, dashArray: '8 8' }).addTo(capas.borrador);
     resumen.textContent =
       `Recorrido: ${instalacion.nombre} → ${orden.map((id) => `#${id}`).join(' → ')} → ${instalacion.nombre}` +
-      ` · Distancia total: ${formatoKm(metros)}${porCalles ? '' : ' (en línea recta, no se pudo consultar el trazado por calles)'}`;
+      ` · Distancia total: ${formatearKm(metros)}${porCalles ? '' : ' (en línea recta, no se pudo consultar el trazado por calles)'}`;
     elegir('rutaGuardar').disabled = false;
   }
 
@@ -408,7 +406,7 @@
       tipoResiduo: elegir('rutaResiduo').value,
       matricula: elegir('rutaCamion').value,
       fechaInicio: elegir('rutaInicio').value,
-      dias: [...document.querySelectorAll('#rutaDias input:checked')].map((check) => check.value),
+      dias: [...document.querySelectorAll('#rutaDias input:checked')].map((casilla) => casilla.value),
       contenedores: borrador.orden,
     };
     try {
@@ -424,13 +422,13 @@
       limpiarSeleccion();
       datos.rutas = await llamarApi(API_RUTAS);
       dibujarRutas();
-    } catch (err) {
+    } catch (error) {
       boton.disabled = false;
-      alert('No se pudo guardar la ruta: ' + err.message);
+      alert('No se pudo guardar la ruta: ' + error.message);
     }
   }
 
-  function initFormRuta() {
+  function iniciarFormRuta() {
     // por defecto la ruta empieza en la próxima hora en punto
     const inicio = new Date();
     inicio.setHours(inicio.getHours() + 1, 0, 0, 0);
@@ -481,8 +479,8 @@
       mostrarAviso('');
       programarBorrador();
       await dibujarRutas();
-    } catch (err) {
-      mostrarAviso('No se pudieron cargar los datos del mapa: ' + err.message);
+    } catch (error) {
+      mostrarAviso('No se pudieron cargar los datos del mapa: ' + error.message);
     }
   }
 
@@ -513,8 +511,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderLeyenda();
-    initFormRuta();
+    mostrarLeyenda();
+    iniciarFormRuta();
     if (typeof L === 'undefined') {
       mostrarAviso('No se pudo cargar el mapa. Revisá la conexión a internet.');
       return;

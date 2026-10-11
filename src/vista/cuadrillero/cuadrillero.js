@@ -1,17 +1,17 @@
 (function () {
   'use strict';
 
-  const apiUsuarios = '../../scripts/apis/usuarios.php';
-  const apiRutas = '../../scripts/apis/rutas.php';
-  const apiIncidencias = '../../scripts/apis/incidencias.php';
-  const apiContenedores = '../../scripts/apis/contenedores.php';
-  const apiInstalaciones = '../../scripts/apis/instalaciones.php';
-  const urlLogin = '../../inicio/vista/signin.php';
+  const API_USUARIOS = '../../scripts/apis/usuarios.php';
+  const API_RUTAS = '../../scripts/apis/rutas.php';
+  const API_INCIDENCIAS = '../../scripts/apis/incidencias.php';
+  const API_CONTENEDORES = '../../scripts/apis/contenedores.php';
+  const API_INSTALACIONES = '../../scripts/apis/instalaciones.php';
+  const URL_LOGIN = '../../inicio/vista/signin.php';
 
-  const state = { rutas: [], incidencias: [], instalaciones: [] };
+  const cuadrillero = { rutas: [], incidencias: [], instalaciones: [] };
 
   // clases del chip según el estado de la ruta o de la incidencia
-  const claseEstado = {
+  const CLASE_ESTADO = {
     Programada: 'recibido',
     'En curso': 'revision',
     Finalizada: 'resuelto',
@@ -19,15 +19,15 @@
     Resuelta: 'resuelto',
     Cancelada: '',
   };
-  const pasoEstado = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
+  const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
 
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str ?? '';
-    return div.innerHTML;
+  function escaparHtml(texto) {
+    const elemento = document.createElement('div');
+    elemento.textContent = texto ?? '';
+    return elemento.innerHTML;
   }
 
-  function iniciales(nombre) {
+  function obtenerIniciales(nombre) {
     return nombre
       .split(' ')
       .filter(Boolean)
@@ -36,7 +36,7 @@
       .join('');
   }
 
-  function formatoTiempo(minutos) {
+  function formatearTiempo(minutos) {
     if (minutos === null) return '';
     if (minutos < 60) return `${minutos} min`;
     if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
@@ -44,25 +44,25 @@
   }
 
   // fecha y hora local actual en el formato de los campos datetime-local
-  function ahoraLocal() {
+  function obtenerAhoraLocal() {
     const ahora = new Date();
     return new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
 
-  function mostrarExito(el, texto) {
-    el.textContent = texto;
-    el.classList.add('is-visible');
-    window.clearTimeout(el._timer);
-    el._timer = window.setTimeout(() => el.classList.remove('is-visible'), 3200);
+  function mostrarExito(elemento, texto) {
+    elemento.textContent = texto;
+    elemento.classList.add('is-visible');
+    window.clearTimeout(elemento.temporizadorOcultar);
+    elemento.temporizadorOcultar = window.setTimeout(() => elemento.classList.remove('is-visible'), 3200);
   }
 
   async function llamarApi(url, opciones) {
-    const res = await fetch(url, opciones);
-    const cuerpo = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      window.location.href = urlLogin;
+    const respuesta = await fetch(url, opciones);
+    const cuerpo = await respuesta.json().catch(() => ({}));
+    if (respuesta.status === 401) {
+      window.location.href = URL_LOGIN;
     }
-    if (!res.ok || cuerpo.success === false) {
+    if (!respuesta.ok || cuerpo.success === false) {
       throw new Error(cuerpo.message || 'Error de red');
     }
     return cuerpo.data;
@@ -75,25 +75,25 @@
       body: JSON.stringify(datos),
     });
 
-  // Header y sidebar
+  // encabezado y panel lateral
   async function cargarPerfil() {
     try {
-      const perfil = await llamarApi(apiUsuarios);
-      const ini = iniciales(perfil.nombre);
+      const perfil = await llamarApi(API_USUARIOS);
+      const ini = obtenerIniciales(perfil.nombre);
       document.getElementById('headerAvatar').textContent = ini;
       document.getElementById('sidebarAvatar').textContent = ini;
       document.getElementById('headerName').textContent = perfil.nombre;
       document.getElementById('sidebarName').textContent = perfil.nombre;
       document.getElementById('greetName').textContent = perfil.nombre.split(' ')[0];
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
     }
   }
 
-  // Resumen
-  function avisosRutas() {
+  // resumen
+  function obtenerAvisosRutas() {
     const avisos = [];
-    state.rutas.forEach((r) => {
+    cuadrillero.rutas.forEach((r) => {
       // RF-INS-03: la ruta no puede iniciarse si su destino no está activo
       if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') {
         avisos.push(`${r.codigo} no puede iniciarse: la instalación de destino está "${r.estadoInstalacion}".`);
@@ -107,65 +107,65 @@
     return avisos;
   }
 
-  function renderResumen() {
-    const enCurso = state.rutas.filter((r) => r.estado === 'En curso').length;
-    const programadas = state.rutas.filter((r) => r.estado === 'Programada').length;
-    const pendientes = state.incidencias.filter((i) => i.estado === 'Abierta' || i.estado === 'En curso').length;
-    const resueltas = state.incidencias.filter((i) => i.estado === 'Resuelta').length;
+  function mostrarResumen() {
+    const enCurso = cuadrillero.rutas.filter((r) => r.estado === 'En curso').length;
+    const programadas = cuadrillero.rutas.filter((r) => r.estado === 'Programada').length;
+    const pendientes = cuadrillero.incidencias.filter((i) => i.estado === 'Abierta' || i.estado === 'En curso').length;
+    const resueltas = cuadrillero.incidencias.filter((i) => i.estado === 'Resuelta').length;
 
     const tarjetas = [
-      { label: 'Rutas en curso', value: enCurso, accent: enCurso > 0 },
-      { label: 'Rutas programadas', value: programadas },
-      { label: 'Incidencias pendientes', value: pendientes, accent: pendientes > 0 },
-      { label: 'Incidencias resueltas', value: resueltas },
+      { etiqueta: 'Rutas en curso', valor: enCurso, destacada: enCurso > 0 },
+      { etiqueta: 'Rutas programadas', valor: programadas },
+      { etiqueta: 'Incidencias pendientes', valor: pendientes, destacada: pendientes > 0 },
+      { etiqueta: 'Incidencias resueltas', valor: resueltas },
     ];
     document.getElementById('statsGrid').innerHTML = tarjetas
       .map(
         (t) => `
         <div class="stat-card">
-          <div class="stat-card__label">${t.label}</div>
-          <div class="stat-card__value${t.accent ? ' is-accent' : ''}">${t.value}</div>
+          <div class="stat-card__label">${t.etiqueta}</div>
+          <div class="stat-card__value${t.destacada ? ' is-accent' : ''}">${t.valor}</div>
         </div>`
       )
       .join('');
 
-    document.getElementById('avisosResumen').innerHTML = avisosRutas()
-      .map((a) => `<p class="mapa-aviso">${escapeHtml(a)}</p>`)
+    document.getElementById('avisosResumen').innerHTML = obtenerAvisosRutas()
+      .map((a) => `<p class="mapa-aviso">${escaparHtml(a)}</p>`)
       .join('');
 
-    const proximas = state.rutas.filter((r) => r.estado !== 'Finalizada').slice(0, 3);
+    const proximas = cuadrillero.rutas.filter((r) => r.estado !== 'Finalizada').slice(0, 3);
     document.getElementById('rutasPreview').innerHTML = proximas.length
-      ? proximas.map((r) => rutaHtml(r, false)).join('')
+      ? proximas.map((r) => generarTarjetaRuta(r, false)).join('')
       : '<p>No tenés rutas en curso ni programadas.</p>';
 
     document.getElementById('rutasBadge').textContent = enCurso + programadas;
     document.getElementById('incidenciasBadge').textContent = pendientes;
   }
 
-  // Rutas (RF-RUT-02: datos necesarios y opcionales de la ruta)
-  function rutaHtml(r, conAcciones) {
+  // rutas (RF-RUT-02: datos necesarios y opcionales de la ruta)
+  function generarTarjetaRuta(r, conAcciones) {
     const cuadrilla = r.cuadrilleros
-      .map((c) => `${escapeHtml(c.nombre)}${c.esCoordinador ? ' (coordinador)' : ''}`)
+      .map((c) => `${escaparHtml(c.nombre)}${c.esCoordinador ? ' (coordinador)' : ''}`)
       .join(', ');
     const asignacion =
       r.idIncidencia !== null
-        ? `<b>Incidencia:</b> #${r.idIncidencia} · ${escapeHtml(r.motivoIncidencia)} (${escapeHtml(r.estadoIncidencia)}) en el contenedor #${r.contenedores[0]?.id ?? '—'}`
+        ? `<b>Incidencia:</b> #${r.idIncidencia} · ${escaparHtml(r.motivoIncidencia)} (${escaparHtml(r.estadoIncidencia)}) en el contenedor #${r.contenedores[0]?.id ?? '—'}`
         : `<b>Contenedores en orden de visita (${r.contenedores.length}):</b> ${r.contenedores.map((c) => `#${c.id}`).join(' → ')}`;
     const inicio =
       r.estado === 'Programada' && r.proximoInicio !== r.fechaInicio
-        ? `${escapeHtml(r.fechaInicio)} · <b>Próximo inicio:</b> ${escapeHtml(r.proximoInicio)}`
-        : escapeHtml(r.fechaInicio);
-    const fin = r.ultimaFinalizacion ? ` · <b>Última finalización:</b> ${escapeHtml(r.ultimaFinalizacion)}` : '';
+        ? `${escaparHtml(r.fechaInicio)} · <b>Próximo inicio:</b> ${escaparHtml(r.proximoInicio)}`
+        : escaparHtml(r.fechaInicio);
+    const fin = r.ultimaFinalizacion ? ` · <b>Última finalización:</b> ${escaparHtml(r.ultimaFinalizacion)}` : '';
     const bloqueo =
       conAcciones && r.estado === 'Programada' && r.bloqueoInicio
-        ? `<p class="incident-card__meta">${escapeHtml(r.bloqueoInicio)}</p>`
+        ? `<p class="incident-card__meta">${escaparHtml(r.bloqueoInicio)}</p>`
         : '';
 
     let acciones = '';
     if (conAcciones) {
       const botones = [`<button type="button" class="btn btn--ghost" data-mapa="${r.id}">Ver en el mapa</button>`];
       if (r.esCoordinador && r.estado === 'Programada') {
-        const atributos = r.bloqueoInicio ? `disabled title="${escapeHtml(r.bloqueoInicio)}"` : '';
+        const atributos = r.bloqueoInicio ? `disabled title="${escaparHtml(r.bloqueoInicio)}"` : '';
         botones.push(`<button type="button" class="btn btn--accent" data-iniciar="${r.id}" ${atributos}>Iniciar ruta</button>`);
       }
       if (r.puedeLiberarCamion) {
@@ -178,13 +178,13 @@
       <article class="incident-card">
         <div class="incident-card__top">
           <div>
-            <div class="incident-card__type">${escapeHtml(r.codigo)} · ${escapeHtml(r.tipo)}</div>
-            <div class="incident-card__meta">${escapeHtml(r.tipoResiduo)} · Camión ${escapeHtml(r.matricula)} (${escapeHtml(r.estadoCamion)}) · Destino: ${escapeHtml(r.instalacion)}</div>
+            <div class="incident-card__type">${escaparHtml(r.codigo)} · ${escaparHtml(r.tipo)}</div>
+            <div class="incident-card__meta">${escaparHtml(r.tipoResiduo)} · Camión ${escaparHtml(r.matricula)} (${escaparHtml(r.estadoCamion)}) · Destino: ${escaparHtml(r.instalacion)}</div>
           </div>
-          <span class="status-chip status-chip--${claseEstado[r.estado] ?? ''}">${escapeHtml(r.atrasada ? 'Atrasada' : r.estado)}</span>
+          <span class="status-chip status-chip--${CLASE_ESTADO[r.estado] ?? ''}">${escaparHtml(r.atrasada ? 'Atrasada' : r.estado)}</span>
         </div>
         <p class="incident-card__desc">
-          <b>Inicio:</b> ${inicio} · <b>Frecuencia:</b> ${escapeHtml(r.dias || 'Sin frecuencia')}${fin}<br />
+          <b>Inicio:</b> ${inicio} · <b>Frecuencia:</b> ${escaparHtml(r.dias || 'Sin frecuencia')}${fin}<br />
           <b>Cuadrilla:</b> ${cuadrilla}<br />
           ${asignacion}
         </p>
@@ -193,60 +193,60 @@
       </article>`;
   }
 
-  function renderRutas() {
+  function mostrarRutas() {
     const lista = document.getElementById('listaRutas');
-    document.getElementById('rutasVacio').classList.toggle('is-visible', !state.rutas.length);
-    lista.innerHTML = state.rutas.map((r) => rutaHtml(r, true)).join('');
+    document.getElementById('rutasVacio').classList.toggle('is-visible', !cuadrillero.rutas.length);
+    lista.innerHTML = cuadrillero.rutas.map((r) => generarTarjetaRuta(r, true)).join('');
   }
 
   async function cargarRutas() {
     try {
-      state.rutas = await llamarApi(`${apiRutas}?accion=asignadas`);
-    } catch (err) {
-      console.error(err);
-      state.rutas = [];
+      cuadrillero.rutas = await llamarApi(`${API_RUTAS}?accion=asignadas`);
+    } catch (error) {
+      console.error(error);
+      cuadrillero.rutas = [];
     }
-    renderRutas();
-    renderRecogida();
+    mostrarRutas();
+    mostrarRecogida();
   }
 
-  function initRutas() {
+  function iniciarRutas() {
     document.getElementById('listaRutas').addEventListener('click', async (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
 
       if (btn.dataset.mapa) {
-        const ruta = state.rutas.find((r) => r.id === Number(btn.dataset.mapa));
+        const ruta = cuadrillero.rutas.find((r) => r.id === Number(btn.dataset.mapa));
         document.dispatchEvent(new CustomEvent('ruta:ver', { detail: ruta }));
         document.getElementById('mapaRuta').scrollIntoView({ behavior: 'smooth' });
         return;
       }
 
       const idRuta = Number(btn.dataset.iniciar || btn.dataset.liberar);
-      const ruta = state.rutas.find((r) => r.id === idRuta);
+      const ruta = cuadrillero.rutas.find((r) => r.id === idRuta);
       try {
         if (btn.dataset.iniciar) {
           if (!confirm(`¿Iniciar ${ruta.codigo}? La cuadrilla pasa a estar trabajando y el camión ${ruta.matricula} en circulación.`)) return;
-          await enviarJson(`${apiRutas}?accion=iniciar`, { idRuta });
+          await enviarJson(`${API_RUTAS}?accion=iniciar`, { idRuta });
         } else {
           if (!confirm(`¿Cambiar el camión ${ruta.matricula} a "Disponible"?`)) return;
-          await enviarJson(`${apiRutas}?accion=liberar-camion`, { idRuta });
+          await enviarJson(`${API_RUTAS}?accion=liberar-camion`, { idRuta });
         }
         cargarTodo();
-      } catch (err) {
-        alert('No se pudo completar la acción: ' + err.message);
+      } catch (error) {
+        alert('No se pudo completar la acción: ' + error.message);
       }
     });
   }
 
-  // Incidencias (RF-INC-02, RF-INC-04)
-  function incidenciaHtml(inc) {
-    const paso = pasoEstado[inc.estado] || 0;
-    const ruta = state.rutas.find((r) => r.idIncidencia === inc.id);
+  // incidencias (RF-INC-02, RF-INC-04)
+  function generarTarjetaIncidencia(inc) {
+    const paso = PASO_ESTADO[inc.estado] || 0;
+    const ruta = cuadrillero.rutas.find((r) => r.idIncidencia === inc.id);
     const tiempo =
-      inc.minutos === null ? '' : ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${formatoTiempo(inc.minutos)}`;
-    const resolucion = inc.fechaResolucion ? ` · resuelta el ${escapeHtml(inc.fechaResolucion)}` : '';
-    const rutaTexto = ruta ? ` · ${escapeHtml(ruta.codigo)} (${escapeHtml(ruta.estado)})` : '';
+      inc.minutos === null ? '' : ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${formatearTiempo(inc.minutos)}`;
+    const resolucion = inc.fechaResolucion ? ` · resuelta el ${escaparHtml(inc.fechaResolucion)}` : '';
+    const rutaTexto = ruta ? ` · ${escaparHtml(ruta.codigo)} (${escaparHtml(ruta.estado)})` : '';
     // solo se resuelve con la ruta de resolución en curso
     const acciones =
       inc.estado === 'En curso' && ruta?.iniciada
@@ -259,12 +259,12 @@
       <article class="incident-card">
         <div class="incident-card__top">
           <div>
-            <div class="incident-card__type">${escapeHtml(inc.motivo)}</div>
-            <div class="incident-card__meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escapeHtml(inc.fecha)}${resolucion}${tiempo}${rutaTexto}</div>
+            <div class="incident-card__type">${escaparHtml(inc.motivo)}</div>
+            <div class="incident-card__meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}${rutaTexto}</div>
           </div>
-          <span class="status-chip status-chip--${claseEstado[inc.estado] ?? ''}">${escapeHtml(inc.estado)}</span>
+          <span class="status-chip status-chip--${CLASE_ESTADO[inc.estado] ?? ''}">${escaparHtml(inc.estado)}</span>
         </div>
-        <p class="incident-card__desc">${escapeHtml(inc.descripcion)}</p>
+        <p class="incident-card__desc">${escaparHtml(inc.descripcion)}</p>
         <div class="status-track" aria-hidden="true">
           <span class="status-track__step ${paso >= 1 ? 'is-done' : ''}"></span>
           <span class="status-track__step ${paso >= 2 ? 'is-done' : ''}"></span>
@@ -274,48 +274,48 @@
       </article>`;
   }
 
-  function renderIncidencias() {
-    document.getElementById('incidenciasVacio').classList.toggle('is-visible', !state.incidencias.length);
-    document.getElementById('listaIncidencias').innerHTML = state.incidencias.map(incidenciaHtml).join('');
+  function mostrarIncidencias() {
+    document.getElementById('incidenciasVacio').classList.toggle('is-visible', !cuadrillero.incidencias.length);
+    document.getElementById('listaIncidencias').innerHTML = cuadrillero.incidencias.map(generarTarjetaIncidencia).join('');
   }
 
   async function cargarIncidencias() {
     try {
-      state.incidencias = await llamarApi(`${apiIncidencias}?accion=asignadas`);
-    } catch (err) {
-      console.error(err);
-      state.incidencias = [];
+      cuadrillero.incidencias = await llamarApi(`${API_INCIDENCIAS}?accion=asignadas`);
+    } catch (error) {
+      console.error(error);
+      cuadrillero.incidencias = [];
     }
-    renderIncidencias();
+    mostrarIncidencias();
   }
 
-  function initIncidencias() {
+  function iniciarIncidencias() {
     document.getElementById('listaIncidencias').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-resolver]');
       if (!btn || !confirm(`¿Marcar la incidencia #${btn.dataset.resolver} como resuelta?`)) return;
       try {
-        await enviarJson(`${apiIncidencias}?accion=resolver`, { idIncidencia: Number(btn.dataset.resolver) });
+        await enviarJson(`${API_INCIDENCIAS}?accion=resolver`, { idIncidencia: Number(btn.dataset.resolver) });
         cargarTodo();
-      } catch (err) {
-        alert('No se pudo resolver la incidencia: ' + err.message);
+      } catch (error) {
+        alert('No se pudo resolver la incidencia: ' + error.message);
       }
     });
   }
 
-  // Recogida de contenedores (RF-CON-02): solo los de las rutas en curso
-  function renderRecogida() {
+  // recogida de contenedores (RF-CON-02): solo los de las rutas en curso
+  function mostrarRecogida() {
     const tabla = document.getElementById('tablaRecogida');
-    const enCurso = state.rutas.filter((r) => r.iniciada);
-    const ahora = ahoraLocal();
+    const enCurso = cuadrillero.rutas.filter((r) => r.iniciada);
+    const ahora = obtenerAhoraLocal();
     const filas = enCurso.flatMap((r) =>
       r.contenedores.map(
         (c) => `
         <tr>
-          <td>${escapeHtml(r.codigo)}</td>
+          <td>${escaparHtml(r.codigo)}</td>
           <td>${c.orden}</td>
           <td><strong>#${c.id}</strong></td>
-          <td>${escapeHtml(c.latitud)}, ${escapeHtml(c.longitud)}</td>
-          <td>${c.ultimaRecogida ? escapeHtml(c.ultimaRecogida) : 'Sin registrar'}</td>
+          <td>${escaparHtml(c.latitud)}, ${escaparHtml(c.longitud)}</td>
+          <td>${c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin registrar'}</td>
           <td><input type="datetime-local" data-fecha="${c.id}" value="${ahora}" max="${ahora}" aria-label="Fecha de recogida del contenedor ${c.id}" /></td>
           <td><button type="button" class="btn btn--ghost" data-recoger="${c.id}">Registrar</button></td>
         </tr>`
@@ -324,7 +324,7 @@
     tabla.innerHTML = filas.length ? filas.join('') : '<tr><td colspan="7">No tenés rutas en curso.</td></tr>';
   }
 
-  function initRecogida() {
+  function iniciarRecogida() {
     document.getElementById('tablaRecogida').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-recoger]');
       if (!btn) return;
@@ -334,55 +334,55 @@
         alert('Indicá la fecha y hora de recogida.');
         return;
       }
-      if (fecha > ahoraLocal()) {
+      if (fecha > obtenerAhoraLocal()) {
         alert('La fecha de recogida no puede ser futura.');
         return;
       }
       try {
-        const resultado = await enviarJson(`${apiContenedores}?accion=recogida`, { idContenedor, fecha });
+        const resultado = await enviarJson(`${API_CONTENEDORES}?accion=recogida`, { idContenedor, fecha });
         mostrarExito(document.getElementById('recogidaExito'), `✓ Recogida del contenedor #${idContenedor} registrada (${resultado.ultimaRecogida}).`);
         cargarRutas();
-      } catch (err) {
-        alert('No se pudo registrar la recogida: ' + err.message);
+      } catch (error) {
+        alert('No se pudo registrar la recogida: ' + error.message);
       }
     });
   }
 
-  // Instalaciones (RF-INS-02)
+  // instalaciones (RF-INS-02)
   async function cargarInstalaciones() {
     const tabla = document.getElementById('tablaInstalaciones');
     try {
-      state.instalaciones = await llamarApi(`${apiInstalaciones}?accion=consulta`);
-      tabla.innerHTML = state.instalaciones.length
-        ? state.instalaciones
+      cuadrillero.instalaciones = await llamarApi(`${API_INSTALACIONES}?accion=consulta`);
+      tabla.innerHTML = cuadrillero.instalaciones.length
+        ? cuadrillero.instalaciones
             .map((i) => {
               const porcentaje = Math.round((Number(i.capacidadOcupada) / Number(i.capacidadTotal)) * 100);
               return `
         <tr>
-          <td>${escapeHtml(i.nombre)}</td>
-          <td>${escapeHtml(i.latitud)}, ${escapeHtml(i.longitud)}</td>
-          <td>${escapeHtml(i.tiposResiduo || '—')}</td>
-          <td>${escapeHtml(i.capacidadTotal)}</td>
-          <td>${escapeHtml(i.capacidadOcupada)} (${porcentaje}%)</td>
-          <td>${escapeHtml(i.tolerancia)}</td>
+          <td>${escaparHtml(i.nombre)}</td>
+          <td>${escaparHtml(i.latitud)}, ${escaparHtml(i.longitud)}</td>
+          <td>${escaparHtml(i.tiposResiduo || '—')}</td>
+          <td>${escaparHtml(i.capacidadTotal)}</td>
+          <td>${escaparHtml(i.capacidadOcupada)} (${porcentaje}%)</td>
+          <td>${escaparHtml(i.tolerancia)}</td>
         </tr>`;
             })
             .join('')
         : '<tr><td colspan="6">No hay instalaciones registradas.</td></tr>';
-    } catch (err) {
-      tabla.innerHTML = `<tr><td colspan="6">${escapeHtml(err.message)}</td></tr>`;
+    } catch (error) {
+      tabla.innerHTML = `<tr><td colspan="6">${escaparHtml(error.message)}</td></tr>`;
     }
   }
 
   async function cargarTodo() {
     await Promise.all([cargarRutas(), cargarIncidencias()]);
     // las incidencias muestran su ruta, así que se vuelven a pintar con las rutas ya cargadas
-    renderIncidencias();
-    renderResumen();
+    mostrarIncidencias();
+    mostrarResumen();
   }
 
-  // Navegación entre vistas
-  function initNav() {
+  // navegación entre vistas
+  function iniciarNav() {
     const botones = document.querySelectorAll('.dash__nav-item');
     const vistas = document.querySelectorAll('.view');
     botones.forEach((btn) => {
@@ -393,28 +393,28 @@
     });
   }
 
-  // Menú de cuenta
-  function initMenuCuenta() {
+  // menú de cuenta
+  function iniciarMenuCuenta() {
     const menu = document.getElementById('accountMenu');
-    const trigger = document.getElementById('accountTrigger');
-    trigger.addEventListener('click', () => {
+    const btnMenuCuenta = document.getElementById('accountTrigger');
+    btnMenuCuenta.addEventListener('click', () => {
       const abierto = menu.classList.toggle('is-open');
-      trigger.setAttribute('aria-expanded', String(abierto));
+      btnMenuCuenta.setAttribute('aria-expanded', String(abierto));
     });
     document.addEventListener('click', (e) => {
       if (!menu.contains(e.target)) {
         menu.classList.remove('is-open');
-        trigger.setAttribute('aria-expanded', 'false');
+        btnMenuCuenta.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
-  // Sidebar: colapso a íconos en escritorio y panel deslizante en móvil
-  function initSidebar() {
+  // panel lateral: colapso a íconos en escritorio y panel deslizante en móvil
+  function iniciarSidebar() {
     const layout = document.getElementById('dashLayout');
     const sidebar = document.getElementById('dashSidebar');
     const btnColapsar = document.getElementById('sidebarCollapseBtn');
-    const toggle = document.getElementById('sidebarMobileToggle');
+    const btnMenuMovil = document.getElementById('sidebarMobileToggle');
     const overlay = document.getElementById('dashOverlay');
 
     function colapsar(colapsado) {
@@ -433,29 +433,29 @@
     function cerrar() {
       sidebar.classList.remove('is-open');
       overlay.classList.remove('is-visible');
-      toggle.setAttribute('aria-expanded', 'false');
+      btnMenuMovil.setAttribute('aria-expanded', 'false');
     }
-    toggle.addEventListener('click', () => {
+    btnMenuMovil.addEventListener('click', () => {
       const abierto = sidebar.classList.toggle('is-open');
       overlay.classList.toggle('is-visible', abierto);
-      toggle.setAttribute('aria-expanded', String(abierto));
+      btnMenuMovil.setAttribute('aria-expanded', String(abierto));
     });
     overlay.addEventListener('click', cerrar);
     sidebar.querySelectorAll('.dash__nav-item').forEach((btn) => btn.addEventListener('click', cerrar));
   }
 
-  // Menú móvil del header
-  function initNavMovil() {
-    const toggle = document.getElementById('navToggle');
+  // menú móvil del encabezado
+  function iniciarNavMovil() {
+    const btnNav = document.getElementById('navToggle');
     const nav = document.getElementById('nav');
-    toggle.addEventListener('click', () => {
+    btnNav.addEventListener('click', () => {
       const abierto = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(abierto));
+      btnNav.setAttribute('aria-expanded', String(abierto));
     });
   }
 
-  // Modo oscuro, compartido con el resto del sitio
-  function initModoOscuro() {
+  // modo oscuro, compartido con el resto del sitio
+  function iniciarModoOscuro() {
     const btn = document.getElementById('toggle-theme');
     const actualizar = () => {
       btn.textContent = document.body.classList.contains('dark-mode') ? 'Modo claro' : 'Modo oscuro';
@@ -470,14 +470,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initModoOscuro();
-    initNav();
-    initMenuCuenta();
-    initSidebar();
-    initNavMovil();
-    initRutas();
-    initIncidencias();
-    initRecogida();
+    iniciarModoOscuro();
+    iniciarNav();
+    iniciarMenuCuenta();
+    iniciarSidebar();
+    iniciarNavMovil();
+    iniciarRutas();
+    iniciarIncidencias();
+    iniciarRecogida();
     cargarPerfil();
     cargarTodo();
     cargarInstalaciones();

@@ -1,43 +1,43 @@
 (function () {
   'use strict';
 
-  // cuadrillas y rutas usan los datos de prueba de panel.js; los camiones vienen de la api
-  const state = {
-    crews: DATOS_PRUEBA.crews,
-    trucks: [],
-    routes: DATOS_PRUEBA.routes,
+  // cuadrillas y rutas usan los datos de prueba de panel-admin.js; los camiones vienen de la api
+  const flota = {
+    cuadrillas: DATOS_PRUEBA.cuadrillas,
+    camiones: [],
+    rutas: DATOS_PRUEBA.rutas,
   };
 
-  let crewCounter = 2;
-  let routeCounter = 1;
+  let contadorCuadrillas = 2;
+  let contadorRutas = 1;
 
   // sub-navegación entre cuadrillas, camiones y rutas
-  function initSubNav() {
-    const subtabs = document.querySelectorAll('#fleetSubtabs .subtab');
-    const subviews = document.querySelectorAll('.subview');
+  function iniciarSubNav() {
+    const pestanias = document.querySelectorAll('#fleetSubtabs .subtab');
+    const subvistas = document.querySelectorAll('.subview');
 
-    subtabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        subtabs.forEach((t) => t.classList.toggle('is-active', t === tab));
-        subviews.forEach((v) => v.classList.toggle('is-active', v.dataset.subview === tab.dataset.subview));
+    pestanias.forEach((pestania) => {
+      pestania.addEventListener('click', () => {
+        pestanias.forEach((t) => t.classList.toggle('is-active', t === pestania));
+        subvistas.forEach((v) => v.classList.toggle('is-active', v.dataset.subview === pestania.dataset.subview));
       });
     });
   }
 
   // cuadrillas
-  function renderCrews() {
-    const list = document.getElementById('crewList');
-    list.innerHTML = state.crews
+  function mostrarCuadrillas() {
+    const lista = document.getElementById('crewList');
+    lista.innerHTML = flota.cuadrillas
       .map(
         (c) => `
-        <div class="entity-row ${c.active ? '' : 'is-inactive'}">
+        <div class="entity-row ${c.activo ? '' : 'is-inactive'}">
           <div class="entity-row__main">
-            <div class="entity-row__title">${c.name}</div>
-            <div class="entity-row__meta">${c.id} · ${c.members} integrantes</div>
+            <div class="entity-row__title">${c.nombre}</div>
+            <div class="entity-row__meta">${c.id} · ${c.integrantes} integrantes</div>
           </div>
           <div class="entity-row__actions">
             <label class="switch">
-              <input type="checkbox" data-crew-toggle="${c.id}" ${c.active ? 'checked' : ''} />
+              <input type="checkbox" data-crew-toggle="${c.id}" ${c.activo ? 'checked' : ''} />
               <span class="switch__track"></span>
             </label>
           </div>
@@ -45,32 +45,32 @@
       )
       .join('');
 
-    list.querySelectorAll('[data-crew-toggle]').forEach((input) => {
+    lista.querySelectorAll('[data-crew-toggle]').forEach((input) => {
       input.addEventListener('change', () => {
-        const crew = state.crews.find((c) => c.id === input.dataset.crewToggle);
-        if (crew) crew.active = input.checked;
-        renderCrews();
-        fillRouteSelects();
+        const cuadrilla = flota.cuadrillas.find((c) => c.id === input.dataset.crewToggle);
+        if (cuadrilla) cuadrilla.activo = input.checked;
+        mostrarCuadrillas();
+        llenarSelectsRuta();
       });
     });
   }
 
-  function initCrewForm() {
+  function iniciarFormCuadrilla() {
     const form = document.getElementById('crewForm');
-    const success = document.getElementById('crewSuccess');
+    const msgExito = document.getElementById('crewSuccess');
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      crewCounter += 1;
-      state.crews.push({
-        id: `CU-${String(crewCounter).padStart(2, '0')}`,
-        name: escapeHtml(document.getElementById('c-name').value.trim()),
-        members: Number(document.getElementById('c-members').value) || 1,
-        active: true,
+      contadorCuadrillas += 1;
+      flota.cuadrillas.push({
+        id: `CU-${String(contadorCuadrillas).padStart(2, '0')}`,
+        nombre: escaparHtml(document.getElementById('c-name').value.trim()),
+        integrantes: Number(document.getElementById('c-members').value) || 1,
+        activo: true,
       });
-      renderCrews();
-      fillRouteSelects();
-      showSuccess(success);
+      mostrarCuadrillas();
+      llenarSelectsRuta();
+      mostrarExito(msgExito);
       form.reset();
     });
   }
@@ -78,16 +78,16 @@
   // camiones (RF-CAM-01): conectado a la api de camiones
   const API_CAMIONES = `${URL_APIS}camiones.php`;
 
-  function renderTrucks() {
-    const list = document.getElementById('truckList');
-    list.innerHTML = state.trucks.length
-      ? state.trucks
+  function mostrarCamiones() {
+    const lista = document.getElementById('truckList');
+    lista.innerHTML = flota.camiones.length
+      ? flota.camiones
           .map(
             (t) => `
-        <div class="entity-row ${t.active ? '' : 'is-inactive'}">
+        <div class="entity-row ${t.activo ? '' : 'is-inactive'}">
           <div class="entity-row__main">
-            <div class="entity-row__title">${escapeHtml(t.plate)}</div>
-            <div class="entity-row__meta">${escapeHtml(t.estado)} · Carga ${t.capacity} · ${t.tripulacion} tripulantes · ${escapeHtml(t.tipoCarga)}</div>
+            <div class="entity-row__title">${escaparHtml(t.matricula)}</div>
+            <div class="entity-row__meta">${escaparHtml(t.estado)} · Carga ${t.capacidad} · ${t.tripulacion} tripulantes · ${escaparHtml(t.tipoCarga)}</div>
           </div>
         </div>`
           )
@@ -98,27 +98,27 @@
   async function cargarCamiones() {
     try {
       const camiones = await llamarApi(API_CAMIONES);
-      state.trucks = camiones.map((c) => ({
+      flota.camiones = camiones.map((c) => ({
         id: c.matricula,
-        plate: c.matricula,
-        capacity: c.capacidadCarga,
+        matricula: c.matricula,
+        capacidad: c.capacidadCarga,
         tripulacion: c.capacidadTripulacion,
         tipoCarga: c.tipoCarga,
         estado: c.estado,
-        active: c.estado !== 'Dado de baja',
+        activo: c.estado !== 'Dado de baja',
       }));
-    } catch (err) {
-      state.trucks = [];
-      document.getElementById('truckList').innerHTML = `<p>${escapeHtml(err.message)}</p>`;
+    } catch (error) {
+      flota.camiones = [];
+      document.getElementById('truckList').innerHTML = `<p>${escaparHtml(error.message)}</p>`;
       return;
     }
-    renderTrucks();
-    fillRouteSelects();
+    mostrarCamiones();
+    llenarSelectsRuta();
   }
 
-  function initTruckForm() {
+  function iniciarFormCamion() {
     const form = document.getElementById('truckForm');
-    const success = document.getElementById('truckSuccess');
+    const msgExito = document.getElementById('truckSuccess');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -134,55 +134,55 @@
       };
       try {
         const resultado = await enviarJson(API_CAMIONES, 'POST', datos);
-        success.textContent = resultado.reactivado
+        msgExito.textContent = resultado.reactivado
           ? `✓ El camión ${resultado.matricula} estaba dado de baja y se reactivó.`
           : `✓ Camión ${resultado.matricula} dado de alta.`;
-        showSuccess(success);
+        mostrarExito(msgExito);
         form.reset();
         cargarCamiones();
-      } catch (err) {
-        alert('No se pudo registrar el camión: ' + err.message);
+      } catch (error) {
+        alert('No se pudo registrar el camión: ' + error.message);
       }
     });
   }
 
   // rutas
-  function fillRouteSelects() {
-    const crewSelect = document.getElementById('r-crew');
-    const truckSelect = document.getElementById('r-truck');
+  function llenarSelectsRuta() {
+    const selectCuadrilla = document.getElementById('r-crew');
+    const selectCamion = document.getElementById('r-truck');
 
-    const activeCrews = state.crews.filter((c) => c.active);
-    const activeTrucks = state.trucks.filter((t) => t.active);
+    const cuadrillasActivas = flota.cuadrillas.filter((c) => c.activo);
+    const camionesActivos = flota.camiones.filter((t) => t.activo);
 
-    crewSelect.innerHTML = activeCrews.length
-      ? activeCrews.map((c) => `<option value="${c.id}">${c.name}</option>`).join('')
+    selectCuadrilla.innerHTML = cuadrillasActivas.length
+      ? cuadrillasActivas.map((c) => `<option value="${c.id}">${c.nombre}</option>`).join('')
       : '<option value="" disabled selected>No hay cuadrillas activas</option>';
 
-    truckSelect.innerHTML = activeTrucks.length
-      ? activeTrucks.map((t) => `<option value="${t.id}">${t.plate}</option>`).join('')
+    selectCamion.innerHTML = camionesActivos.length
+      ? camionesActivos.map((t) => `<option value="${t.id}">${t.matricula}</option>`).join('')
       : '<option value="" disabled selected>No hay camiones activos</option>';
 
-    const submitBtn = document.querySelector('#routeForm button[type="submit"]');
-    submitBtn.disabled = !activeCrews.length || !activeTrucks.length;
+    const btnEnviar = document.querySelector('#routeForm button[type="submit"]');
+    btnEnviar.disabled = !cuadrillasActivas.length || !camionesActivos.length;
   }
 
-  function renderRoutes() {
-    const list = document.getElementById('routeList');
-    list.innerHTML = state.routes
+  function mostrarRutas() {
+    const lista = document.getElementById('routeList');
+    lista.innerHTML = flota.rutas
       .map((r) => {
-        const crew = state.crews.find((c) => c.id === r.crewId);
-        const truck = state.trucks.find((t) => t.id === r.truckId);
+        const cuadrilla = flota.cuadrillas.find((c) => c.id === r.idCuadrilla);
+        const camion = flota.camiones.find((t) => t.id === r.idCamion);
         return `
-        <div class="entity-row ${r.active ? '' : 'is-inactive'}">
+        <div class="entity-row ${r.activo ? '' : 'is-inactive'}">
           <div class="entity-row__main">
-            <div class="entity-row__title">${r.name}</div>
+            <div class="entity-row__title">${r.nombre}</div>
             <div class="entity-row__meta">
-              ${r.barrio} · ${r.days} · ${crew ? crew.name : 'Cuadrilla eliminada'} · ${truck ? truck.plate : 'Camión eliminado'}
+              ${r.barrio} · ${r.dias} · ${cuadrilla ? cuadrilla.nombre : 'Cuadrilla eliminada'} · ${camion ? camion.matricula : 'Camión eliminado'}
             </div>
           </div>
           <div class="entity-row__actions">
             <label class="switch">
-              <input type="checkbox" data-route-toggle="${r.id}" ${r.active ? 'checked' : ''} />
+              <input type="checkbox" data-route-toggle="${r.id}" ${r.activo ? 'checked' : ''} />
               <span class="switch__track"></span>
             </label>
           </div>
@@ -190,54 +190,54 @@
       })
       .join('');
 
-    list.querySelectorAll('[data-route-toggle]').forEach((input) => {
+    lista.querySelectorAll('[data-route-toggle]').forEach((input) => {
       input.addEventListener('change', () => {
-        const route = state.routes.find((r) => r.id === input.dataset.routeToggle);
-        if (route) route.active = input.checked;
-        renderRoutes();
+        const ruta = flota.rutas.find((r) => r.id === input.dataset.routeToggle);
+        if (ruta) ruta.activo = input.checked;
+        mostrarRutas();
       });
     });
   }
 
-  function initRouteForm() {
+  function iniciarFormRuta() {
     const form = document.getElementById('routeForm');
-    const success = document.getElementById('routeSuccess');
+    const msgExito = document.getElementById('routeSuccess');
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const crewId = document.getElementById('r-crew').value;
-      const truckId = document.getElementById('r-truck').value;
-      if (!crewId || !truckId) {
+      const idCuadrilla = document.getElementById('r-crew').value;
+      const idCamion = document.getElementById('r-truck').value;
+      if (!idCuadrilla || !idCamion) {
         alert('Necesitás al menos una cuadrilla y un camión activos antes de crear una ruta.');
         return;
       }
 
-      routeCounter += 1;
-      state.routes.push({
-        id: `RT-${String(routeCounter).padStart(2, '0')}`,
-        name: escapeHtml(document.getElementById('r-name').value.trim()),
+      contadorRutas += 1;
+      flota.rutas.push({
+        id: `RT-${String(contadorRutas).padStart(2, '0')}`,
+        nombre: escaparHtml(document.getElementById('r-name').value.trim()),
         barrio: document.getElementById('r-barrio').value,
-        crewId,
-        truckId,
-        days: escapeHtml(document.getElementById('r-days').value.trim()),
-        active: true,
+        idCuadrilla,
+        idCamion,
+        dias: escaparHtml(document.getElementById('r-days').value.trim()),
+        activo: true,
       });
-      renderRoutes();
-      showSuccess(success);
+      mostrarRutas();
+      mostrarExito(msgExito);
       form.reset();
-      fillRouteSelects();
+      llenarSelectsRuta();
     });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    fillRouteSelects();
-    renderCrews();
-    renderTrucks();
-    renderRoutes();
-    initSubNav();
-    initCrewForm();
-    initTruckForm();
-    initRouteForm();
+    llenarSelectsRuta();
+    mostrarCuadrillas();
+    mostrarCamiones();
+    mostrarRutas();
+    iniciarSubNav();
+    iniciarFormCuadrilla();
+    iniciarFormCamion();
+    iniciarFormRuta();
     cargarCamiones();
   });
 })();
