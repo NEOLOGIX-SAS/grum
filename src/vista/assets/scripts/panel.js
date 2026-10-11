@@ -62,7 +62,7 @@ function confirmar({ titulo, boton, peligro }, mensaje) {
   document.getElementById('dlgTitulo').textContent = titulo;
   document.getElementById('dlgMensaje').textContent = mensaje;
   btnConfirmar.textContent = boton;
-  btnConfirmar.className = `btn ${peligro ? 'btn--peligro' : 'btn--accent'}`;
+  btnConfirmar.className = `btn ${peligro ? 'btn-peligro' : 'btn-accent'}`;
   dialogo.returnValue = '';
   dialogo.showModal();
   return new Promise((resolver) => {
@@ -83,8 +83,8 @@ function iniciarColapsoSidebar() {
     btnColapsar.setAttribute('aria-expanded', String(!estaColapsado));
 
     // colapsado solo se ven los íconos, así que el nombre de cada botón aparece como tooltip
-    sidebar.querySelectorAll('.dash__nav-item').forEach((opcion) => {
-      if (estaColapsado) opcion.title = opcion.querySelector('.dash__nav-label').textContent;
+    sidebar.querySelectorAll('.dash-nav-item').forEach((opcion) => {
+      if (estaColapsado) opcion.title = opcion.querySelector('.dash-nav-label').textContent;
       else opcion.removeAttribute('title');
     });
   }

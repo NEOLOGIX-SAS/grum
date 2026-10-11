@@ -22,14 +22,14 @@
   text-decoration: none;
 }
 
-.grum-footer__inner {
+.grum-footer-inner {
   width: 100%;
   max-width: 1160px;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
 
-.grum-footer__top {
+.grum-footer-top {
   display: grid;
   grid-template-columns: 1.25fr 1fr 1fr 1fr;
   gap: 2.5rem;
@@ -38,18 +38,18 @@
 }
 
 @media (max-width: 767px) {
-  .grum-footer__top {
+  .grum-footer-top {
     grid-template-columns: 1fr 1fr;
   }
 }
 
-.grum-footer__logo {
+.grum-footer-logo {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-.grum-footer__icon {
+.grum-footer-icon {
   width: 40px;
   height: 40px;
   flex: none;
@@ -62,7 +62,7 @@
   font-display: swap;
 }
 
-.grum-footer__name {
+.grum-footer-name {
   font-family: 'Orbitron';
   font-weight: 700;
   font-size: 1.25rem;
@@ -70,18 +70,18 @@
   color: var(--cream);
 }
 
-.grum-footer__name:hover {
+.grum-footer-name:hover {
   text-decoration: underline;
 }
 
-.grum-footer__desc {
+.grum-footer-desc {
   margin: 1rem 0 0;
   max-width: 30ch;
   font-size: 0.88rem;
   color: rgba(220, 215, 201, 0.6);
 }
 
-.grum-footer__col h4 {
+.grum-footer-col h4 {
   margin: 0 0 1rem;
   font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   font-size: 0.75rem;
@@ -91,19 +91,19 @@
   color: rgba(220, 215, 201, 0.5);
 }
 
-.grum-footer__col a {
+.grum-footer-col a {
   display: block;
   padding: 0.35rem 0;
   font-size: 0.9rem;
   color: rgba(220, 215, 201, 0.85);
 }
 
-.grum-footer__col a:hover,
-.grum-footer__bottom a:hover {
+.grum-footer-col a:hover,
+.grum-footer-bottom a:hover {
   color: var(--leaf-light);
 }
 
-.grum-footer__bottom {
+.grum-footer-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -114,6 +114,6 @@
   color: rgba(220, 215, 201, 0.55);
 }
 
-.grum-footer__bottom a {
+.grum-footer-bottom a {
   color: inherit;
 }

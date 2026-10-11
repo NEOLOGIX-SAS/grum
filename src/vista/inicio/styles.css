@@ -1,14 +1,4 @@
-/* ===========================================================
-   GRUM — Landing page
-   Lo compartido con el resto del sitio (tokens, reset, header,
-   botones, footer base) vive en ../assets/styles/global.css.
-   Acá queda solo lo que es exclusivo de esta página: hero,
-   servicios, cómo funciona, impacto, cobertura, contacto,
-   y animaciones al hacer scroll. El footer está en assets/styles/footer.css.
-   Cargar después de global.css.
-   =========================================================== */
-
-/* ---------- Secciones ---------- */
+/* secciones */
 .section {
   padding: var(--space-6) 0;
   position: relative;
@@ -18,43 +8,36 @@
   .section { padding: var(--space-5) 0; }
 }
 
-.section--dark {
+.section-dark {
   background: var(--pine);
   color: var(--cream);
 }
 
-.section--dark h2,
-.section--dark h3 {
+.section-dark h2,
+.section-dark h3 {
   color: var(--cream);
 }
 
-.section--dark .eyebrow {
+.section-dark .eyebrow {
   color: var(--leaf-light);
 }
 
-.section--dark .btn--ghost {
+.section-dark .btn-ghost {
   border-color: var(--line-on-dark);
   color: var(--cream);
 }
 
-.section--dark .btn--ghost:hover {
+.section-dark .btn-ghost:hover {
   border-color: var(--cream);
 }
 
-.section--paper {
+.section-paper {
   background: var(--paper);
 }
 
 .section-head {
   max-width: 640px;
   margin-bottom: var(--space-5);
-}
-
-.section-head--center {
-  max-width: 640px;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
 }
 
 .section-head h2 {
@@ -67,15 +50,11 @@
   font-size: 1.05rem;
 }
 
-.section--dark .section-head p {
+.section-dark .section-head p {
   color: rgba(220, 215, 201, 0.72);
 }
 
-.text-mono {
-  font-family: var(--font-mono);
-}
-
-/* ---------- Hero ---------- */
+/* hero */
 .hero {
   padding: calc(76px + var(--space-6)) 0 var(--space-6);
   position: relative;
@@ -95,62 +74,62 @@
   }
 }
 
-.hero__title {
+.hero-title {
   font-size: clamp(2.3rem, 4.6vw, 3.6rem);
   margin-bottom: var(--space-3);
 }
 
-.hero__title em {
+.hero-title em {
   font-style: normal;
   color: var(--leaf-deep);
 }
 
-.hero__lead {
+.hero-lead {
   font-size: 1.1rem;
   color: var(--moss);
   max-width: 46ch;
   margin-bottom: var(--space-4);
 }
 
-.hero__actions {
+.hero-actions {
   display: flex;
   gap: 0.85rem;
   flex-wrap: wrap;
   margin-bottom: var(--space-5);
 }
 
-.hero__stats {
+.hero-stats {
   display: grid;
   grid-template-columns: repeat(3, auto);
   gap: var(--space-4);
 }
 
 @media (max-width: 500px) {
-  .hero__stats { grid-template-columns: 1fr 1fr; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
 }
 
-.hero__stat-value {
+.hero-stat-value {
   font-family: var(--font-mono);
   font-size: 1.5rem;
   font-weight: 500;
   color: var(--pine);
 }
 
-.hero__stat-label {
+.hero-stat-label {
   font-size: 0.78rem;
   color: var(--moss);
   max-width: 16ch;
 }
 
-/* Ilustración de ruta en el hero */
-.hero__map {
+/* ilustración de ruta en el hero */
+.hero-map {
   position: relative;
   aspect-ratio: 1 / 1;
   max-width: 460px;
   margin: 0 auto;
 }
 
-.hero__map svg {
+.hero-map svg {
   width: 100%;
   height: 100%;
 }
@@ -176,7 +155,7 @@
   stroke-width: 2.5;
 }
 
-.route-stop--active {
+.route-stop-active {
   fill: var(--leaf);
   stroke: var(--leaf-deep);
 }
@@ -193,7 +172,7 @@
   .route-path { animation: none; }
 }
 
-/* ---------- Servicios ---------- */
+/* servicios */
 .services-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -222,7 +201,7 @@
   border-color: rgba(78, 154, 42, 0.35);
 }
 
-.service-card__icon {
+.service-card-icon {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
@@ -244,7 +223,7 @@
   font-size: 0.94rem;
 }
 
-/* ---------- Cómo funciona (ruta de proceso) ---------- */
+/* cómo funciona (ruta de proceso) */
 .route-steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -293,7 +272,7 @@
   }
 }
 
-.route-step__marker {
+.route-step-marker {
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -309,7 +288,7 @@
 }
 
 @media (max-width: 860px) {
-  .route-step__marker {
+  .route-step-marker {
     position: absolute;
     left: -23px;
     top: 0;
@@ -317,7 +296,7 @@
   }
 }
 
-.route-step:first-child .route-step__marker {
+.route-step:first-child .route-step-marker {
   background: var(--leaf);
   border-color: var(--leaf-deep);
   color: #fff;
@@ -334,7 +313,7 @@
   max-width: 28ch;
 }
 
-/* ---------- Impacto ---------- */
+/* impacto */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -356,19 +335,19 @@
   background: rgba(220, 215, 201, 0.05);
 }
 
-.stat-card__value {
+.stat-card-value {
   font-family: var(--font-mono);
   font-size: clamp(1.9rem, 3vw, 2.4rem);
   color: var(--leaf-light);
   margin-bottom: 0.3rem;
 }
 
-.stat-card__label {
+.stat-card-label {
   font-size: 0.85rem;
   color: rgba(220, 215, 201, 0.72);
 }
 
-/* ---------- Cobertura ---------- */
+/* cobertura */
 .coverage-layout {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -396,7 +375,7 @@
   color: var(--pine);
 }
 
-.chip--on {
+.chip-on {
   background: var(--leaf);
   border-color: var(--leaf-deep);
   color: #fff;
@@ -437,7 +416,7 @@
   font-weight: 500;
 }
 
-/* ---------- Contacto ---------- */
+/* contacto */
 .contact-layout {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
@@ -454,12 +433,12 @@
   gap: var(--space-3);
 }
 
-.contact-info__item {
+.contact-info-item {
   display: flex;
   gap: 0.9rem;
 }
 
-.contact-info__icon {
+.contact-info-icon {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
@@ -471,14 +450,14 @@
   flex: none;
 }
 
-.contact-info__item h4 {
+.contact-info-item h4 {
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
   margin-bottom: 0.2rem;
 }
 
-.contact-info__item p {
+.contact-info-item p {
   color: var(--moss);
   font-size: 0.9rem;
 }
@@ -490,20 +469,20 @@
   padding: var(--space-4);
 }
 
-/* ---------- Reveal on scroll ---------- */
-[data-reveal] {
+/* reveal on scroll */
+[data-revelar] {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-[data-reveal].is-visible {
+[data-revelar].is-visible {
   opacity: 1;
   transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  [data-revelar] {
     opacity: 1;
     transform: none;
     transition: none;
@@ -512,16 +491,13 @@
 
 /* sin javascript nada revela el contenido al hacer scroll, así que se muestra directamente */
 @media (scripting: none) {
-  [data-reveal] {
+  [data-revelar] {
     opacity: 1;
     transform: none;
   }
 }
 
-/* ---------- Modo oscuro (propio de la landing) ----------
-   No hay ningún botón de alternancia en index.php todavía;
-   se deja preparado para cuando se conecte, con su propio
-   swap de tokens (distinto del que usa el panel interno). */
+/* modo oscuro propio de la landing, con colores distintos a los del panel interno */
 body.dark-mode {
   --pine: #eef1ec;
   --cream: #141815;
@@ -538,8 +514,8 @@ body.dark-mode .header {
   background: rgba(20, 24, 21, 0.88);
 }
 
-body.dark-mode .service-card__icon,
-body.dark-mode .contact-info__icon {
+body.dark-mode .service-card-icon,
+body.dark-mode .contact-info-icon {
   background: rgba(92, 191, 58, 0.18);
 }
 

@@ -1,5 +1,5 @@
 @media (min-width: 861px) {
-  .dash__layout { grid-template-columns: 1fr; }
+  .dash-layout { grid-template-columns: 1fr; }
 
   .dash-hero .container,
   .dash > .container {
@@ -14,10 +14,10 @@
 }
 
 /* botón para abrir el sidebar en mobile */
-.dash__mobile-toggle { display: none; }
+.dash-mobile-toggle { display: none; }
 
 @media (max-width: 860px) {
-  .dash__mobile-toggle {
+  .dash-mobile-toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -33,10 +33,10 @@
 }
 
 /* fondo oscuro detrás del sidebar cuando está abierto en mobile */
-.dash__overlay { display: none; }
+.dash-overlay { display: none; }
 
 @media (max-width: 860px) {
-  .dash__overlay {
+  .dash-overlay {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.45);
@@ -46,21 +46,21 @@
     transition: opacity 0.2s ease;
   }
 
-  .dash__overlay.is-visible {
+  .dash-overlay.is-visible {
     display: block;
     opacity: 1;
     pointer-events: auto;
   }
 }
 
-.dash__sidebar {
+.dash-sidebar {
   transition: width 0.2s ease, padding 0.2s ease;
 }
 
-.dash__collapse-btn { display: none; }
+.dash-collapse-btn { display: none; }
 
 @media (min-width: 861px) {
-  .dash__sidebar {
+  .dash-sidebar {
     position: fixed;
     top: 76px;
     left: 0;
@@ -74,7 +74,7 @@
     overflow-y: auto;
   }
 
-  .dash__collapse-btn {
+  .dash-collapse-btn {
     flex: none;
     border: 1px solid var(--line);
     background: transparent;
@@ -89,27 +89,27 @@
     transition: transform 0.2s ease;
   }
 
-  .dash__sidebar.is-collapsed .dash__collapse-btn {
+  .dash-sidebar.is-collapsed .dash-collapse-btn {
     transform: rotate(180deg);
     margin: 0 auto;
   }
 
-  .dash__sidebar.is-collapsed {
+  .dash-sidebar.is-collapsed {
     width: 72px;
     padding: var(--space-3) 0.5rem;
   }
 
-  .dash__sidebar.is-collapsed .dash__user {
+  .dash-sidebar.is-collapsed .dash-user {
     justify-content: center;
   }
 
-  .dash__sidebar.is-collapsed .dash__user-text,
-  .dash__sidebar.is-collapsed .dash__nav-label,
-  .dash__sidebar.is-collapsed .dash__nav-badge {
+  .dash-sidebar.is-collapsed .dash-user-text,
+  .dash-sidebar.is-collapsed .dash-nav-label,
+  .dash-sidebar.is-collapsed .dash-nav-badge {
     display: none;
   }
 
-  .dash__sidebar.is-collapsed .dash__nav-item {
+  .dash-sidebar.is-collapsed .dash-nav-item {
     justify-content: center;
     padding: 0.7rem;
   }
@@ -117,7 +117,7 @@
 
 /* deslizante con overlay en mobile */
 @media (max-width: 860px) {
-  .dash__sidebar {
+  .dash-sidebar {
     position: fixed;
     top: 0;
     left: 0;
@@ -131,39 +131,39 @@
     transition: transform 0.25s ease;
   }
 
-  .dash__sidebar.is-open {
+  .dash-sidebar.is-open {
     transform: translateX(0);
   }
 }
 
 /* con este alto de línea, nombre y rol miden menos que el logo: mostrarlos u ocultarlos no cambia el alto de la fila */
-.dash__user-text {
+.dash-user-text {
   min-width: 0;
   line-height: 1.35;
 }
 
 /* logo del panel lateral, en el lugar del avatar */
-.dash__logo {
+.dash-logo {
   display: flex;
   flex: none;
 }
 
-.dash__logo img {
+.dash-logo img {
   width: 44px;
   height: 44px;
   object-fit: contain;
 }
 
 /* nombre y rol en una sola línea, cortados con "..." si no entran (también mientras el sidebar se expande); el nombre completo queda en el title */
-.dash__user-name,
-.dash__user-meta {
+.dash-user-name,
+.dash-user-meta {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 /* lo mismo con los nombres de los menús: mientras el sidebar se expande se cortan con "..." en vez de desbordarlo */
-.dash__nav-label {
+.dash-nav-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -171,16 +171,16 @@
 
 /* al colapsar, el logo y los íconos no se centran de golpe: quedan a la izquierda y el padding, que tiene transición, los deja centrados en los 72px */
 @media (min-width: 861px) {
-  body.panel-gestion .dash__sidebar.is-collapsed { padding: var(--space-2) 14px; }
-  body.panel-gestion .dash__sidebar.is-collapsed .dash__user { justify-content: flex-start; }
-  body.panel-gestion .dash__sidebar.is-collapsed .dash__nav-item {
+  body.panel-gestion .dash-sidebar.is-collapsed { padding: var(--space-2) 14px; }
+  body.panel-gestion .dash-sidebar.is-collapsed .dash-user { justify-content: flex-start; }
+  body.panel-gestion .dash-sidebar.is-collapsed .dash-nav-item {
     justify-content: flex-start;
     padding: 0 13px;
   }
 
   /* el texto no se oculta de golpe: se va recortando con "..." mientras el sidebar se angosta, hasta no verse */
-  body.panel-gestion .dash__sidebar.is-collapsed .dash__user-text,
-  body.panel-gestion .dash__sidebar.is-collapsed .dash__nav-label { display: block; }
+  body.panel-gestion .dash-sidebar.is-collapsed .dash-user-text,
+  body.panel-gestion .dash-sidebar.is-collapsed .dash-nav-label { display: block; }
 }
 
 /* panel del administrador: el sidebar ocupa todo el alto y el footer queda abajo aunque haya poco contenido */
@@ -196,7 +196,7 @@ body.panel-gestion main { flex: 1; }
 /* el contenido termina a la misma distancia del footer que de los costados */
 body.panel-gestion .dash { padding-bottom: var(--space-3); }
 
-body.panel-gestion .dash__sidebar {
+body.panel-gestion .dash-sidebar {
   display: flex;
   flex-direction: column;
   padding-block: var(--space-2);
@@ -228,13 +228,13 @@ body.panel-gestion .container { max-width: none; }
 }
 
 /* el margen automático deja el título junto al botón y empuja cerrar sesión a la derecha */
-.panel-encabezado__titulo {
+.panel-encabezado-titulo {
   margin: 0 auto 0 0;
   font-size: 1rem;
   font-weight: 600;
 }
 
-.panel-encabezado__btn {
+.panel-encabezado-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -248,7 +248,7 @@ body.panel-gestion .container { max-width: none; }
   font-weight: 500;
 }
 
-.panel-encabezado__btn:hover { background: rgba(78, 154, 42, 0.1); }
+.panel-encabezado-btn:hover { background: rgba(78, 154, 42, 0.1); }
 
 .panel-pie {
   flex-wrap: wrap;
@@ -269,7 +269,7 @@ body.panel-gestion .container { max-width: none; }
   .solo-movil { display: none; }
 
   /* al empezar la expansión, ícono y márgenes de los menús miden más que el sidebar angosto: sin esto aparecería la barra de scroll horizontal */
-  body.panel-gestion .dash__sidebar {
+  body.panel-gestion .dash-sidebar {
     top: 0;
     height: 100vh;
     overflow-x: hidden;
@@ -286,27 +286,27 @@ body.panel-gestion .container { max-width: none; }
 }
 
 /* separadores del sidebar: una línea con la misma distancia arriba y abajo */
-.dash__separador {
+.dash-separador {
   margin: var(--space-2) 0;
   border: 0;
   border-top: 1px solid var(--line);
 }
 
 /* el separador de abajo toma el espacio libre de arriba suyo, así queda anclado al fondo junto con cambiar a vecino */
-.dash__nav + .dash__separador { margin-top: auto; }
+.dash-nav + .dash-separador { margin-top: auto; }
 
 /* sin espacio libre (pantallas bajas), el menú igual deja 16px sobre ese separador */
-body.panel-gestion .dash__nav { margin-bottom: var(--space-2); }
+body.panel-gestion .dash-nav { margin-bottom: var(--space-2); }
 
 /* en el panel, la línea bajo el usuario es el separador, así que se quita la de la cabecera del usuario */
-body.panel-gestion .dash__user {
+body.panel-gestion .dash-user {
   padding-bottom: 0;
   margin-bottom: 0;
   border-bottom: 0;
 }
 
 /* 38px de alto para que el sidebar entre sin scroll; 13px a los costados centran el ícono de 18px en el botón colapsado de 44px */
-body.panel-gestion .dash__nav-item {
+body.panel-gestion .dash-nav-item {
   height: 38px;
   padding: 0 13px;
 }
@@ -355,22 +355,22 @@ body.panel-gestion .dash__nav-item {
   font-size: 0.85rem;
 }
 
-.mapa-leyenda__grupo {
+.mapa-leyenda-grupo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 0.9rem;
 }
 
-.mapa-leyenda__grupo strong { width: 100%; }
+.mapa-leyenda-grupo strong { width: 100%; }
 
-.mapa-leyenda__item {
+.mapa-leyenda-item {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
 }
 
-.mapa-leyenda__color {
+.mapa-leyenda-color {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -389,17 +389,17 @@ body.panel-gestion .dash__nav-item {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
-.mapa-marca--contenedor { border-radius: 50%; }
+.mapa-marca-contenedor { border-radius: 50%; }
 
 /* contenedor elegido para la ruta que se está armando */
-.mapa-marca--contenedor.is-seleccionado {
+.mapa-marca-contenedor.is-seleccionado {
   border-color: #ffd400;
   box-shadow: 0 0 0 3px #2c3930, 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 .mapa-ruta { margin-bottom: var(--space-3); }
 
-.mapa-ruta__modo {
+.mapa-ruta-modo {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -408,19 +408,19 @@ body.panel-gestion .dash__nav-item {
   cursor: pointer;
 }
 
-.mapa-ruta__ayuda {
+.mapa-ruta-ayuda {
   margin: var(--space-1) 0;
   color: var(--moss);
   font-size: 0.88rem;
 }
 
-.mapa-ruta__acciones {
+.mapa-ruta-acciones {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
 }
 
-.mapa-ruta__resumen {
+.mapa-ruta-resumen {
   margin-top: var(--space-2);
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
@@ -429,19 +429,19 @@ body.panel-gestion .dash__nav-item {
   line-height: 1.5;
 }
 
-.mapa-leyenda__linea {
+.mapa-leyenda-linea {
   width: 22px;
   height: 5px;
   border-radius: 3px;
 }
 
-.mapa-marca--instalacion {
+.mapa-marca-instalacion {
   border-radius: 8px;
   font-size: 0.85rem;
 }
 
 /* la incidencia se corre hacia arriba a la derecha para no tapar el ID de su contenedor */
-.mapa-marca--incidencia {
+.mapa-marca-incidencia {
   border-radius: 50%;
   font-size: 0.8rem;
   transform: translate(12px, -12px);
@@ -461,12 +461,12 @@ body.panel-gestion .dash__nav-item {
   font-size: 1rem;
 }
 
-.mapa-info__desc {
+.mapa-info-desc {
   margin-top: 0.35rem;
   white-space: pre-line;
 }
 
-.mapa-info__coords {
+.mapa-info-coords {
   margin-top: 0.35rem;
   color: #5a6b60;
   font-family: var(--font-mono);
@@ -520,18 +520,18 @@ body.panel-gestion .dash__nav-item {
   margin-bottom: var(--space-3);
 }
 
-.dialogo__acciones {
+.dialogo-acciones {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
 }
 
-.btn--peligro {
+.btn-peligro {
   background: #c0392b;
   color: #fff;
 }
 
-.btn--peligro:hover { background: #a93226; }
+.btn-peligro:hover { background: #a93226; }
 
 /* formulario de alta y modificación de usuarios, separado en secciones */
 .form-usuario h3 {
@@ -541,37 +541,37 @@ body.panel-gestion .dash__nav-item {
 
 .form-usuario h3:first-child { margin-top: 0; }
 
-.form-usuario__aviso {
+.form-usuario-aviso {
   margin-bottom: var(--space-2);
   color: var(--moss);
   font-size: 0.85rem;
 }
 
 /* sin texto (por ejemplo, el estado en un alta) no ocupa lugar */
-.form-usuario__aviso:empty { display: none; }
+.form-usuario-aviso:empty { display: none; }
 
 /* filtros en una sola fila: los campos se reparten el ancho y el botón queda a la derecha, alineado abajo con ellos */
-.form-row--filtro {
+.form-row-filtro {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
 }
 
 /* cada campo se estira por igual, con un mínimo: si no entran todos, pasan a la línea siguiente */
-.form-row--filtro .field {
+.form-row-filtro .field {
   flex: 1 1 9rem;
   margin-bottom: 0;
 }
 
-.form-row--filtro .btn { height: 44px; }
+.form-row-filtro .btn { height: 44px; }
 
 /* chip rojo para los usuarios eliminados, con los tonos del botón de peligro */
-.status-chip--baja {
+.status-chip-baja {
   background: rgba(192, 57, 43, 0.12);
   color: #a93226;
 }
 
-body.dark-mode .status-chip--baja { color: #e8857a; }
+body.dark-mode .status-chip-baja { color: #e8857a; }
 
 /* tarjeta de consulta: la barra de búsqueda arriba y la tabla de borde a borde debajo, hasta el fondo de la tarjeta */
 .tarjeta-consulta {
@@ -580,7 +580,7 @@ body.dark-mode .status-chip--baja { color: #e8857a; }
 }
 
 /* con tarjeta de consulta, cada contenedor hasta ella ocupa el alto libre, así la tarjeta llega hasta el footer */
-body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash__panel, .view) {
+body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-panel, .view) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -612,7 +612,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash_
 /* buscador con la lupa dentro del campo */
 .buscador { position: relative; }
 
-.form-row--filtro .buscador { flex-basis: 16rem; }
+.form-row-filtro .buscador { flex-basis: 16rem; }
 
 .buscador svg {
   position: absolute;
@@ -635,7 +635,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash_
   background: color-mix(in srgb, var(--line) 50%, transparent);
 }
 
-.segmentos__opcion {
+.segmentos-opcion {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -649,14 +649,14 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash_
   font-weight: 500;
 }
 
-.segmentos__opcion:hover { color: var(--pine); }
+.segmentos-opcion:hover { color: var(--pine); }
 
-.segmentos__opcion[aria-pressed="true"] {
+.segmentos-opcion[aria-pressed="true"] {
   background: var(--paper);
   color: var(--pine);
 }
 
-.segmentos__cuenta {
+.segmentos-cuenta {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   opacity: 0.7;
@@ -680,7 +680,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash_
 .datos dd { font-weight: 500; }
 
 /* varios botones a la derecha del título de un bloque */
-.bloque-titulo__acciones {
+.bloque-titulo-acciones {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);

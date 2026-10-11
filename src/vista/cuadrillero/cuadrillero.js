@@ -123,8 +123,8 @@
       .map(
         (t) => `
         <div class="stat-card">
-          <div class="stat-card__label">${t.etiqueta}</div>
-          <div class="stat-card__value${t.destacada ? ' is-accent' : ''}">${t.valor}</div>
+          <div class="stat-card-label">${t.etiqueta}</div>
+          <div class="stat-card-value${t.destacada ? ' is-accent' : ''}">${t.valor}</div>
         </div>`
       )
       .join('');
@@ -158,32 +158,32 @@
     const fin = r.ultimaFinalizacion ? ` · <b>Última finalización:</b> ${escaparHtml(r.ultimaFinalizacion)}` : '';
     const bloqueo =
       conAcciones && r.estado === 'Programada' && r.bloqueoInicio
-        ? `<p class="incident-card__meta">${escaparHtml(r.bloqueoInicio)}</p>`
+        ? `<p class="incident-card-meta">${escaparHtml(r.bloqueoInicio)}</p>`
         : '';
 
     let acciones = '';
     if (conAcciones) {
-      const botones = [`<button type="button" class="btn btn--ghost" data-mapa="${r.id}">Ver en el mapa</button>`];
+      const botones = [`<button type="button" class="btn btn-ghost" data-mapa="${r.id}">Ver en el mapa</button>`];
       if (r.esCoordinador && r.estado === 'Programada') {
         const atributos = r.bloqueoInicio ? `disabled title="${escaparHtml(r.bloqueoInicio)}"` : '';
-        botones.push(`<button type="button" class="btn btn--accent" data-iniciar="${r.id}" ${atributos}>Iniciar ruta</button>`);
+        botones.push(`<button type="button" class="btn btn-accent" data-iniciar="${r.id}" ${atributos}>Iniciar ruta</button>`);
       }
       if (r.puedeLiberarCamion) {
-        botones.push(`<button type="button" class="btn btn--ghost" data-liberar="${r.id}">Dejar camión disponible</button>`);
+        botones.push(`<button type="button" class="btn btn-ghost" data-liberar="${r.id}">Dejar camión disponible</button>`);
       }
-      acciones = `<div class="incident-card__admin-actions">${botones.join('')}</div>`;
+      acciones = `<div class="incident-card-admin-actions">${botones.join('')}</div>`;
     }
 
     return `
       <article class="incident-card">
-        <div class="incident-card__top">
+        <div class="incident-card-top">
           <div>
-            <div class="incident-card__type">${escaparHtml(r.codigo)} · ${escaparHtml(r.tipo)}</div>
-            <div class="incident-card__meta">${escaparHtml(r.tipoResiduo)} · Camión ${escaparHtml(r.matricula)} (${escaparHtml(r.estadoCamion)}) · Destino: ${escaparHtml(r.instalacion)}</div>
+            <div class="incident-card-type">${escaparHtml(r.codigo)} · ${escaparHtml(r.tipo)}</div>
+            <div class="incident-card-meta">${escaparHtml(r.tipoResiduo)} · Camión ${escaparHtml(r.matricula)} (${escaparHtml(r.estadoCamion)}) · Destino: ${escaparHtml(r.instalacion)}</div>
           </div>
-          <span class="status-chip status-chip--${CLASE_ESTADO[r.estado] ?? ''}">${escaparHtml(r.atrasada ? 'Atrasada' : r.estado)}</span>
+          <span class="status-chip status-chip-${CLASE_ESTADO[r.estado] ?? ''}">${escaparHtml(r.atrasada ? 'Atrasada' : r.estado)}</span>
         </div>
-        <p class="incident-card__desc">
+        <p class="incident-card-desc">
           <b>Inicio:</b> ${inicio} · <b>Frecuencia:</b> ${escaparHtml(r.dias || 'Sin frecuencia')}${fin}<br />
           <b>Cuadrilla:</b> ${cuadrilla}<br />
           ${asignacion}
@@ -250,25 +250,25 @@
     // solo se resuelve con la ruta de resolución en curso
     const acciones =
       inc.estado === 'En curso' && ruta?.iniciada
-        ? `<div class="incident-card__admin-actions">
-             <button type="button" class="btn btn--accent" data-resolver="${inc.id}">Marcar como resuelta</button>
+        ? `<div class="incident-card-admin-actions">
+             <button type="button" class="btn btn-accent" data-resolver="${inc.id}">Marcar como resuelta</button>
            </div>`
         : '';
 
     return `
       <article class="incident-card">
-        <div class="incident-card__top">
+        <div class="incident-card-top">
           <div>
-            <div class="incident-card__type">${escaparHtml(inc.motivo)}</div>
-            <div class="incident-card__meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}${rutaTexto}</div>
+            <div class="incident-card-type">${escaparHtml(inc.motivo)}</div>
+            <div class="incident-card-meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}${rutaTexto}</div>
           </div>
-          <span class="status-chip status-chip--${CLASE_ESTADO[inc.estado] ?? ''}">${escaparHtml(inc.estado)}</span>
+          <span class="status-chip status-chip-${CLASE_ESTADO[inc.estado] ?? ''}">${escaparHtml(inc.estado)}</span>
         </div>
-        <p class="incident-card__desc">${escaparHtml(inc.descripcion)}</p>
+        <p class="incident-card-desc">${escaparHtml(inc.descripcion)}</p>
         <div class="status-track" aria-hidden="true">
-          <span class="status-track__step ${paso >= 1 ? 'is-done' : ''}"></span>
-          <span class="status-track__step ${paso >= 2 ? 'is-done' : ''}"></span>
-          <span class="status-track__step ${paso >= 3 ? 'is-done' : ''}"></span>
+          <span class="status-track-step ${paso >= 1 ? 'is-done' : ''}"></span>
+          <span class="status-track-step ${paso >= 2 ? 'is-done' : ''}"></span>
+          <span class="status-track-step ${paso >= 3 ? 'is-done' : ''}"></span>
         </div>
         ${acciones}
       </article>`;
@@ -317,7 +317,7 @@
           <td>${escaparHtml(c.latitud)}, ${escaparHtml(c.longitud)}</td>
           <td>${c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin registrar'}</td>
           <td><input type="datetime-local" data-fecha="${c.id}" value="${ahora}" max="${ahora}" aria-label="Fecha de recogida del contenedor ${c.id}" /></td>
-          <td><button type="button" class="btn btn--ghost" data-recoger="${c.id}">Registrar</button></td>
+          <td><button type="button" class="btn btn-ghost" data-recoger="${c.id}">Registrar</button></td>
         </tr>`
       )
     );
@@ -383,12 +383,12 @@
 
   // navegación entre vistas
   function iniciarNav() {
-    const botones = document.querySelectorAll('.dash__nav-item');
+    const botones = document.querySelectorAll('.dash-nav-item');
     const vistas = document.querySelectorAll('.view');
     botones.forEach((btn) => {
       btn.addEventListener('click', () => {
         botones.forEach((b) => b.classList.toggle('is-active', b === btn));
-        vistas.forEach((v) => v.classList.toggle('is-active', v.dataset.view === btn.dataset.view));
+        vistas.forEach((v) => v.classList.toggle('is-active', v.dataset.vista === btn.dataset.vista));
       });
     });
   }
@@ -441,7 +441,7 @@
       btnMenuMovil.setAttribute('aria-expanded', String(abierto));
     });
     overlay.addEventListener('click', cerrar);
-    sidebar.querySelectorAll('.dash__nav-item').forEach((btn) => btn.addEventListener('click', cerrar));
+    sidebar.querySelectorAll('.dash-nav-item').forEach((btn) => btn.addEventListener('click', cerrar));
   }
 
   // menú móvil del encabezado

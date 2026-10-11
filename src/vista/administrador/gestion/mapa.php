@@ -46,14 +46,14 @@ require __DIR__ . '/../../assets/modules/panel.php';
         <label><input type="checkbox" value="Domingo" /> Domingo</label>
       </div>
     </div>
-    <label class="mapa-ruta__modo"><input type="checkbox" id="rutaModo" checked /> Modo selección: el clic en un contenedor lo agrega o lo quita de la ruta</label>
-    <p class="mapa-ruta__ayuda" id="rutaSeleccion">Activá el modo selección y hacé clic en los contenedores del mapa para agregarlos o quitarlos de la ruta.</p>
-    <div class="mapa-ruta__acciones">
-      <button type="button" class="btn btn--ghost" id="rutaTodos">Seleccionar todos los del tipo</button>
-      <button type="button" class="btn btn--ghost" id="rutaLimpiar">Limpiar selección</button>
-      <button type="submit" class="btn btn--accent" id="rutaGuardar" disabled>Guardar ruta</button>
+    <label class="mapa-ruta-modo"><input type="checkbox" id="rutaModo" checked /> Modo selección: el clic en un contenedor lo agrega o lo quita de la ruta</label>
+    <p class="mapa-ruta-ayuda" id="rutaSeleccion">Activá el modo selección y hacé clic en los contenedores del mapa para agregarlos o quitarlos de la ruta.</p>
+    <div class="mapa-ruta-acciones">
+      <button type="button" class="btn btn-ghost" id="rutaTodos">Seleccionar todos los del tipo</button>
+      <button type="button" class="btn btn-ghost" id="rutaLimpiar">Limpiar selección</button>
+      <button type="submit" class="btn btn-accent" id="rutaGuardar" disabled>Guardar ruta</button>
     </div>
-    <p class="mapa-ruta__resumen" id="rutaResumen" hidden></p>
+    <p class="mapa-ruta-resumen" id="rutaResumen" hidden></p>
     <div class="form-success" id="rutaExito"></div>
   </form>
 

@@ -55,25 +55,25 @@ function generarTarjetaIncidencia(inc, conAccionesAdmin) {
   // el administrador solo puede cancelar incidencias abiertas o en curso (RF-INC-02)
   const acciones =
     conAccionesAdmin && estaPendiente(inc)
-      ? `<div class="incident-card__admin-actions">
-           <button type="button" class="btn btn--ghost" data-cancelar="${inc.id}">Cancelar incidencia</button>
+      ? `<div class="incident-card-admin-actions">
+           <button type="button" class="btn btn-ghost" data-cancelar="${inc.id}">Cancelar incidencia</button>
          </div>`
       : '';
 
   return `
     <article class="incident-card">
-      <div class="incident-card__top">
+      <div class="incident-card-top">
         <div>
-          <div class="incident-card__type">${escaparHtml(inc.motivo)}</div>
-          <div class="incident-card__meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}</div>
+          <div class="incident-card-type">${escaparHtml(inc.motivo)}</div>
+          <div class="incident-card-meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}</div>
         </div>
-        <span class="status-chip status-chip--${CLASE_ESTADO[inc.estado] ?? ''}">${escaparHtml(inc.estado)}</span>
+        <span class="status-chip status-chip-${CLASE_ESTADO[inc.estado] ?? ''}">${escaparHtml(inc.estado)}</span>
       </div>
-      <p class="incident-card__desc">${escaparHtml(inc.descripcion)}</p>
+      <p class="incident-card-desc">${escaparHtml(inc.descripcion)}</p>
       <div class="status-track" aria-hidden="true">
-        <span class="status-track__step ${paso >= 1 ? 'is-done' : ''}"></span>
-        <span class="status-track__step ${paso >= 2 ? 'is-done' : ''}"></span>
-        <span class="status-track__step ${paso >= 3 ? 'is-done' : ''}"></span>
+        <span class="status-track-step ${paso >= 1 ? 'is-done' : ''}"></span>
+        <span class="status-track-step ${paso >= 2 ? 'is-done' : ''}"></span>
+        <span class="status-track-step ${paso >= 3 ? 'is-done' : ''}"></span>
       </div>
       ${acciones}
     </article>`;

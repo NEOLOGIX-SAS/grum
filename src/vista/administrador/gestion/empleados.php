@@ -6,11 +6,11 @@ require __DIR__ . '/../../assets/modules/panel.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Búsqueda</h2>
-    <a href="usuarios/modificar.php" class="btn btn--accent">Nuevo empleado</a>
+    <a href="usuarios/modificar.php" class="btn btn-accent">Nuevo empleado</a>
   </div>
 
   <form class="card-form" id="formFiltroEmpleados">
-    <div class="form-row form-row--filtro">
+    <div class="form-row form-row-filtro">
       <div class="field">
         <label for="filtroTexto">ID, nombre o CI</label>
         <input type="text" id="filtroTexto" placeholder="Ej: 5, Lucía o 45123455" />
@@ -37,7 +37,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
           <option value="">Todas</option>
         </select>
       </div>
-      <button type="submit" class="btn btn--accent">Buscar</button>
+      <button type="submit" class="btn btn-accent">Buscar</button>
     </div>
   </form>
 

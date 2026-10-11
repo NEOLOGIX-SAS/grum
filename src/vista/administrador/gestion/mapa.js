@@ -50,13 +50,13 @@
 
   function mostrarLeyenda() {
     const generarElementoLeyenda = (color, texto) =>
-      `<span class="mapa-leyenda__item"><span class="mapa-leyenda__color" style="background:${color}"></span>${escaparHtml(texto)}</span>`;
+      `<span class="mapa-leyenda-item"><span class="mapa-leyenda-color" style="background:${color}"></span>${escaparHtml(texto)}</span>`;
     const residuos = Object.entries(COLOR_RESIDUO).map(([tipo, color]) => generarElementoLeyenda(color, tipo)).join('');
     const motivos = Object.entries(COLOR_MOTIVO).map(([motivo, color]) => generarElementoLeyenda(color, motivo)).join('');
 
     document.getElementById('mapaLeyenda').innerHTML = `
-      <div class="mapa-leyenda__grupo"><strong>Tipo de residuo</strong>${residuos}${generarElementoLeyenda(COLOR_VARIOS, 'Varios (instalaciones)')}</div>
-      <div class="mapa-leyenda__grupo"><strong>Incidencias por motivo</strong>${motivos}</div>`;
+      <div class="mapa-leyenda-grupo"><strong>Tipo de residuo</strong>${residuos}${generarElementoLeyenda(COLOR_VARIOS, 'Varios (instalaciones)')}</div>
+      <div class="mapa-leyenda-grupo"><strong>Incidencias por motivo</strong>${motivos}</div>`;
   }
 
   // ícono HTML con el texto y el color indicados; el tamaño depende del tipo de marca
@@ -161,12 +161,12 @@
        <p><b>Fecha de alta:</b> ${escaparHtml(c.fechaAlta)}</p>
        <p><b>Última recogida:</b> ${c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin recoger'}</p>
        <p><b>Incidencias abiertas:</b> ${abiertasPorContenedor.get(Number(c.id)) ?? 0}</p>
-       <p class="mapa-info__coords">${c.latitud}, ${c.longitud}</p>
+       <p class="mapa-info-coords">${c.latitud}, ${c.longitud}</p>
      </div>`;
   }
 
   function crearIconoContenedor(c) {
-    const clase = seleccion.has(Number(c.id)) ? 'mapa-marca--contenedor is-seleccionado' : 'mapa-marca--contenedor';
+    const clase = seleccion.has(Number(c.id)) ? 'mapa-marca-contenedor is-seleccionado' : 'mapa-marca-contenedor';
     return crearIcono(clase, COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS, c.id, 28);
   }
 
@@ -191,7 +191,7 @@
     capas.incidencias.clearLayers();
     incidencias.forEach((inc) => {
       L.marker(obtenerPosicion(inc), {
-        icon: crearIcono('mapa-marca--incidencia', COLOR_MOTIVO[inc.motivo] ?? COLOR_MOTIVO.Otro, '!', 22),
+        icon: crearIcono('mapa-marca-incidencia', COLOR_MOTIVO[inc.motivo] ?? COLOR_MOTIVO.Otro, '!', 22),
         title: `Incidencia #${inc.id}`,
         zIndexOffset: 2000,
       })
@@ -202,7 +202,7 @@
              <p><b>Estado:</b> ${escaparHtml(inc.estado)}</p>
              <p><b>Contenedor:</b> #${inc.idContenedor}</p>
              <p><b>Reportada:</b> ${escaparHtml(inc.fecha)}</p>
-             <p class="mapa-info__desc">${escaparHtml(inc.descripcion)}</p>
+             <p class="mapa-info-desc">${escaparHtml(inc.descripcion)}</p>
            </div>`
         )
         .addTo(capas.incidencias);
@@ -218,7 +218,7 @@
       const porcentaje = Math.round((Number(ins.capacidadOcupada) / Number(ins.capacidadTotal)) * 100);
 
       L.marker(obtenerPosicion(ins), {
-        icon: crearIcono('mapa-marca--instalacion', color, ins.tipo === 'Vertedero' ? 'V' : 'CA', 36),
+        icon: crearIcono('mapa-marca-instalacion', color, ins.tipo === 'Vertedero' ? 'V' : 'CA', 36),
         title: ins.nombre,
         zIndexOffset: 1000,
       })
@@ -231,7 +231,7 @@
              <p><b>Ocupación:</b> ${ins.capacidadOcupada} / ${ins.capacidadTotal} (${porcentaje}%)</p>
              <p><b>Tolerancia:</b> ${ins.tolerancia}</p>
              <p><b>Maquinaria:</b> ${ins.maquinaria}</p>
-             <p class="mapa-info__coords">${ins.latitud}, ${ins.longitud}</p>
+             <p class="mapa-info-coords">${ins.latitud}, ${ins.longitud}</p>
            </div>`
         )
         .addTo(capas.instalaciones);
@@ -271,7 +271,7 @@
              <p><b>Inicio:</b> ${escaparHtml(ruta.fechaInicio)}</p>
              <p><b>Frecuencia:</b> ${escaparHtml(ruta.dias || 'Sin frecuencia')}</p>
              <p><b>Distancia total:</b> ${formatearKm(metros)}${porCalles ? '' : ' (en línea recta)'}</p>
-             <p class="mapa-info__desc"><b>Orden de visita:</b> ${orden}</p>
+             <p class="mapa-info-desc"><b>Orden de visita:</b> ${orden}</p>
            </div>`
         )
         .addTo(capas.rutas);
@@ -283,10 +283,10 @@
       });
     });
 
-    leyenda.innerHTML = `<div class="mapa-leyenda__grupo"><strong>Rutas</strong>${datos.rutas
+    leyenda.innerHTML = `<div class="mapa-leyenda-grupo"><strong>Rutas</strong>${datos.rutas
       .map(
         (r, i) =>
-          `<span class="mapa-leyenda__item"><span class="mapa-leyenda__linea" style="background:${obtenerColorRuta(r.id)}"></span>${escaparHtml(
+          `<span class="mapa-leyenda-item"><span class="mapa-leyenda-linea" style="background:${obtenerColorRuta(r.id)}"></span>${escaparHtml(
             r.codigo
           )} (${formatearKm(recorridos[i].metros)})</span>`
       )

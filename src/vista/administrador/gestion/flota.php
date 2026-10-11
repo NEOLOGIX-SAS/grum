@@ -5,13 +5,13 @@ require __DIR__ . '/../../assets/modules/panel.php';
 ?>
 <div class="view is-active">
   <div class="subtabs" id="fleetSubtabs">
-    <button type="button" class="subtab is-active" data-subview="cuadrillas">Cuadrillas</button>
-    <button type="button" class="subtab" data-subview="camiones">Camiones</button>
-    <button type="button" class="subtab" data-subview="rutas">Rutas</button>
+    <button type="button" class="subtab is-active" data-subvista="cuadrillas">Cuadrillas</button>
+    <button type="button" class="subtab" data-subvista="camiones">Camiones</button>
+    <button type="button" class="subtab" data-subvista="rutas">Rutas</button>
   </div>
 
   <!-- cuadrillas -->
-  <div class="subview is-active" data-subview="cuadrillas">
+  <div class="subview is-active" data-subvista="cuadrillas">
     <form class="card-form" id="crewForm">
       <div class="form-row">
         <div class="field">
@@ -23,14 +23,14 @@ require __DIR__ . '/../../assets/modules/panel.php';
           <input type="number" id="c-members" name="members" min="1" value="3" required />
         </div>
       </div>
-      <button type="submit" class="btn btn--accent">Dar de alta cuadrilla</button>
+      <button type="submit" class="btn btn-accent">Dar de alta cuadrilla</button>
       <div class="form-success" id="crewSuccess">✓ Cuadrilla dada de alta.</div>
     </form>
     <div class="entity-list" id="crewList"></div>
   </div>
 
   <!-- camiones -->
-  <div class="subview" data-subview="camiones">
+  <div class="subview" data-subvista="camiones">
     <form class="card-form" id="truckForm">
       <div class="form-row">
         <div class="field">
@@ -76,14 +76,14 @@ require __DIR__ . '/../../assets/modules/panel.php';
           <input type="number" id="t-combustible" step="0.01" min="0.01" />
         </div>
       </div>
-      <button type="submit" class="btn btn--accent">Dar de alta camión</button>
+      <button type="submit" class="btn btn-accent">Dar de alta camión</button>
       <div class="form-success" id="truckSuccess"></div>
     </form>
     <div class="entity-list" id="truckList"></div>
   </div>
 
   <!-- rutas -->
-  <div class="subview" data-subview="rutas">
+  <div class="subview" data-subvista="rutas">
     <form class="card-form" id="routeForm">
       <div class="form-row">
         <div class="field">
@@ -122,7 +122,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
         <label for="r-days">Días de recolección</label>
         <input type="text" id="r-days" name="days" placeholder="Ej: Lunes, Miércoles, Viernes" required />
       </div>
-      <button type="submit" class="btn btn--accent">Crear ruta</button>
+      <button type="submit" class="btn btn-accent">Crear ruta</button>
       <p style="font-size:0.82rem; color:var(--moss); margin-top:0.5rem;">
         Necesitás al menos una cuadrilla y un camión activos para crear una ruta.
       </p>

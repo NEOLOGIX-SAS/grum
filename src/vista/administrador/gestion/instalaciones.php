@@ -63,7 +63,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
         <input type="text" id="insRut" inputmode="numeric" maxlength="15" placeholder="12 dígitos" />
       </div>
     </div>
-    <button type="submit" class="btn btn--accent">Dar de alta instalación</button>
+    <button type="submit" class="btn btn-accent">Dar de alta instalación</button>
     <div class="form-success" id="insExito"></div>
   </form>
 
@@ -72,7 +72,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
   </div>
 
   <form class="card-form" id="formFiltroInstalacion">
-    <div class="form-row form-row--filtro">
+    <div class="form-row form-row-filtro">
       <div class="field">
         <label for="filtroInsId">ID</label>
         <input type="number" id="filtroInsId" min="1" />
@@ -107,7 +107,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
           <option value="Mezclado">Mezclado</option>
         </select>
       </div>
-      <button type="submit" class="btn btn--accent">Buscar</button>
+      <button type="submit" class="btn btn-accent">Buscar</button>
     </div>
   </form>
 

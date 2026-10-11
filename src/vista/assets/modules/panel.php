@@ -29,22 +29,22 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 
   <!-- encabezado: colapsar el panel lateral (en celular, abrirlo) y cerrar sesión -->
   <header class="panel-encabezado">
-    <button type="button" class="panel-encabezado__btn solo-escritorio" id="sidebarCollapseBtn"
+    <button type="button" class="panel-encabezado-btn solo-escritorio" id="sidebarCollapseBtn"
       aria-label="Colapsar menú lateral" title="Colapsar menú lateral" aria-expanded="true">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <rect x="3" y="4" width="18" height="16" rx="2" />
         <path d="M9 4v16" />
       </svg>
     </button>
-    <button type="button" class="panel-encabezado__btn solo-movil" id="sidebarMobileToggle"
+    <button type="button" class="panel-encabezado-btn solo-movil" id="sidebarMobileToggle"
       aria-label="Abrir menú lateral" aria-expanded="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M4 6h16M4 12h16M4 18h16" />
       </svg>
       Menú
     </button>
-    <h1 class="panel-encabezado__titulo"><?= $titulo ?></h1>
-    <a href="<?= $raiz ?>../controlador/inicio/api/logout.php" class="panel-encabezado__btn">
+    <h1 class="panel-encabezado-titulo"><?= $titulo ?></h1>
+    <a href="<?= $raiz ?>../controlador/inicio/api/logout.php" class="panel-encabezado-btn">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
         <path d="m16 17 5-5-5-5" />
@@ -56,47 +56,47 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 
   <main id="top">
     <section class="dash">
-      <div class="dash__overlay" id="dashOverlay"></div>
+      <div class="dash-overlay" id="dashOverlay"></div>
 
-      <div class="container dash__layout" id="dashLayout">
+      <div class="container dash-layout" id="dashLayout">
 
         <!-- panel lateral -->
-        <aside class="dash__sidebar" id="dashSidebar">
-          <div class="dash__user">
-            <a href="<?= $raiz . $inicioPanel['ruta'] ?>" class="dash__logo"
+        <aside class="dash-sidebar" id="dashSidebar">
+          <div class="dash-user">
+            <a href="<?= $raiz . $inicioPanel['ruta'] ?>" class="dash-logo"
               title="Ir a <?= $inicioPanel['etiqueta'] ?>">
               <img src="<?= $raiz ?>assets/images/grum_logos/isotipo.png"
                 alt="GRUM, ir a <?= $inicioPanel['etiqueta'] ?>" />
             </a>
-            <div class="dash__user-text">
-              <div class="dash__user-name" title="<?= $nombreUsuario ?>"><?= $nombreUsuario ?></div>
-              <div class="dash__user-meta"><?= $textoRol ?></div>
+            <div class="dash-user-text">
+              <div class="dash-user-name" title="<?= $nombreUsuario ?>"><?= $nombreUsuario ?></div>
+              <div class="dash-user-meta"><?= $textoRol ?></div>
             </div>
           </div>
 
-          <hr class="dash__separador" />
+          <hr class="dash-separador" />
 
-          <nav class="dash__nav" id="dashNav">
+          <nav class="dash-nav" id="dashNav">
             <?php foreach ($configuracionPanel['opciones'] as $clave => $opcion): ?>
-              <a href="<?= $raiz . $opcion['ruta'] ?>" class="dash__nav-item<?= $clave === $vista ? ' is-active' : '' ?>">
+              <a href="<?= $raiz . $opcion['ruta'] ?>" class="dash-nav-item<?= $clave === $vista ? ' is-active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="1.6"><?= $opcion['icono'] ?></svg>
-                <span class="dash__nav-label"><?= $opcion['etiqueta'] ?></span>
+                <span class="dash-nav-label"><?= $opcion['etiqueta'] ?></span>
               </a>
             <?php endforeach; ?>
           </nav>
 
-          <hr class="dash__separador" />
+          <hr class="dash-separador" />
 
-          <div class="dash__acciones">
-            <a href="<?= $raiz ?>vecino/perfil.php" class="dash__nav-item">
+          <div class="dash-acciones">
+            <a href="<?= $raiz ?>vecino/perfil.php" class="dash-nav-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <path d="M7 4 3 8l4 4" />
                 <path d="M3 8h13" />
                 <path d="m17 12 4 4-4 4" />
                 <path d="M21 16H8" />
               </svg>
-              <span class="dash__nav-label">Cambiar a vecino</span>
+              <span class="dash-nav-label">Cambiar a vecino</span>
             </a>
           </div>
         </aside>
@@ -107,4 +107,4 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
           <script src="<?= $raiz . $configuracionPanel['script'] ?>"></script>
         <?php endif; ?>
 
-        <div class="dash__panel">
+        <div class="dash-panel">

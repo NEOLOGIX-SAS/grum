@@ -87,15 +87,15 @@
 
   // navegación entre vistas
   function iniciarNavegacion() {
-    const botones = document.querySelectorAll('.dash__nav-item');
+    const botones = document.querySelectorAll('.dash-nav-item');
     const vistas = document.querySelectorAll('.view');
 
     function activarVista(nombre) {
-      botones.forEach((b) => b.classList.toggle('is-active', b.dataset.view === nombre));
-      vistas.forEach((v) => v.classList.toggle('is-active', v.dataset.view === nombre));
+      botones.forEach((b) => b.classList.toggle('is-active', b.dataset.vista === nombre));
+      vistas.forEach((v) => v.classList.toggle('is-active', v.dataset.vista === nombre));
     }
 
-    botones.forEach((btn) => btn.addEventListener('click', () => activarVista(btn.dataset.view)));
+    botones.forEach((btn) => btn.addEventListener('click', () => activarVista(btn.dataset.vista)));
     window.activarVista = activarVista;
   }
 
@@ -199,18 +199,18 @@
         const etiquetaTiempo = tiempo ? ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${tiempo}` : '';
         return `
         <article class="incident-card">
-          <div class="incident-card__top">
+          <div class="incident-card-top">
             <div>
-              <div class="incident-card__type">${escapar(inc.motivo)}</div>
-              <div class="incident-card__meta">Contenedor ${inc.idContenedor} · ${escapar(inc.fecha)} · #${inc.id}${etiquetaTiempo}</div>
+              <div class="incident-card-type">${escapar(inc.motivo)}</div>
+              <div class="incident-card-meta">Contenedor ${inc.idContenedor} · ${escapar(inc.fecha)} · #${inc.id}${etiquetaTiempo}</div>
             </div>
-            <span class="status-chip status-chip--${CLASE_ESTADO[inc.estado]}">${escapar(inc.estado)}</span>
+            <span class="status-chip status-chip-${CLASE_ESTADO[inc.estado]}">${escapar(inc.estado)}</span>
           </div>
-          <p class="incident-card__desc">${escapar(inc.descripcion)}</p>
+          <p class="incident-card-desc">${escapar(inc.descripcion)}</p>
           <div class="status-track" aria-hidden="true">
-            <span class="status-track__step ${paso >= 1 ? 'is-done' : ''}"></span>
-            <span class="status-track__step ${paso >= 2 ? 'is-done' : ''}"></span>
-            <span class="status-track__step ${paso >= 3 ? 'is-done' : ''}"></span>
+            <span class="status-track-step ${paso >= 1 ? 'is-done' : ''}"></span>
+            <span class="status-track-step ${paso >= 2 ? 'is-done' : ''}"></span>
+            <span class="status-track-step ${paso >= 3 ? 'is-done' : ''}"></span>
           </div>
         </article>`;
       })

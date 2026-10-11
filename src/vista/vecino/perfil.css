@@ -1,12 +1,4 @@
-/* ===========================================================
-   GRUM — Mi cuenta (vecino / administración)
-   Todo lo compartido con el resto del panel interno vive en
-   global.css y dashboard.css. Lo único propio de esta página es
-   que su modo oscuro usa un verde secundario más claro que el
-   del resto del panel (--moss), así que lo pisamos acá.
-   Cargar después de global.css y dashboard.css.
-   =========================================================== */
-
+/* en el perfil, el modo oscuro usa un verde secundario más claro que el del resto del panel */
 body.dark-mode {
   --moss: #80d879;
 }

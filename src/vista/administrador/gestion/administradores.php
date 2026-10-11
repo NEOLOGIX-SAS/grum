@@ -11,12 +11,12 @@ require __DIR__ . '/../../assets/modules/panel.php';
     </div>
 
     <form class="card-form" id="formAltaAdmin">
-      <div class="form-row form-row--filtro">
+      <div class="form-row form-row-filtro">
         <div class="field">
           <label for="altaUsuario">Usuario activo y sin rol de gestión</label>
           <select id="altaUsuario" required></select>
         </div>
-        <button type="submit" class="btn btn--accent">Continuar</button>
+        <button type="submit" class="btn btn-accent">Continuar</button>
       </div>
     </form>
   <?php endif; ?>
@@ -26,12 +26,12 @@ require __DIR__ . '/../../assets/modules/panel.php';
   </div>
 
   <form class="card-form" id="formFiltroAdmins">
-    <div class="form-row form-row--filtro">
+    <div class="form-row form-row-filtro">
       <div class="field">
         <label for="filtroTexto">ID, nombre o email</label>
         <input type="text" id="filtroTexto" placeholder="Ej: 5, Lucía o lucia@correo.uy" />
       </div>
-      <button type="submit" class="btn btn--accent">Buscar</button>
+      <button type="submit" class="btn btn-accent">Buscar</button>
     </div>
   </form>
 

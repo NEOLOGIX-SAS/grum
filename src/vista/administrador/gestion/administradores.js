@@ -14,11 +14,11 @@
     (a) => a.id_usuario,
     (a) =>
       `<a href="usuarios/usuario.php?id=${a.id_usuario}&desde=administradores" class="enlace-detalle">${escaparHtml(a.nombre)}</a>` +
-      (a.esRaiz ? ' <span class="status-chip status-chip--resuelto">Raíz</span>' : ''),
+      (a.esRaiz ? ' <span class="status-chip status-chip-resuelto">Raíz</span>' : ''),
     (a) => escaparHtml(a.email),
     (a) => escaparHtml(a.ci),
     (a) => a.fechaAlta,
-    (a) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[a.estado]}">${escaparHtml(a.estado)}</span>`,
+    (a) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[a.estado]}">${escaparHtml(a.estado)}</span>`,
     generarBotonesGestion,
   ];
 

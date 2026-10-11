@@ -12,11 +12,11 @@ require __DIR__ . '/../../../assets/modules/panel.php';
   <h1>Datos del usuario</h1>
   <div class="bloque-titulo">
     <h2>Cuenta</h2>
-    <div class="bloque-titulo__acciones" id="accionesDetalle">
-      <a href="../<?= $origen ?>.php" class="btn btn--ghost">Volver a <?= $origen ?></a>
+    <div class="bloque-titulo-acciones" id="accionesDetalle">
+      <a href="../<?= $origen ?>.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
     </div>
   </div>
-  <p class="form-usuario__aviso" id="detalleAviso"></p>
+  <p class="form-usuario-aviso" id="detalleAviso"></p>
   <div class="card-form">
     <dl class="datos" id="datosCuenta"></dl>
   </div>

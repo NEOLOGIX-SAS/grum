@@ -19,7 +19,7 @@
     pestanias.forEach((pestania) => {
       pestania.addEventListener('click', () => {
         pestanias.forEach((t) => t.classList.toggle('is-active', t === pestania));
-        subvistas.forEach((v) => v.classList.toggle('is-active', v.dataset.subview === pestania.dataset.subview));
+        subvistas.forEach((v) => v.classList.toggle('is-active', v.dataset.subvista === pestania.dataset.subvista));
       });
     });
   }
@@ -31,23 +31,23 @@
       .map(
         (c) => `
         <div class="entity-row ${c.activo ? '' : 'is-inactive'}">
-          <div class="entity-row__main">
-            <div class="entity-row__title">${c.nombre}</div>
-            <div class="entity-row__meta">${c.id} · ${c.integrantes} integrantes</div>
+          <div class="entity-row-main">
+            <div class="entity-row-title">${c.nombre}</div>
+            <div class="entity-row-meta">${c.id} · ${c.integrantes} integrantes</div>
           </div>
-          <div class="entity-row__actions">
+          <div class="entity-row-actions">
             <label class="switch">
-              <input type="checkbox" data-crew-toggle="${c.id}" ${c.activo ? 'checked' : ''} />
-              <span class="switch__track"></span>
+              <input type="checkbox" data-alternar-cuadrilla="${c.id}" ${c.activo ? 'checked' : ''} />
+              <span class="switch-track"></span>
             </label>
           </div>
         </div>`
       )
       .join('');
 
-    lista.querySelectorAll('[data-crew-toggle]').forEach((input) => {
+    lista.querySelectorAll('[data-alternar-cuadrilla]').forEach((input) => {
       input.addEventListener('change', () => {
-        const cuadrilla = flota.cuadrillas.find((c) => c.id === input.dataset.crewToggle);
+        const cuadrilla = flota.cuadrillas.find((c) => c.id === input.dataset.alternarCuadrilla);
         if (cuadrilla) cuadrilla.activo = input.checked;
         mostrarCuadrillas();
         llenarSelectsRuta();
@@ -85,9 +85,9 @@
           .map(
             (t) => `
         <div class="entity-row ${t.activo ? '' : 'is-inactive'}">
-          <div class="entity-row__main">
-            <div class="entity-row__title">${escaparHtml(t.matricula)}</div>
-            <div class="entity-row__meta">${escaparHtml(t.estado)} · Carga ${t.capacidad} · ${t.tripulacion} tripulantes · ${escaparHtml(t.tipoCarga)}</div>
+          <div class="entity-row-main">
+            <div class="entity-row-title">${escaparHtml(t.matricula)}</div>
+            <div class="entity-row-meta">${escaparHtml(t.estado)} · Carga ${t.capacidad} · ${t.tripulacion} tripulantes · ${escaparHtml(t.tipoCarga)}</div>
           </div>
         </div>`
           )
@@ -174,25 +174,25 @@
         const camion = flota.camiones.find((t) => t.id === r.idCamion);
         return `
         <div class="entity-row ${r.activo ? '' : 'is-inactive'}">
-          <div class="entity-row__main">
-            <div class="entity-row__title">${r.nombre}</div>
-            <div class="entity-row__meta">
+          <div class="entity-row-main">
+            <div class="entity-row-title">${r.nombre}</div>
+            <div class="entity-row-meta">
               ${r.barrio} · ${r.dias} · ${cuadrilla ? cuadrilla.nombre : 'Cuadrilla eliminada'} · ${camion ? camion.matricula : 'Camión eliminado'}
             </div>
           </div>
-          <div class="entity-row__actions">
+          <div class="entity-row-actions">
             <label class="switch">
-              <input type="checkbox" data-route-toggle="${r.id}" ${r.activo ? 'checked' : ''} />
-              <span class="switch__track"></span>
+              <input type="checkbox" data-alternar-ruta="${r.id}" ${r.activo ? 'checked' : ''} />
+              <span class="switch-track"></span>
             </label>
           </div>
         </div>`;
       })
       .join('');
 
-    lista.querySelectorAll('[data-route-toggle]').forEach((input) => {
+    lista.querySelectorAll('[data-alternar-ruta]').forEach((input) => {
       input.addEventListener('change', () => {
-        const ruta = flota.rutas.find((r) => r.id === input.dataset.routeToggle);
+        const ruta = flota.rutas.find((r) => r.id === input.dataset.alternarRuta);
         if (ruta) ruta.activo = input.checked;
         mostrarRutas();
       });

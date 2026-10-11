@@ -14,8 +14,8 @@
     <form method="dialog">
       <h3 id="dlgTitulo"></h3>
       <p id="dlgMensaje"></p>
-      <div class="dialogo__acciones">
-        <button type="submit" value="cancelar" class="btn btn--ghost">Cancelar</button>
+      <div class="dialogo-acciones">
+        <button type="submit" value="cancelar" class="btn btn-ghost">Cancelar</button>
         <button type="submit" value="confirmar" class="btn" id="dlgBoton"></button>
       </div>
     </form>

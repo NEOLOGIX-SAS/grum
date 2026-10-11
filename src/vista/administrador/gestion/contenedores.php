@@ -50,7 +50,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
         </label>
       </div>
     </div>
-    <button type="submit" class="btn btn--accent">Dar de alta contenedor</button>
+    <button type="submit" class="btn btn-accent">Dar de alta contenedor</button>
     <div class="form-success" id="contExito"></div>
   </form>
 
@@ -59,7 +59,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
   </div>
 
   <form class="card-form" id="formFiltroContenedor">
-    <div class="form-row form-row--filtro">
+    <div class="form-row form-row-filtro">
       <div class="field">
         <label for="filtroContId">ID</label>
         <input type="number" id="filtroContId" min="1" />
@@ -82,7 +82,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
           <option value="Deshabilitado">Deshabilitado</option>
         </select>
       </div>
-      <button type="submit" class="btn btn--accent">Buscar</button>
+      <button type="submit" class="btn btn-accent">Buscar</button>
     </div>
   </form>
 

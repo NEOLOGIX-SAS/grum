@@ -12,7 +12,7 @@
     elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
   }
 
-  const generarChipEstado = (estado) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[estado]}">${escaparHtml(estado)}</span>`;
+  const generarChipEstado = (estado) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[estado]}">${escaparHtml(estado)}</span>`;
 
   // fecha de la última modificación y quién la hizo: el propio usuario o un administrador
   const describirCambio = (fecha, idModificador, modificador) =>
@@ -20,8 +20,8 @@
 
   // RF-USR-04: el carné vencido suspende al empleado; RF-USR-02: aviso si vence dentro de 30 días
   function generarDetalleCarne(u) {
-    if (u.carneVencido) return `${u.vencimientoCarne} <span class="status-chip status-chip--baja">Vencido</span>`;
-    if (u.advertenciaCarne) return `${u.vencimientoCarne} <span class="status-chip status-chip--revision">${escaparHtml(u.advertenciaCarne)}</span>`;
+    if (u.carneVencido) return `${u.vencimientoCarne} <span class="status-chip status-chip-baja">Vencido</span>`;
+    if (u.advertenciaCarne) return `${u.vencimientoCarne} <span class="status-chip status-chip-revision">${escaparHtml(u.advertenciaCarne)}</span>`;
     return u.vencimientoCarne;
   }
 
@@ -78,7 +78,7 @@
     if (!u.esRaiz && u.estado !== 'Eliminado') {
       elegir('accionesDetalle').insertAdjacentHTML(
         'afterbegin',
-        `<a href="modificar.php?id=${u.id_usuario}&desde=${vista.dataset.origen}" class="btn btn--accent">Modificar</a>`
+        `<a href="modificar.php?id=${u.id_usuario}&desde=${vista.dataset.origen}" class="btn btn-accent">Modificar</a>`
       );
     }
   }

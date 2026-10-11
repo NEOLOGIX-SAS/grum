@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="../assets/styles/global.css" />
   <link rel="stylesheet" href="../assets/styles/dashboard.css" />
   <link rel="stylesheet" href="../assets/styles/dashboard-panel.css" />
-  <link rel="stylesheet" href="cuadrillero.css" />
   <link rel="stylesheet" href="../assets/styles/imagenes.css" />
 </head>
 
@@ -18,37 +17,37 @@
 
   <!-- encabezado -->
   <header class="header is-scrolled" id="header">
-    <div class="container header__bar">
+    <div class="container header-bar">
       <a href="../inicio/index.php" class="brand">
-        <img src="../assets/images/grum_logos/imagotipo.png" alt="GRUM" class="brand__icon" />
-        <span class="brand__name">GRUM</span>
+        <img src="../assets/images/grum_logos/imagotipo.png" alt="GRUM" class="brand-icon" />
+        <span class="brand-name">GRUM</span>
       </a>
 
       <nav class="nav" id="nav">
-        <div class="nav__links">
+        <div class="nav-links">
           <a href="../inicio/index.php">Servicios</a>
           <a href="../inicio/index.php#cobertura">Cobertura</a>
           <a href="../inicio/index.php#contacto">Contacto</a>
         </div>
 
         <div class="account-menu" id="accountMenu">
-          <button class="account-menu__trigger" id="accountTrigger" aria-expanded="false">
-            <span class="avatar avatar--sm" id="headerAvatar">CU</span>
-            <span class="account-menu__name" id="headerName">Cuadrilla Centro 1</span>
+          <button class="account-menu-trigger" id="accountTrigger" aria-expanded="false">
+            <span class="avatar avatar-sm" id="headerAvatar">CU</span>
+            <span class="account-menu-name" id="headerName">Cuadrilla Centro 1</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </button>
-          <div class="account-menu__drop" id="accountDrop">
+          <div class="account-menu-drop" id="accountDrop">
             <a href="../inicio/index.php">Volver al sitio</a>
             <a href="#" id="logoutLink">Cerrar sesión</a>
           </div>
         </div>
       </nav>
 
-      <div class="header__actions">
-        <button id="toggle-theme" class="btn btn--ghost" style="margin-right:0.3rem;">Modo oscuro</button>
-        <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <div class="header-actions">
+        <button id="toggle-theme" class="btn btn-ghost" style="margin-right:0.3rem;">Modo oscuro</button>
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
           <span></span>
         </button>
       </div>
@@ -59,14 +58,14 @@
     <section class="dash-hero">
       <div class="container">
         <div class="eyebrow">Panel Operativo de Cuadrilla</div>
-        <h1 class="dash-hero__title">Hola, <span id="greetName">Cuadrilla</span></h1>
-        <p class="dash-hero__lead">Gestión de tareas de recolección en calle, incidencias asignadas y control de contenedores.</p>
+        <h1 class="dash-hero-title">Hola, <span id="greetName">Cuadrilla</span></h1>
+        <p class="dash-hero-lead">Gestión de tareas de recolección en calle, incidencias asignadas y control de contenedores.</p>
       </div>
     </section>
 
     <section class="dash">
       <div class="container">
-        <button type="button" class="dash__mobile-toggle" id="sidebarMobileToggle" aria-label="Abrir menú" aria-expanded="false">
+        <button type="button" class="dash-mobile-toggle" id="sidebarMobileToggle" aria-label="Abrir menú" aria-expanded="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -74,66 +73,66 @@
         </button>
       </div>
 
-      <div class="dash__overlay" id="dashOverlay"></div>
+      <div class="dash-overlay" id="dashOverlay"></div>
 
-      <div class="container dash__layout" id="dashLayout">
+      <div class="container dash-layout" id="dashLayout">
 
         <!-- panel lateral -->
-        <aside class="dash__sidebar" id="dashSidebar">
-          <div class="dash__user">
+        <aside class="dash-sidebar" id="dashSidebar">
+          <div class="dash-user">
             <span class="avatar" id="sidebarAvatar">C1</span>
-            <div class="dash__user-text">
-              <div class="dash__user-name" id="sidebarName">Cuadrilla Centro 1</div>
-              <div class="dash__user-meta">Operario / Cuadrillero</div>
+            <div class="dash-user-text">
+              <div class="dash-user-name" id="sidebarName">Cuadrilla Centro 1</div>
+              <div class="dash-user-meta">Operario / Cuadrillero</div>
             </div>
-            <button type="button" class="dash__collapse-btn" id="sidebarCollapseBtn" aria-label="Colapsar menú" aria-expanded="true">
+            <button type="button" class="dash-collapse-btn" id="sidebarCollapseBtn" aria-label="Colapsar menú" aria-expanded="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m14 6-6 6 6 6" />
               </svg>
             </button>
           </div>
 
-          <nav class="dash__nav" id="dashNav">
-            <button type="button" class="dash__nav-item is-active" data-view="dashboard">
+          <nav class="dash-nav" id="dashNav">
+            <button type="button" class="dash-nav-item is-active" data-vista="dashboard">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <rect x="3" y="3" width="8" height="8" rx="1.5" />
                 <rect x="13" y="3" width="8" height="5" rx="1.5" />
                 <rect x="13" y="10" width="8" height="11" rx="1.5" />
                 <rect x="3" y="13" width="8" height="8" rx="1.5" />
               </svg>
-              <span class="dash__nav-label">Resumen</span>
+              <span class="dash-nav-label">Resumen</span>
             </button>
-            <button type="button" class="dash__nav-item" data-view="incidencias">
+            <button type="button" class="dash-nav-item" data-vista="incidencias">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <path d="M12 3 2 21h20L12 3Z" />
                 <path d="M12 10v4M12 17h.01" />
               </svg>
-              <span class="dash__nav-label">Incidencias Asignadas</span>
-              <span class="dash__nav-badge" id="incidentsBadge">0</span>
+              <span class="dash-nav-label">Incidencias Asignadas</span>
+              <span class="dash-nav-badge" id="incidentsBadge">0</span>
             </button>
-            <button type="button" class="dash__nav-item" data-view="rutas">
+            <button type="button" class="dash-nav-item" data-vista="rutas">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <path d="M3 17l6-6 4 4 8-8"/>
                 <path d="M17 7h4v4"/>
               </svg>
-              <span class="dash__nav-label">Mi Ruta Asignada</span>
+              <span class="dash-nav-label">Mi Ruta Asignada</span>
             </button>
-            <button type="button" class="dash__nav-item" data-view="contenedores">
+            <button type="button" class="dash-nav-item" data-vista="contenedores">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <rect x="5" y="4" width="14" height="16" rx="2" />
                 <path d="M9 2h6" />
                 <path d="M10 10v6M14 10v6" />
               </svg>
-              <span class="dash__nav-label">Registro Recogida</span>
+              <span class="dash-nav-label">Registro Recogida</span>
             </button>
           </nav>
         </aside>
 
         <!-- panel de vistas -->
-        <div class="dash__panel">
+        <div class="dash-panel">
 
           <!-- vista: dashboard -->
-          <div class="view is-active" data-view="dashboard">
+          <div class="view is-active" data-vista="dashboard">
             <div class="view-head">
               <h2>Estado de Trabajo</h2>
               <p>Métricas operativas del turno actual.</p>
@@ -148,7 +147,7 @@
           </div>
 
           <!-- vista: incidencias -->
-          <div class="view" data-view="incidencias">
+          <div class="view" data-vista="incidencias">
             <div class="view-head">
               <h2>Atención de Incidencias</h2>
               <p>Actualizá el estado de los reportes a medida que acudes al lugar.</p>
@@ -160,7 +159,7 @@
           </div>
 
           <!-- vista: rutas -->
-          <div class="view" data-view="rutas">
+          <div class="view" data-vista="rutas">
             <div class="view-head">
               <h2>Ruta Actual</h2>
               <p>Detalle de zonas, camión asignado y secuencia de trabajo.</p>
@@ -169,7 +168,7 @@
           </div>
 
           <!-- vista: registro de recogida -->
-          <div class="view" data-view="contenedores">
+          <div class="view" data-vista="contenedores">
             <div class="view-head">
               <h2>Registro de Recogida de Contenedores</h2>
               <p>Actualizá la fecha y hora de recogida tras vaciar un contenedor.</p>
@@ -189,7 +188,7 @@
                   </select>
                 </div>
               </div>
-              <button type="submit" class="btn btn--accent">Registrar Recogida</button>
+              <button type="submit" class="btn btn-accent">Registrar Recogida</button>
               <div class="form-success" id="pickupSuccess">✓ Recogida registrada con éxito.</div>
             </form>
 
@@ -214,7 +213,7 @@
   </main>
 
   <footer class="footer">
-    <div class="container footer__bottom" style="border-top:none; padding-top:0;">
+    <div class="container footer-bottom" style="border-top:none; padding-top:0;">
       <span>© 2026 GRUM — Gestión de Residuos Urbanos de Montevideo.</span>
       <a href="../inicio/index.php">Contacto</a>
     </div>

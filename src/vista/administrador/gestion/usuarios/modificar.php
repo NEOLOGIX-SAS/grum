@@ -14,9 +14,9 @@ require __DIR__ . '/../../../assets/modules/panel.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2><?= $idUsuario ? 'Modificación' : 'Alta' ?></h2>
-    <a href="../<?= $origen ?>.php" class="btn btn--ghost">Volver a <?= $origen ?></a>
+    <a href="../<?= $origen ?>.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
   </div>
-  <p class="form-usuario__aviso" id="usrResumen"></p>
+  <p class="form-usuario-aviso" id="usrResumen"></p>
 
   <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?? '' ?>"
     data-volver="../<?= $origen ?>.php" data-rol="<?= $rolSugerido ?>">
@@ -44,7 +44,7 @@ require __DIR__ . '/../../../assets/modules/panel.php';
           <input type="date" id="usrCarne" />
         </div>
       </div>
-      <p class="form-usuario__aviso" id="usrAvisoCarne" hidden></p>
+      <p class="form-usuario-aviso" id="usrAvisoCarne" hidden></p>
     </div>
 
     <h3>Rol de gestión</h3>
@@ -58,10 +58,10 @@ require __DIR__ . '/../../../assets/modules/panel.php';
         <select id="usrInstalacion"></select>
       </div>
     </div>
-    <p class="form-usuario__aviso" id="usrAvisoRol" hidden>Para cambiar el rol, primero revocalo desde la tabla de
+    <p class="form-usuario-aviso" id="usrAvisoRol" hidden>Para cambiar el rol, primero revocalo desde la tabla de
       usuarios.</p>
 
-    <button type="submit" class="btn btn--accent"
+    <button type="submit" class="btn btn-accent"
       id="usrGuardar"><?= $idUsuario ? 'Guardar cambios' : 'Crear empleado' ?></button>
     <div class="form-success" id="usrExito"></div>
   </form>

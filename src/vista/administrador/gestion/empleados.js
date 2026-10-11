@@ -12,7 +12,7 @@
     let aviso = `Vence en ${e.diasCarne} día${e.diasCarne === 1 ? '' : 's'}`;
     if (e.diasCarne === 0) aviso = 'Vence hoy';
     if (e.diasCarne < 0) aviso = 'Vencido';
-    return `${e.vencimientoCarne} <span class="status-chip status-chip--revision">${aviso}</span>`;
+    return `${e.vencimientoCarne} <span class="status-chip status-chip-revision">${aviso}</span>`;
   }
 
   // modificar abre el formulario, que al guardar vuelve a esta tabla; revocar deja al empleado solo como vecino (RF-USR-05)
@@ -33,7 +33,7 @@
     (e) => (e.rol === 'operario' ? escaparHtml(e.instalacion) : '—'),
     (e) => (e.rol === 'cuadrillero' ? (e.estaTrabajando ? 'Sí' : 'No') : '—'),
     generarCeldaCarne,
-    (e) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[e.estado]}">${escaparHtml(e.estado)}</span>`,
+    (e) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[e.estado]}">${escaparHtml(e.estado)}</span>`,
     generarBotonesGestion,
   ];
 

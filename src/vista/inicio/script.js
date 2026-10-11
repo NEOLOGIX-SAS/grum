@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // los elementos aparecen con una animación al entrar en pantalla
-  const elementosRevelar = document.querySelectorAll('[data-reveal]');
+  const elementosRevelar = document.querySelectorAll('[data-revelar]');
   const prefiereMenosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (prefiereMenosMovimiento || !('IntersectionObserver' in window)) {
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cronograma = document.getElementById('cronograma');
 
   const ponerCifra = (nombre, valor) => {
-    document.querySelectorAll(`[data-stat="${nombre}"]`).forEach((elemento) => {
+    document.querySelectorAll(`[data-cifra="${nombre}"]`).forEach((elemento) => {
       elemento.textContent = valor;
     });
   };
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // textContent evita inyectar HTML con valores que vienen de la base
       Object.entries(datos.contenedores.porTipo).forEach(([tipo, cantidad]) => {
-        chipsTipos.appendChild(crearElemento('span', 'chip chip--on', `${tipo} · ${formatoNum.format(cantidad)}`));
+        chipsTipos.appendChild(crearElemento('span', 'chip chip-on', `${tipo} · ${formatoNum.format(cantidad)}`));
       });
       datos.recoleccion.cronograma.forEach(({ tipoResiduo, dias }) => {
         const fila = crearElemento('div', 'schedule-row', '');

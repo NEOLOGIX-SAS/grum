@@ -28,8 +28,8 @@
       .map(
         (c) => `
         <div class="stat-card">
-          <div class="stat-card__label">${c.etiqueta}</div>
-          <div class="stat-card__value${c.destacada ? ' is-accent' : ''}">${c.valor}</div>
+          <div class="stat-card-label">${c.etiqueta}</div>
+          <div class="stat-card-value${c.destacada ? ' is-accent' : ''}">${c.valor}</div>
         </div>`
       )
       .join('');

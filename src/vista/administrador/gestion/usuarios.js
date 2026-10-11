@@ -65,7 +65,7 @@
     (u) => `<a href="usuarios/usuario.php?id=${u.id_usuario}" class="enlace-detalle"><strong>${escaparHtml(u.nombre)}</strong></a>`,
     (u) => escaparHtml(u.email),
     formatearRol,
-    (u) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[u.estado]}">${escaparHtml(u.estado)}</span>`,
+    (u) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[u.estado]}">${escaparHtml(u.estado)}</span>`,
     (u) => u.fechaCreacion,
     (u) => u.fechaBaja ?? '—',
     generarBotonesGestion,
@@ -81,7 +81,7 @@
   function contarRoles() {
     document.querySelectorAll('#filtroRol [data-rol]').forEach((btn) => {
       const cantidad = btn.dataset.rol ? encontrados.filter((u) => obtenerRol(u) === btn.dataset.rol).length : encontrados.length;
-      btn.querySelector('.segmentos__cuenta').textContent = cantidad;
+      btn.querySelector('.segmentos-cuenta').textContent = cantidad;
     });
   }
 
