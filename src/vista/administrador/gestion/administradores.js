@@ -13,7 +13,9 @@
   // una función por columna, en el orden de los títulos de administradores.php
   const celdas = [
     (a) => a.id_usuario,
-    (a) => escapeHtml(a.nombre) + (a.esRaiz ? ' <span class="status-chip status-chip--resuelto">Raíz</span>' : ''),
+    (a) =>
+      `<a href="usuarios/usuario.php?id=${a.id_usuario}&desde=administradores" class="enlace-detalle">${escapeHtml(a.nombre)}</a>` +
+      (a.esRaiz ? ' <span class="status-chip status-chip--resuelto">Raíz</span>' : ''),
     (a) => escapeHtml(a.email),
     (a) => escapeHtml(a.ci),
     (a) => a.fechaAlta,

@@ -63,7 +63,7 @@
   // una función por columna, en el orden de los títulos de usuarios.php
   const celdas = [
     (u) => u.id_usuario,
-    (u) => `<strong>${escapeHtml(u.nombre)}</strong>`,
+    (u) => `<a href="usuarios/usuario.php?id=${u.id_usuario}" class="enlace-detalle"><strong>${escapeHtml(u.nombre)}</strong></a>`,
     (u) => escapeHtml(u.email),
     textoRol,
     (u) => `<span class="status-chip status-chip--${chipEstadoUsuario[u.estado]}">${escapeHtml(u.estado)}</span>`,

@@ -27,7 +27,7 @@
   // una función por columna, en el orden de los títulos de empleados.php
   const celdas = [
     (e) => e.id_usuario,
-    (e) => escapeHtml(e.nombre),
+    (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle">${escapeHtml(e.nombre)}</a>`,
     (e) => escapeHtml(e.email),
     (e) => escapeHtml(e.ci),
     (e) => nombresRol[e.rol],
