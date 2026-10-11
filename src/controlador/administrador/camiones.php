@@ -1,5 +1,4 @@
 <?php
-// módulo de camiones (RF-CAM): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../scripts/modelos/Camion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 

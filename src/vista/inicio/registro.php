@@ -9,7 +9,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
 
   <div class="body-bg"></div>
 
-  <!-- HEADER -->
+  <!-- encabezado -->
   <header class="header">
     <div class="header-inner">
       </a>
@@ -28,7 +28,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
     </div>
   </header>
 
-  <!-- CONTENIDO -->
+  <!-- contenido -->
   <main class="main">
     <div class="card">
 

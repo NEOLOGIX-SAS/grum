@@ -1,5 +1,4 @@
 <?php
-// módulo de contenedores (RF-CON): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 

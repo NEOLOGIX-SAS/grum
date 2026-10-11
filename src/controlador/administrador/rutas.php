@@ -1,5 +1,4 @@
 <?php
-// módulo de rutas (RF-RUT): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../scripts/modelos/Ruta.php';
 require_once __DIR__ . '/../scripts/modelos/Camion.php';
 require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
@@ -84,7 +83,7 @@ function obtenerFechaHoraBase(PDO $bd): DateTime
     return new DateTime($bd->query('SELECT NOW()')->fetchColumn());
 }
 
-// estado de la ruta: En curso, Finalizada (sin frecuencia) o Programada, con su próximo inicio
+// estado de la ruta: en curso, finalizada (sin frecuencia) o programada, con su próximo inicio
 function calcularEstadoRuta(array $ruta, DateTime $ahora): array
 {
     $dias = $ruta['dias'] ? explode(', ', $ruta['dias']) : [];
@@ -136,7 +135,7 @@ function obtenerBloqueoInicio(array $ruta, int $idCuadrillero, DateTime $ahora):
     return null;
 }
 
-// RF-RUT-04: el coordinador deja disponible el camión cuando la ruta terminó y este quedó "No disponible"
+// RF-RUT-04: el coordinador deja disponible el camión cuando la ruta terminó y este quedó "no disponible"
 function puedeLiberarCamion(array $ruta, int $idCuadrillero): bool
 {
     $esCoordinador = (bool) array_filter($ruta['cuadrilleros'], fn($c) => $c['esCoordinador'] && $c['id'] === $idCuadrillero);
@@ -189,7 +188,7 @@ function iniciarRuta(PDO $bd, int $idCuadrillero, int $idRuta): void
     }
 }
 
-// RF-RUT-04: el coordinador cambia el estado del camión a "Disponible" al dejar de usarlo
+// RF-RUT-04: el coordinador cambia el estado del camión a "disponible" al dejar de usarlo
 function liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta): void
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');

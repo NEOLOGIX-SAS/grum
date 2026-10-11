@@ -3,8 +3,7 @@ class Incidencia
 {
     public const MOTIVOS = ['Rotura', 'Desborde', 'Basura fuera de lugar', 'Vandalizado', 'Otro'];
 
-    // minutos desde la apertura: hasta la resolución si ya se resolvió, y ninguno si fue cancelada
-    // la ubicación es la del contenedor reportado, para mostrarla en el mapa (RF-MAP-02)
+    // minutos desde la apertura (hasta la resolución, o ninguno si se canceló) y ubicación del contenedor para el mapa (RF-MAP-02)
     private const SQL_BASE = "SELECT id_incidencia AS id, motivo, descripcion, estado, id_contenedor AS idContenedor, latitud, longitud,
             DATE_FORMAT(fecha_hora_creacion, '%d/%m/%Y %H:%i') AS fecha,
             DATE_FORMAT(fecha_hora_resolucion, '%d/%m/%Y %H:%i') AS fechaResolucion,
@@ -44,7 +43,7 @@ class Incidencia
         return array_map([self::class, 'formatear'], $consulta->fetchAll());
     }
 
-    // solo pasa a Cancelada si está Abierta o En curso; devuelve si se modificó
+    // solo pasa a cancelada si está abierta o en curso; devuelve si se modificó
     public static function cancelar(PDO $bd, int $id, int $idAdmin): bool
     {
         $consulta = $bd->prepare(
@@ -90,7 +89,7 @@ class Incidencia
         return array_map([self::class, 'formatear'], $consulta->fetchAll());
     }
 
-    // RF-INC-02: solo pasa a Resuelta si está En curso y su ruta, de la que participa el cuadrillero, está iniciada
+    // RF-INC-02: solo pasa a resuelta si está en curso y su ruta, de la que participa el cuadrillero, está iniciada
     public static function resolver(PDO $bd, int $id, int $idCuadrillero): bool
     {
         $consulta = $bd->prepare(

@@ -59,7 +59,7 @@ class Camion
         return $consulta->fetchAll();
     }
 
-    // RF-RUT-04: el coordinador deja disponible el camión que quedó "No disponible" al terminar la ruta
+    // RF-RUT-04: el coordinador deja disponible el camión que quedó "no disponible" al terminar la ruta
     public static function liberar(PDO $bd, string $matricula, int $idUsuario): bool
     {
         $consulta = $bd->prepare(

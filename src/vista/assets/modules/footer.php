@@ -30,7 +30,7 @@
       <div class="grum-footer__col">
         <h4>Contacto</h4>
         <a href="mailto:neologixsas@gmail.com">neologixsas@gmail.com</a>
-        <!-- Número representativo (Ghi=4, pqRs=7, tUv=8, Mno=6) -->
+        <!-- número representativo: 4786 son las letras de GRUM en el teclado del teléfono (G=4, R=7, U=8, M=6) -->
         <a href="tel:08004786">0800 4786</a>
       </div>
     </div>

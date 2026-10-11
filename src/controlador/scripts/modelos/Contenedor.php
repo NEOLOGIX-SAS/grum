@@ -2,7 +2,7 @@
 class Contenedor
 {
     public const TIPOS = ['Orgánico', 'Reciclable', 'Mezclado'];
-    // 'Eliminado' solo se asigna al dar de baja (RF-CON-05)
+    // 'eliminado' solo se asigna al dar de baja (RF-CON-05)
     public const ESTADOS = ['Funcional', 'Mantenimiento', 'Deshabilitado'];
 
     public static function existeActivo(PDO $bd, int $id): bool

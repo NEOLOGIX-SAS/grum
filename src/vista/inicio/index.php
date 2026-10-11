@@ -10,7 +10,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
 
 <body>
 
-  <!-- ===================== HEADER ===================== -->
+  <!-- encabezado -->
   <header class="header" id="header">
     <div class="container header__bar">
       <a href="#top" class="brand">
@@ -36,7 +36,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
 
   <main id="top">
 
-    <!-- ===================== HERO ===================== -->
+    <!-- portada -->
     <section class="hero">
       <div class="container">
         <div class="hero__content" data-reveal>
@@ -96,8 +96,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
       </div>
     </section>
 
-    <!-- ===================== SERVICIOS ===================== -->
-    <!-- Servicios de ejemplo — reemplazar con los servicios reales de GRUM -->
+    <!-- servicios: de ejemplo, todavía no son los servicios reales de GRUM -->
     <section class="section" id="servicios">
       <div class="container">
         <div class="section-head" data-reveal>
@@ -179,7 +178,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
       </div>
     </section>
 
-    <!-- ===================== CÓMO FUNCIONA ===================== -->
+    <!-- cómo funciona -->
     <section class="section section--paper" id="como-funciona">
       <div class="container">
         <div class="section-head" data-reveal>
@@ -213,7 +212,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
       </div>
     </section>
 
-    <!-- ===================== IMPACTO ===================== -->
+    <!-- impacto -->
     <section class="section section--dark" id="impacto">
       <div class="container">
         <div class="section-head" data-reveal>
@@ -243,7 +242,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
       </div>
     </section>
 
-    <!-- ===================== COBERTURA ===================== -->
+    <!-- cobertura -->
     <section class="section" id="cobertura">
       <div class="container coverage-layout">
         <div data-reveal>
@@ -262,7 +261,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
       </div>
     </section>
 
-    <!-- ===================== CONTACTO ===================== -->
+    <!-- contacto -->
     <section class="section section--paper" id="contacto">
       <div class="container">
         <div class="section-head" data-reveal>

@@ -1,5 +1,4 @@
 <?php
-// módulo de incidencias (RF-INC): la lógica de negocio, sin tocar la petición HTTP
 require_once __DIR__ . '/../scripts/modelos/Incidencia.php';
 require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
 require_once __DIR__ . '/../scripts/sesion.php';
@@ -47,7 +46,7 @@ function listarIncidencias(PDO $bd, int $idAdmin, string $orden): array
     return Incidencia::todas($bd, $orden);
 }
 
-// RF-INC-02: el administrador solo puede pasar una incidencia Abierta o En curso a Cancelada
+// RF-INC-02: el administrador solo puede pasar una incidencia abierta o en curso a cancelada
 function cancelarIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): void
 {
     exigirRol($bd, $idAdmin, 'administrador');
@@ -63,7 +62,7 @@ function listarIncidenciasAsignadas(PDO $bd, int $idCuadrillero): array
     return Incidencia::deCuadrillero($bd, $idCuadrillero);
 }
 
-// RF-INC-02: el cuadrillero solo puede pasar a Resuelta la incidencia de una ruta suya en curso
+// RF-INC-02: el cuadrillero solo puede pasar a resuelta la incidencia de una ruta suya en curso
 function resolverIncidencia(PDO $bd, int $idCuadrillero, int $idIncidencia): void
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');

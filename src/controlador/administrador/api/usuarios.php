@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../scripts/seguridad.php';
 require_once __DIR__ . '/../../scripts/sesion.php';
 require_once __DIR__ . '/../usuarios.php';
 
-// TODO: cuando administrador/cuadrillero/operario tengan su propio login, ampliar a esos roles
+// todos los roles inician sesión como vecino, así que la sesión se exige con ese rol
 $idUsuario = requerirSesion('vecino');
 $accion = $_GET['accion'] ?? '';
 
