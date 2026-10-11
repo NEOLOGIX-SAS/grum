@@ -661,3 +661,33 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash_
   font-size: 0.72rem;
   opacity: 0.7;
 }
+
+/* datos de un registro como pares de título y valor, en columnas que se acomodan al ancho */
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+
+.datos dt {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--moss);
+}
+
+.datos dd { font-weight: 500; }
+
+/* varios botones a la derecha del título de un bloque */
+.bloque-titulo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* el nombre en las tablas lleva al detalle del usuario */
+.enlace-detalle:hover {
+  color: var(--leaf-deep);
+  text-decoration: underline;
+}
