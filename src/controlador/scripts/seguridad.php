@@ -5,13 +5,14 @@ function hashClave(string $clave, string $salt): string
     return hash('sha256', $clave . $salt);
 }
 
+const ALFABETO_SALT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
 // salt de 12 caracteres alfanuméricos elegidos con el generador aleatorio seguro del sistema
 function generarSalt(int $largo = 12): string
 {
-    $alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     $salt = '';
     for ($i = 0; $i < $largo; $i++) {
-        $salt .= $alfabeto[random_int(0, strlen($alfabeto) - 1)];
+        $salt .= ALFABETO_SALT[random_int(0, strlen(ALFABETO_SALT) - 1)];
     }
     return $salt;
 }
@@ -33,36 +34,38 @@ function claveValida(string $clave): bool
         && preg_match('/[0-9]/', $clave) === 1 && preg_match('/[^\p{L}\p{N}]/u', $clave) === 1;
 }
 
+const PESOS_CI = [2, 9, 8, 7, 6, 3, 4];
+
 // formato de 8 dígitos y dígito verificador uruguayo (pesos 2,9,8,7,6,3,4 sobre los primeros 7)
 function ciValida(string $ci): bool
 {
     if (preg_match('/^[0-9]{8}$/', $ci) !== 1) {
         return false;
     }
-    $pesos = [2, 9, 8, 7, 6, 3, 4];
     $suma = 0;
     for ($i = 0; $i < 7; $i++) {
-        $suma += (int) $ci[$i] * $pesos[$i];
+        $suma += (int) $ci[$i] * PESOS_CI[$i];
     }
     $resto = $suma % 10;
     $verificador = $resto === 0 ? 0 : 10 - $resto;
     return $verificador === (int) $ci[7];
 }
 
+const CLAVE_MINUSCULAS = 'abcdefghijklmnopqrstuvwxyz';
+const CLAVE_MAYUSCULAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CLAVE_NUMEROS = '0123456789';
+const CLAVE_ESPECIALES = '!@#$%&*-_';
+
 // contraseña aleatoria que cumple claveValida(): un carácter de cada tipo exigido, el resto al azar
 function generarClaveTemporal(int $largo = 14): string
 {
-    $minusculas = 'abcdefghijklmnopqrstuvwxyz';
-    $mayusculas = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    $numeros = '0123456789';
-    $especiales = '!@#$%&*-_';
-    $todos = $minusculas . $mayusculas . $numeros . $especiales;
+    $todos = CLAVE_MINUSCULAS . CLAVE_MAYUSCULAS . CLAVE_NUMEROS . CLAVE_ESPECIALES;
 
     $clave = [
-        $minusculas[random_int(0, strlen($minusculas) - 1)],
-        $mayusculas[random_int(0, strlen($mayusculas) - 1)],
-        $numeros[random_int(0, strlen($numeros) - 1)],
-        $especiales[random_int(0, strlen($especiales) - 1)],
+        CLAVE_MINUSCULAS[random_int(0, strlen(CLAVE_MINUSCULAS) - 1)],
+        CLAVE_MAYUSCULAS[random_int(0, strlen(CLAVE_MAYUSCULAS) - 1)],
+        CLAVE_NUMEROS[random_int(0, strlen(CLAVE_NUMEROS) - 1)],
+        CLAVE_ESPECIALES[random_int(0, strlen(CLAVE_ESPECIALES) - 1)],
     ];
     for ($i = count($clave); $i < $largo; $i++) {
         $clave[] = $todos[random_int(0, strlen($todos) - 1)];
@@ -70,6 +73,8 @@ function generarClaveTemporal(int $largo = 14): string
     shuffle($clave);
     return implode('', $clave);
 }
+
+const PESOS_RUT = [4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
 // RUT de la DGI: 12 dígitos, empieza entre 01 y 21, posiciones 3 a 8 no todas en cero, 9 y 10 en "00" y dígito verificador módulo 11
 function rutValido(string $rut): bool
@@ -81,10 +86,9 @@ function rutValido(string $rut): bool
     if ($prefijo < 1 || $prefijo > 21 || substr($rut, 2, 6) === '000000' || substr($rut, 8, 2) !== '00') {
         return false;
     }
-    $pesos = [4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     $suma = 0;
     for ($i = 0; $i < 11; $i++) {
-        $suma += (int) $rut[$i] * $pesos[$i];
+        $suma += (int) $rut[$i] * PESOS_RUT[$i];
     }
     $verificador = 11 - ($suma % 11);
     if ($verificador === 11) {

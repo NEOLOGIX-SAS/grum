@@ -1,6 +1,9 @@
 <?php
 class Usuario
 {
+    public const ALIAS_ROL = ['administrador' => 'a', 'cuadrillero' => 'c', 'operario' => 'o'];
+    public const TABLAS_ROL = ['administrador' => 'administrador', 'cuadrillero' => 'cuadrillero', 'operario' => 'operario'];
+
     public static function porId(PDO $bd, int $id): ?array
     {
         $consulta = $bd->prepare(
@@ -98,11 +101,10 @@ class Usuario
             $condiciones[] = '(u.id_usuario = ? OR u.nombre LIKE ? OR u.email LIKE ?)';
             array_push($valores, ctype_digit($texto) ? (int) $texto : 0, "%$texto%", "%$texto%");
         }
-        $alias = ['administrador' => 'a', 'cuadrillero' => 'c', 'operario' => 'o'];
         if ($rol === 'vecino') {
             $condiciones[] = 'a.id_usuario IS NULL AND c.id_usuario IS NULL AND o.id_usuario IS NULL';
-        } elseif (isset($alias[$rol])) {
-            $condiciones[] = "{$alias[$rol]}.id_usuario IS NOT NULL";
+        } elseif (array_key_exists($rol, self::ALIAS_ROL)) {
+            $condiciones[] = self::ALIAS_ROL[$rol] . '.id_usuario IS NOT NULL';
         }
 
         $consulta = $bd->prepare(
@@ -273,7 +275,7 @@ class Usuario
     // RF-USR-05: revoca el rol de gestión; el usuario sigue existiendo con su rol Vecino
     public static function revocarRolGestion(PDO $bd, int $id, string $rol): void
     {
-        $tabla = ['administrador' => 'administrador', 'cuadrillero' => 'cuadrillero', 'operario' => 'operario'][$rol];
+        $tabla = self::TABLAS_ROL[$rol];
         $bd->prepare("UPDATE $tabla SET fecha_baja = NOW() WHERE id_usuario = ?")->execute([$id]);
     }
 
@@ -346,7 +348,7 @@ class Usuario
     public static function listarPorRol(PDO $bd, string $rol, array $filtros): array
     {
         $extra = $rol === 'cuadrillero' ? ', r.esta_trabajando' : ($rol === 'operario' ? ', r.id_instalacion' : '');
-        $tabla = ['administrador' => 'administrador', 'cuadrillero' => 'cuadrillero', 'operario' => 'operario'][$rol];
+        $tabla = self::TABLAS_ROL[$rol];
 
         $condiciones = ['r.fecha_baja IS NULL'];
         $valores = [];

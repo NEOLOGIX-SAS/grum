@@ -5,6 +5,7 @@ require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
+const ESTADOS_BAJA = ['suspender' => 'Suspendido', 'eliminar' => 'Eliminado', 'reactivar' => 'Activo'];
 
 function obtenerPerfil(PDO $bd, int $idUsuario): array
 {
@@ -339,8 +340,7 @@ function aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja, int $idModific
         responderJson(['success' => false, 'message' => 'El administrador raíz no puede suspenderse ni darse de baja.'], 403);
     }
 
-    $estados = ['suspender' => 'Suspendido', 'eliminar' => 'Eliminado', 'reactivar' => 'Activo'];
-    if (!isset($estados[$accionBaja])) {
+    if (!array_key_exists($accionBaja, ESTADOS_BAJA)) {
         responderJson(['success' => false, 'message' => 'Acción no válida.'], 400);
     }
 
@@ -362,7 +362,7 @@ function aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja, int $idModific
     }
 
     $bd->beginTransaction();
-    Usuario::establecerEstado($bd, $idUsuario, $estados[$accionBaja], $idModificador);
+    Usuario::establecerEstado($bd, $idUsuario, ESTADOS_BAJA[$accionBaja], $idModificador);
     // un usuario eliminado deja de ser empleado: se cierra su rol de gestión activo
     if ($accionBaja === 'eliminar' && $rol !== null) {
         Usuario::revocarRolGestion($bd, $idUsuario, $rol);
