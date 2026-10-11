@@ -2,10 +2,10 @@
   'use strict';
 
   // instalaciones (RF-INS-01, RF-INS-02): conectado a la api de instalaciones
-  const apiInstalaciones = `${urlApis}instalaciones.php`;
+  const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
 
   // una función por columna, en el orden de los títulos de instalaciones.php
-  const celdas = [
+  const CELDAS = [
     (i) => i.id,
     (i) => `${escapeHtml(i.nombre)}${i.razonSocial ? `<br><small>${escapeHtml(i.razonSocial)}</small>` : ''}`,
     (i) => escapeHtml(i.tipo),
@@ -31,7 +31,7 @@
       if (valor) filtros.set(clave, valor);
     });
 
-    await cargarTabla('tablaInstalaciones', `${apiInstalaciones}?${filtros}`, celdas, 'No hay instalaciones con esos filtros.');
+    await cargarTabla('tablaInstalaciones', `${API_INSTALACIONES}?${filtros}`, CELDAS, 'No hay instalaciones con esos filtros.');
   }
 
   function initInstalaciones() {
@@ -58,7 +58,7 @@
         rut: document.getElementById('insRut').value.trim(),
       };
       try {
-        const resultado = await enviarJson(apiInstalaciones, 'POST', datos);
+        const resultado = await enviarJson(API_INSTALACIONES, 'POST', datos);
         exito.textContent = `✓ Instalación creada con ID ${resultado.id} (estado: ${resultado.estado}).`;
         showSuccess(exito);
         form.reset();

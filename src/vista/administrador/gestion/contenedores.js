@@ -2,10 +2,10 @@
   'use strict';
 
   // contenedores (RF-CON-01): conectado a la api de contenedores
-  const apiContenedores = `${urlApis}contenedores.php`;
+  const API_CONTENEDORES = `${URL_APIS}contenedores.php`;
 
   // una función por columna, en el orden de los títulos de contenedores.php
-  const celdas = [
+  const CELDAS = [
     (c) => c.id,
     (c) => escapeHtml(c.tipo),
     (c) => `${c.latitud}, ${c.longitud}`,
@@ -24,7 +24,7 @@
     if (id) filtros.set('id', id);
     if (tipo) filtros.set('tipo', tipo);
     if (estado) filtros.set('estado', estado);
-    await cargarTabla('tablaContenedores', `${apiContenedores}?${filtros}`, celdas, 'No hay contenedores con esos filtros.');
+    await cargarTabla('tablaContenedores', `${API_CONTENEDORES}?${filtros}`, CELDAS, 'No hay contenedores con esos filtros.');
   }
 
   function initContenedores() {
@@ -42,7 +42,7 @@
         esRepuesto: document.getElementById('contRepuesto').checked,
       };
       try {
-        const resultado = await enviarJson(apiContenedores, 'POST', datos);
+        const resultado = await enviarJson(API_CONTENEDORES, 'POST', datos);
         exito.textContent = `✓ Contenedor creado con ID ${resultado.id}.`;
         showSuccess(exito);
         form.reset();

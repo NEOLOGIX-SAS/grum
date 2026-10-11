@@ -3,9 +3,9 @@
 
   // cuadrillas y rutas usan los datos de prueba de panel.js; los camiones vienen de la api
   const state = {
-    crews: datosPrueba.crews,
+    crews: DATOS_PRUEBA.crews,
     trucks: [],
-    routes: datosPrueba.routes,
+    routes: DATOS_PRUEBA.routes,
   };
 
   let crewCounter = 2;
@@ -76,7 +76,7 @@
   }
 
   // camiones (RF-CAM-01): conectado a la api de camiones
-  const apiCamiones = `${urlApis}camiones.php`;
+  const API_CAMIONES = `${URL_APIS}camiones.php`;
 
   function renderTrucks() {
     const list = document.getElementById('truckList');
@@ -97,7 +97,7 @@
 
   async function cargarCamiones() {
     try {
-      const camiones = await llamarApi(apiCamiones);
+      const camiones = await llamarApi(API_CAMIONES);
       state.trucks = camiones.map((c) => ({
         id: c.matricula,
         plate: c.matricula,
@@ -133,7 +133,7 @@
         capacidadCombustible: document.getElementById('t-combustible').value,
       };
       try {
-        const resultado = await enviarJson(apiCamiones, 'POST', datos);
+        const resultado = await enviarJson(API_CAMIONES, 'POST', datos);
         success.textContent = resultado.reactivado
           ? `✓ El camión ${resultado.matricula} estaba dado de baja y se reactivó.`
           : `✓ Camión ${resultado.matricula} dado de alta.`;

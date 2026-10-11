@@ -2,10 +2,10 @@
   'use strict';
 
   // alta de empleados (RF-USR-02) y modificación de usuarios (RF-USR-04, RF-USR-05, RF-OPE-02)
-  const apiUsuarios = `${urlApis}usuarios.php`;
-  const apiInstalaciones = `${urlApis}instalaciones.php`;
+  const API_USUARIOS = `${URL_APIS}usuarios.php`;
+  const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   const esRaiz = document.body.dataset.esRaiz === '1';
-  const nombresRol = { cuadrillero: 'Cuadrillero', operario: 'Operario', administrador: 'Administrador' };
+  const NOMBRES_ROL = { cuadrillero: 'Cuadrillero', operario: 'Operario', administrador: 'Administrador' };
 
   const elegir = (id) => document.getElementById(id);
   const form = elegir('formUsuario');
@@ -36,7 +36,7 @@
 
     const select = elegir('usrRol');
     select.innerHTML = roles
-      .map((r) => `<option value="${r}">${r ? nombresRol[r] : 'Sin rol de gestión (solo vecino)'}</option>`)
+      .map((r) => `<option value="${r}">${r ? NOMBRES_ROL[r] : 'Sin rol de gestión (solo vecino)'}</option>`)
       .join('');
     select.disabled = Boolean(actual);
     elegir('usrAvisoRol').hidden = !actual;
@@ -60,7 +60,7 @@
     const actual = usuario?.idInstalacion ?? null;
     try {
       // una instalación fuera de servicio no recibe operarios nuevos, pero la actual del operario se sigue mostrando
-      const disponibles = (await llamarApi(apiInstalaciones)).filter(
+      const disponibles = (await llamarApi(API_INSTALACIONES)).filter(
         (i) => i.estado !== 'Fuera de servicio' || Number(i.id) === actual
       );
       select.innerHTML = disponibles.length
@@ -73,7 +73,7 @@
   }
 
   async function cargarUsuario() {
-    usuario = await llamarApi(`${apiUsuarios}?accion=usuario&id=${idUsuario}`);
+    usuario = await llamarApi(`${API_USUARIOS}?accion=usuario&id=${idUsuario}`);
     elegir('usrNombre').value = usuario.nombre;
     elegir('usrEmail').value = usuario.email;
     elegir('usrCi').value = usuario.ci ?? '';
@@ -133,11 +133,11 @@
     try {
       // al guardar una modificación se vuelve a la tabla desde la que se abrió la página
       if (idUsuario) {
-        await enviarJson(`${apiUsuarios}?accion=usuario`, 'POST', { ...datos, idUsuario });
+        await enviarJson(`${API_USUARIOS}?accion=usuario`, 'POST', { ...datos, idUsuario });
         window.location.href = form.dataset.volver;
         return;
       }
-      const resultado = await enviarJson(`${apiUsuarios}?accion=rol-gestion`, 'POST', datos);
+      const resultado = await enviarJson(`${API_USUARIOS}?accion=rol-gestion`, 'POST', datos);
       // RF-USR-02: la contraseña generada se le muestra al administrador, y el aviso queda fijo para poder copiarla
       exito.textContent =
         `✓ Empleado creado con ID ${resultado.idUsuario}. Contraseña temporal: ${resultado.claveGenerada} ` +

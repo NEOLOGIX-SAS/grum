@@ -2,31 +2,31 @@
   'use strict';
 
   // mapa de Montevideo (RF-MAP-01 a RF-MAP-04) con Leaflet y OpenStreetMap
-  const apiContenedores = `${urlApis}contenedores.php`;
-  const apiIncidencias = `${urlApis}incidencias.php`;
-  const apiInstalaciones = `${urlApis}instalaciones.php`;
-  const apiCamiones = `${urlApis}camiones.php`;
-  const apiRutas = `${urlApis}rutas.php`;
+  const API_CONTENEDORES = `${URL_APIS}contenedores.php`;
+  const API_INCIDENCIAS = `${URL_APIS}incidencias.php`;
+  const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
+  const API_CAMIONES = `${URL_APIS}camiones.php`;
+  const API_RUTAS = `${URL_APIS}rutas.php`;
   // servicio público de OSRM para trazar el recorrido por las calles
-  const urlOsrm = 'https://router.project-osrm.org/route/v1/driving/';
-  const maxPuntosOsrm = 25;
+  const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+  const MAX_PUNTOS_OSRM = 25;
 
-  const centroMvd = [-34.8836, -56.1819];
-  const limitesMvd = [
+  const CENTRO_MVD = [-34.8836, -56.1819];
+  const LIMITES_MVD = [
     [-35.0, -56.5],
     [-34.65, -55.95],
   ];
 
-  const colorResiduo = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
-  const colorVarios = '#7b3fa0';
-  const colorMotivo = {
+  const COLOR_RESIDUO = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
+  const COLOR_VARIOS = '#7b3fa0';
+  const COLOR_MOTIVO = {
     Rotura: '#d64545',
     Desborde: '#e08a1e',
     'Basura fuera de lugar': '#c9a400',
     Vandalizado: '#b0359f',
     Otro: '#2c3930',
   };
-  const colorBorrador = '#2c3930';
+  const COLOR_BORRADOR = '#2c3930';
 
   let mapa = null;
   let capas = null;
@@ -52,11 +52,11 @@
   function renderLeyenda() {
     const item = (color, texto) =>
       `<span class="mapa-leyenda__item"><span class="mapa-leyenda__color" style="background:${color}"></span>${escapeHtml(texto)}</span>`;
-    const residuos = Object.entries(colorResiduo).map(([tipo, color]) => item(color, tipo)).join('');
-    const motivos = Object.entries(colorMotivo).map(([motivo, color]) => item(color, motivo)).join('');
+    const residuos = Object.entries(COLOR_RESIDUO).map(([tipo, color]) => item(color, tipo)).join('');
+    const motivos = Object.entries(COLOR_MOTIVO).map(([motivo, color]) => item(color, motivo)).join('');
 
     document.getElementById('mapaLeyenda').innerHTML = `
-      <div class="mapa-leyenda__grupo"><strong>Tipo de residuo</strong>${residuos}${item(colorVarios, 'Varios (instalaciones)')}</div>
+      <div class="mapa-leyenda__grupo"><strong>Tipo de residuo</strong>${residuos}${item(COLOR_VARIOS, 'Varios (instalaciones)')}</div>
       <div class="mapa-leyenda__grupo"><strong>Incidencias por motivo</strong>${motivos}</div>`;
   }
 
@@ -132,12 +132,12 @@
     try {
       const linea = [];
       let metros = 0;
-      for (let i = 0; i < puntos.length - 1; i += maxPuntosOsrm - 1) {
-        const tramo = puntos.slice(i, i + maxPuntosOsrm);
+      for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
+        const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
         const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
         const control = new AbortController();
         const timer = setTimeout(() => control.abort(), 8000);
-        const res = await fetch(`${urlOsrm}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
+        const res = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
         clearTimeout(timer);
         const cuerpo = await res.json();
         if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
@@ -169,7 +169,7 @@
 
   function iconoContenedor(c) {
     const clase = seleccion.has(Number(c.id)) ? 'mapa-marca--contenedor is-seleccionado' : 'mapa-marca--contenedor';
-    return crearIcono(clase, colorResiduo[c.tipo] ?? colorVarios, c.id, 28);
+    return crearIcono(clase, COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS, c.id, 28);
   }
 
   function dibujarContenedores() {
@@ -193,7 +193,7 @@
     capas.incidencias.clearLayers();
     incidencias.forEach((inc) => {
       L.marker(posicionDe(inc), {
-        icon: crearIcono('mapa-marca--incidencia', colorMotivo[inc.motivo] ?? colorMotivo.Otro, '!', 22),
+        icon: crearIcono('mapa-marca--incidencia', COLOR_MOTIVO[inc.motivo] ?? COLOR_MOTIVO.Otro, '!', 22),
         title: `Incidencia #${inc.id}`,
         zIndexOffset: 2000,
       })
@@ -216,7 +216,7 @@
     capas.instalaciones.clearLayers();
     instalaciones.forEach((ins) => {
       const residuos = (ins.tiposResiduo || '').split(', ').filter(Boolean);
-      const color = residuos.length === 1 ? colorResiduo[residuos[0]] ?? colorVarios : colorVarios;
+      const color = residuos.length === 1 ? COLOR_RESIDUO[residuos[0]] ?? COLOR_VARIOS : COLOR_VARIOS;
       const porcentaje = Math.round((Number(ins.capacidadOcupada) / Number(ins.capacidadTotal)) * 100);
 
       L.marker(posicionDe(ins), {
@@ -391,7 +391,7 @@
     if (!borrador || borrador.clave !== claveActual) return;
 
     capas.borrador.clearLayers();
-    L.polyline(linea, { color: colorBorrador, weight: 4, dashArray: '8 8' }).addTo(capas.borrador);
+    L.polyline(linea, { color: COLOR_BORRADOR, weight: 4, dashArray: '8 8' }).addTo(capas.borrador);
     resumen.textContent =
       `Recorrido: ${instalacion.nombre} → ${orden.map((id) => `#${id}`).join(' → ')} → ${instalacion.nombre}` +
       ` · Distancia total: ${formatoKm(metros)}${porCalles ? '' : ' (en línea recta, no se pudo consultar el trazado por calles)'}`;
@@ -412,7 +412,7 @@
       contenedores: borrador.orden,
     };
     try {
-      const resultado = await llamarApi(apiRutas, {
+      const resultado = await llamarApi(API_RUTAS, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(datosRuta),
@@ -422,7 +422,7 @@
       exito.classList.add('is-visible');
       setTimeout(() => exito.classList.remove('is-visible'), 3200);
       limpiarSeleccion();
-      datos.rutas = await llamarApi(apiRutas);
+      datos.rutas = await llamarApi(API_RUTAS);
       dibujarRutas();
     } catch (err) {
       boton.disabled = false;
@@ -459,11 +459,11 @@
   async function cargarCapas() {
     try {
       const [contenedores, incidencias, instalaciones, camiones, rutas] = await Promise.all([
-        llamarApi(apiContenedores),
-        llamarApi(`${apiIncidencias}?accion=todas`),
-        llamarApi(apiInstalaciones),
-        llamarApi(apiCamiones),
-        llamarApi(apiRutas),
+        llamarApi(API_CONTENEDORES),
+        llamarApi(`${API_INCIDENCIAS}?accion=todas`),
+        llamarApi(API_INSTALACIONES),
+        llamarApi(API_CAMIONES),
+        llamarApi(API_RUTAS),
       ]);
       const abiertas = incidencias.filter((i) => i.estado === 'Abierta');
       abiertasPorContenedor = new Map();
@@ -488,10 +488,10 @@
 
   function iniciarMapa() {
     mapa = L.map('mapaAdmin', {
-      center: centroMvd,
+      center: CENTRO_MVD,
       zoom: 12,
       minZoom: 11,
-      maxBounds: limitesMvd,
+      maxBounds: LIMITES_MVD,
       maxBoundsViscosity: 0.8,
     });
 

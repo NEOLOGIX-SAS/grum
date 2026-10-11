@@ -2,9 +2,9 @@
   'use strict';
 
   // empleados (RF-USR-02, RF-USR-05, RF-CUA-02, RF-OPE-02): cuadrilleros y operarios, con su alta, modificación y revocación de rol
-  const apiUsuarios = `${urlApis}usuarios.php`;
-  const apiInstalaciones = `${urlApis}instalaciones.php`;
-  const nombresRol = { cuadrillero: 'Cuadrillero', operario: 'Operario' };
+  const API_USUARIOS = `${URL_APIS}usuarios.php`;
+  const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
+  const NOMBRES_ROL = { cuadrillero: 'Cuadrillero', operario: 'Operario' };
   let empleados = [];
 
   // el carné vencido suspende al empleado (RF-USR-04) y el que vence en 30 días o menos se marca como aviso (RF-USR-02)
@@ -25,16 +25,16 @@
   }
 
   // una función por columna, en el orden de los títulos de empleados.php
-  const celdas = [
+  const CELDAS = [
     (e) => e.id_usuario,
     (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle">${escapeHtml(e.nombre)}</a>`,
     (e) => escapeHtml(e.email),
     (e) => escapeHtml(e.ci),
-    (e) => nombresRol[e.rol],
+    (e) => NOMBRES_ROL[e.rol],
     (e) => (e.rol === 'operario' ? escapeHtml(e.instalacion) : '—'),
     (e) => (e.rol === 'cuadrillero' ? (e.estaTrabajando ? 'Sí' : 'No') : '—'),
     celdaCarne,
-    (e) => `<span class="status-chip status-chip--${chipEstadoUsuario[e.estado]}">${escapeHtml(e.estado)}</span>`,
+    (e) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[e.estado]}">${escapeHtml(e.estado)}</span>`,
     botonesGestion,
   ];
 
@@ -46,13 +46,13 @@
       estaTrabajando: document.getElementById('filtroTrabajando').value,
       idInstalacion: document.getElementById('filtroInstalacion').value,
     });
-    empleados = await cargarTabla('tablaEmpleados', `${apiUsuarios}?${filtros}`, celdas, 'No hay empleados con esos filtros.');
+    empleados = await cargarTabla('tablaEmpleados', `${API_USUARIOS}?${filtros}`, CELDAS, 'No hay empleados con esos filtros.');
   }
 
   // el filtro ofrece todas las instalaciones: un operario puede pertenecer a una que hoy esté fuera de servicio
   async function cargarInstalaciones() {
     try {
-      const instalaciones = await llamarApi(apiInstalaciones);
+      const instalaciones = await llamarApi(API_INSTALACIONES);
       document.getElementById('filtroInstalacion').insertAdjacentHTML(
         'beforeend',
         instalaciones.map((i) => `<option value="${i.id}">#${i.id} · ${escapeHtml(i.nombre)}</option>`).join('')
@@ -69,7 +69,7 @@
     );
     if (!confirmado) return;
     try {
-      await enviarJson(`${apiUsuarios}?accion=rol-gestion`, 'DELETE', { idUsuario: e.id_usuario });
+      await enviarJson(`${API_USUARIOS}?accion=rol-gestion`, 'DELETE', { idUsuario: e.id_usuario });
       cargarEmpleados();
     } catch (err) {
       alert('No se pudo revocar el rol: ' + err.message);

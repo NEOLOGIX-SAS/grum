@@ -9,9 +9,9 @@
     });
 
   function renderDashboard(totalEmpleados, camiones, incidencias) {
-    const activeCrews = datosPrueba.crews.filter((c) => c.active).length;
+    const activeCrews = DATOS_PRUEBA.crews.filter((c) => c.active).length;
     const activeTrucks = camiones.filter((c) => c.estado !== 'Dado de baja').length;
-    const activeRoutes = datosPrueba.routes.filter((r) => r.active).length;
+    const activeRoutes = DATOS_PRUEBA.routes.filter((r) => r.active).length;
     const pendingIncidents = incidencias.filter(estaPendiente).length;
     const resolvedIncidents = incidencias.filter((i) => i.estado === 'Resuelta').length;
 
@@ -44,9 +44,9 @@
   document.addEventListener('DOMContentLoaded', async () => {
     // los empleados son la suma de los usuarios con cada rol de gestión
     const [listasEmpleados, camiones, incidencias] = await Promise.all([
-      Promise.all(['administrador', 'cuadrillero', 'operario'].map((rol) => pedir(`${urlApis}usuarios.php?accion=rol-gestion&rol=${rol}`))),
-      pedir(`${urlApis}camiones.php`),
-      pedir(`${urlApis}incidencias.php?accion=todas`),
+      Promise.all(['administrador', 'cuadrillero', 'operario'].map((rol) => pedir(`${URL_APIS}usuarios.php?accion=rol-gestion&rol=${rol}`))),
+      pedir(`${URL_APIS}camiones.php`),
+      pedir(`${URL_APIS}incidencias.php?accion=todas`),
     ]);
     const totalEmpleados = listasEmpleados.reduce((suma, lista) => suma + lista.length, 0);
     renderDashboard(totalEmpleados, camiones, incidencias);

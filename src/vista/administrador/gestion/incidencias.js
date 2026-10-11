@@ -2,7 +2,7 @@
   'use strict';
 
   // incidencias (RF-INC-02): conectado a la api de incidencias
-  const apiIncidencias = `${urlApis}incidencias.php`;
+  const API_INCIDENCIAS = `${URL_APIS}incidencias.php`;
   let incidencias = [];
 
   function renderIncidents() {
@@ -21,7 +21,7 @@
   async function cargarIncidencias() {
     const orden = document.getElementById('ordenIncidencias').value;
     try {
-      incidencias = await llamarApi(`${apiIncidencias}?accion=todas&orden=${orden}`);
+      incidencias = await llamarApi(`${API_INCIDENCIAS}?accion=todas&orden=${orden}`);
     } catch (err) {
       console.error(err);
       incidencias = [];
@@ -36,7 +36,7 @@
       const btn = e.target.closest('[data-cancelar]');
       if (!btn || !confirm(`¿Cancelar la incidencia #${btn.dataset.cancelar}?`)) return;
       try {
-        await enviarJson(`${apiIncidencias}?accion=cancelar`, 'POST', { idIncidencia: Number(btn.dataset.cancelar) });
+        await enviarJson(`${API_INCIDENCIAS}?accion=cancelar`, 'POST', { idIncidencia: Number(btn.dataset.cancelar) });
         cargarIncidencias();
       } catch (err) {
         alert('No se pudo cancelar la incidencia: ' + err.message);

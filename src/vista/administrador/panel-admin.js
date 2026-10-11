@@ -1,7 +1,7 @@
 'use strict';
 
 // datos de prueba de cuadrillas y rutas, todavía sin conexión a la base
-const datosPrueba = {
+const DATOS_PRUEBA = {
   crews: [
     { id: 'CU-01', name: 'Cuadrilla Centro 1', members: 3, active: true },
     { id: 'CU-02', name: 'Cuadrilla Pocitos 1', members: 4, active: true },
@@ -20,9 +20,9 @@ const datosPrueba = {
 };
 
 // tablas de gestión: chip del estado de un usuario y botones de acción con ícono
-const chipEstadoUsuario = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
+const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 
-const iconosAccion = {
+const ICONOS_ACCION = {
   modificar: '<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />',
   suspender: '<circle cx="12" cy="12" r="9" /><path d="M10 9v6M14 9v6" />',
   reactivar: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />',
@@ -31,14 +31,14 @@ const iconosAccion = {
 };
 
 const iconoAccion = (accion) =>
-  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${iconosAccion[accion]}</svg>`;
+  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ICONOS_ACCION[accion]}</svg>`;
 
 const botonAccion = (accion, id, titulo, clase = '') =>
   `<button type="button" class="icon-btn${clase}" data-accion="${accion}" data-id="${id}" title="${titulo}" aria-label="${titulo}">${iconoAccion(accion)}</button>`;
 
 // estados de la incidencia: clase del chip y paso de la barra de avance
-const claseEstado = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
-const pasoEstado = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
+const CLASE_ESTADO = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
+const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
 const estaPendiente = (inc) => inc.estado === 'Abierta' || inc.estado === 'En curso';
 
 function formatoTiempo(minutos) {
@@ -49,7 +49,7 @@ function formatoTiempo(minutos) {
 }
 
 function incidentCardHtml(inc, withAdminActions) {
-  const paso = pasoEstado[inc.estado] || 0;
+  const paso = PASO_ESTADO[inc.estado] || 0;
   const tiempo = inc.minutos === null ? '' : ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${formatoTiempo(inc.minutos)}`;
   const resolucion = inc.fechaResolucion ? ` · resuelta el ${escapeHtml(inc.fechaResolucion)}` : '';
   // el administrador solo puede cancelar incidencias Abiertas o En curso (RF-INC-02)
@@ -67,7 +67,7 @@ function incidentCardHtml(inc, withAdminActions) {
           <div class="incident-card__type">${escapeHtml(inc.motivo)}</div>
           <div class="incident-card__meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escapeHtml(inc.fecha)}${resolucion}${tiempo}</div>
         </div>
-        <span class="status-chip status-chip--${claseEstado[inc.estado] ?? ''}">${escapeHtml(inc.estado)}</span>
+        <span class="status-chip status-chip--${CLASE_ESTADO[inc.estado] ?? ''}">${escapeHtml(inc.estado)}</span>
       </div>
       <p class="incident-card__desc">${escapeHtml(inc.descripcion)}</p>
       <div class="status-track" aria-hidden="true">

@@ -1,8 +1,8 @@
 'use strict';
 
 // las rutas se resuelven desde este archivo, así sirven igual para cualquier página del panel, esté en la carpeta que esté
-const urlApis = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
-const urlLogin = new URL('../../inicio/signin.php', document.currentScript.src).href;
+const URL_APIS = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
+const URL_LOGIN = new URL('../../inicio/signin.php', document.currentScript.src).href;
 
 // utilidades
 function showSuccess(el) {
@@ -21,7 +21,7 @@ async function llamarApi(url, opciones) {
   const res = await fetch(url, opciones);
   const cuerpo = await res.json().catch(() => ({}));
   if (res.status === 401) {
-    window.location.href = urlLogin;
+    window.location.href = URL_LOGIN;
   }
   if (!res.ok || cuerpo.success === false) {
     throw new Error(cuerpo.message || 'Error de red');

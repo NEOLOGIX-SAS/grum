@@ -2,7 +2,7 @@
   'use strict';
 
   // usuarios (RF-USR-02, RF-USR-05, RF-USR-07, RF-ADM-03): listado general con sus acciones de gestión
-  const apiUsuarios = `${urlApis}usuarios.php`;
+  const API_USUARIOS = `${URL_APIS}usuarios.php`;
   const esRaiz = document.body.dataset.esRaiz === '1';
   // resultado de la búsqueda por texto y, de esos, los que se muestran según el rol elegido
   let encontrados = [];
@@ -11,7 +11,7 @@
   const rolDe = (u) => u.rolGestion ?? 'vecino';
 
   // textos del pop-up de confirmación de cada acción
-  const confirmaciones = {
+  const CONFIRMACIONES = {
     suspender: {
       titulo: 'Suspender usuario',
       boton: 'Suspender',
@@ -61,12 +61,12 @@
   }
 
   // una función por columna, en el orden de los títulos de usuarios.php
-  const celdas = [
+  const CELDAS = [
     (u) => u.id_usuario,
     (u) => `<a href="usuarios/usuario.php?id=${u.id_usuario}" class="enlace-detalle"><strong>${escapeHtml(u.nombre)}</strong></a>`,
     (u) => escapeHtml(u.email),
     textoRol,
-    (u) => `<span class="status-chip status-chip--${chipEstadoUsuario[u.estado]}">${escapeHtml(u.estado)}</span>`,
+    (u) => `<span class="status-chip status-chip--${CHIP_ESTADO_USUARIO[u.estado]}">${escapeHtml(u.estado)}</span>`,
     (u) => u.fechaCreacion,
     (u) => u.fechaBaja ?? '—',
     botonesGestion,
@@ -75,7 +75,7 @@
   // el filtro por rol se aplica sobre la búsqueda ya hecha, sin volver a consultar la api
   function mostrarUsuarios() {
     usuarios = rolElegido ? encontrados.filter((u) => rolDe(u) === rolElegido) : encontrados;
-    llenarTabla('tablaUsuarios', usuarios, celdas, 'No hay usuarios con esos filtros.');
+    llenarTabla('tablaUsuarios', usuarios, CELDAS, 'No hay usuarios con esos filtros.');
   }
 
   // cada botón del filtro de rol muestra cuántos usuarios de la búsqueda tienen ese rol
@@ -89,11 +89,11 @@
   async function cargarUsuarios() {
     const filtros = new URLSearchParams({ accion: 'listar', texto: document.getElementById('filtroTexto').value.trim() });
     try {
-      encontrados = await llamarApi(`${apiUsuarios}?${filtros}`);
+      encontrados = await llamarApi(`${API_USUARIOS}?${filtros}`);
     } catch (err) {
       encontrados = [];
       contarRoles();
-      llenarTabla('tablaUsuarios', [], celdas, escapeHtml(err.message));
+      llenarTabla('tablaUsuarios', [], CELDAS, escapeHtml(err.message));
       return;
     }
     contarRoles();
@@ -101,12 +101,12 @@
   }
 
   async function ejecutarAccion(accion, u) {
-    if (!(await confirmar(confirmaciones[accion], confirmaciones[accion].mensaje(u)))) return;
+    if (!(await confirmar(CONFIRMACIONES[accion], CONFIRMACIONES[accion].mensaje(u)))) return;
     try {
       if (accion === 'revocar') {
-        await enviarJson(`${apiUsuarios}?accion=rol-gestion`, 'DELETE', { idUsuario: u.id_usuario });
+        await enviarJson(`${API_USUARIOS}?accion=rol-gestion`, 'DELETE', { idUsuario: u.id_usuario });
       } else {
-        await enviarJson(`${apiUsuarios}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
+        await enviarJson(`${API_USUARIOS}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
       }
       cargarUsuarios();
     } catch (err) {
