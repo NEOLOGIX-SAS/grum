@@ -115,7 +115,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <h2>Consulta</h2>
   </div>
   <?php
-  $tabla = ['id' => 'tablaInstalaciones', 'columnas' => ['ID' => 4, 'Nombre' => 14, 'Tipo' => 11, 'Estado' => 11, 'Ubicación' => 14, 'Ocupación' => 13, 'Tolerancia' => 8, 'Residuos' => 10, 'Maquinaria' => 6, 'RUT' => 9]];
+  $tabla = ['id' => 'tablaInstalaciones', 'columnas' => ['ID' => 6, 'Nombre' => 13, 'Tipo' => 11, 'Estado' => 11, 'Ubicación' => 14, 'Ocupación' => 12, 'Tolerancia' => 8, 'Residuos' => 10, 'Maquinaria' => 6, 'RUT' => 9]];
   require __DIR__ . '/../../assets/modules/tabla.php';
   ?>
 </div>

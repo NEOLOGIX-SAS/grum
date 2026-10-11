@@ -45,7 +45,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <h2>Consulta</h2>
   </div>
   <?php
-  $tabla = ['id' => 'tablaEmpleados', 'columnas' => ['ID' => 5, 'Nombre' => 13, 'Email' => 16, 'CI' => 9, 'Rol' => 9, 'Instalación' => 11, 'Trabajando' => 8, 'Carné vence' => 12, 'Estado' => 8, 'Gestión' => 9]];
+  $tabla = ['id' => 'tablaEmpleados', 'columnas' => ['ID' => 6, 'Nombre' => 12, 'Email' => 16, 'CI' => 9, 'Rol' => 9, 'Instalación' => 11, 'Trabajando' => 8, 'Carné vence' => 12, 'Estado' => 8, 'Gestión' => ['ancho' => 9, 'orden' => false]]];
   require __DIR__ . '/../../assets/modules/tabla.php';
   ?>
 </div>

@@ -39,7 +39,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <h2>Consulta</h2>
   </div>
   <?php
-  $tabla = ['id' => 'tablaAdmins', 'columnas' => ['ID' => 6, 'Nombre' => 20, 'Email' => 22, 'CI' => 11, 'Administrador desde' => 15, 'Estado' => 11, 'Gestión' => 15]];
+  $tabla = ['id' => 'tablaAdmins', 'columnas' => ['ID' => 6, 'Nombre' => 20, 'Email' => 22, 'CI' => 11, 'Administrador desde' => 15, 'Estado' => 11, 'Gestión' => ['ancho' => 15, 'orden' => false]]];
   require __DIR__ . '/../../assets/modules/tabla.php';
   ?>
 </div>

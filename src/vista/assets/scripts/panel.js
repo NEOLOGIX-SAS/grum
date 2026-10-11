@@ -36,12 +36,53 @@ const enviarJson = (url, metodo, datos) =>
     body: JSON.stringify(datos),
   });
 
-// llena una tabla de tabla.php: una fila por elemento y una celda por función, en el orden de las columnas
+// llena una tabla de tabla.php: una fila por elemento y una celda por función, en el orden de las columnas; mantiene el orden elegido
 function llenarTabla(id, filas, celdas, mensajeVacio) {
-  document.getElementById(id).innerHTML = filas.length
+  const tbody = document.getElementById(id);
+  tbody.innerHTML = filas.length
     ? filas.map((fila) => `<tr>${celdas.map((celda) => `<td>${celda(fila)}</td>`).join('')}</tr>`).join('')
     : `<tr><td colspan="${celdas.length}">${mensajeVacio}</td></tr>`;
+  ordenarFilas(tbody);
 }
+
+// valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato
+function obtenerValorOrden(celda) {
+  const texto = celda.textContent.trim();
+  if (texto === '' || texto === '—' || texto === 'Sin datos') return null;
+  const fecha = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
+  if (fecha) return new Date(fecha[3], fecha[2] - 1, fecha[1], fecha[4] ?? 0, fecha[5] ?? 0).getTime();
+  if (/^-?\d/.test(texto)) return parseFloat(texto);
+  return texto;
+}
+
+// reordena las filas según el título que tiene la flecha; las celdas sin dato quedan al final en los dos sentidos
+function ordenarFilas(tbody) {
+  const titulo = tbody.closest('table').querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]');
+  const filas = [...tbody.rows].filter((fila) => fila.cells.length > 1);
+  if (!titulo || filas.length < 2) return;
+  const sentido = titulo.getAttribute('aria-sort') === 'ascending' ? 1 : -1;
+  filas
+    .sort((filaA, filaB) => {
+      const a = obtenerValorOrden(filaA.cells[titulo.cellIndex]);
+      const b = obtenerValorOrden(filaB.cells[titulo.cellIndex]);
+      if (a === null || b === null) return (a === null) - (b === null);
+      const diferencia = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'es', { numeric: true });
+      return sentido * diferencia;
+    })
+    .forEach((fila) => tbody.append(fila));
+}
+
+// tocar un título lo ordena de menor a mayor; volver a tocarlo invierte el sentido
+document.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('.tabla-orden');
+  if (!boton) return;
+  const titulo = boton.closest('th');
+  const tabla = titulo.closest('table');
+  const sentido = titulo.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+  tabla.querySelectorAll('th[aria-sort]').forEach((th) => th.setAttribute('aria-sort', 'none'));
+  titulo.setAttribute('aria-sort', sentido);
+  ordenarFilas(tabla.tBodies[0]);
+});
 
 // pide las filas a la api y llena la tabla; si falla, muestra el error en la tabla. devuelve las filas
 async function cargarTabla(id, url, celdas, mensajeVacio) {

@@ -701,3 +701,21 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 .tabla-fija td { overflow-wrap: anywhere; }
 
 .tabla-fija .acciones-tabla { flex-wrap: wrap; }
+
+/* títulos que ordenan su columna: se ven como el resto del encabezado; la flecha marca el sentido y va unida al título para no quedar sola abajo */
+.tabla-orden {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+}
+
+.tabla-orden:hover { color: var(--pine); }
+
+th[aria-sort="ascending"] .tabla-orden::after { content: '\00a0▲'; }
+
+th[aria-sort="descending"] .tabla-orden::after { content: '\00a0▼'; }
