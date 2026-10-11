@@ -12,21 +12,21 @@ $accion = $_GET['accion'] ?? '';
 switch ($accion) {
     case 'propia':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => instalaciones_propia($bd, $idUsuario)]);
+        responderJson(['success' => true, 'data' => consultarInstalacionPropia($bd, $idUsuario)]);
 
     case 'ocupacion':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        responderJson(['success' => true, 'data' => instalaciones_actualizarOcupacion($bd, $idUsuario, $datos['capacidadOcupada'] ?? null)]);
+        responderJson(['success' => true, 'data' => actualizarOcupacion($bd, $idUsuario, $datos['capacidadOcupada'] ?? null)]);
 
     case 'maquinaria':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        responderJson(['success' => true, 'data' => instalaciones_actualizarMaquinaria($bd, $idUsuario, (array) ($datos['cantidades'] ?? []))]);
+        responderJson(['success' => true, 'data' => actualizarMaquinaria($bd, $idUsuario, (array) ($datos['cantidades'] ?? []))]);
 
     case 'consulta':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => instalaciones_consultaCuadrillero($bd, $idUsuario)]);
+        responderJson(['success' => true, 'data' => listarInstalacionesCuadrillero($bd, $idUsuario)]);
 }
 
 exigirMetodo('GET', 'POST');
@@ -36,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         'id' => $_GET['id'] ?? null, 'estado' => $_GET['estado'] ?? null, 'tipo' => $_GET['tipo'] ?? null,
         'nombre' => trim($_GET['nombre'] ?? ''), 'tipoResiduo' => $_GET['tipoResiduo'] ?? null,
     ];
-    responderJson(['success' => true, 'data' => instalaciones_buscar($bd, $idUsuario, $filtros)]);
+    responderJson(['success' => true, 'data' => buscarInstalaciones($bd, $idUsuario, $filtros)]);
 }
 
 $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-responderJson(['success' => true, 'data' => instalaciones_crear($bd, $idUsuario, $datos)], 201);
+responderJson(['success' => true, 'data' => crearInstalacion($bd, $idUsuario, $datos)], 201);

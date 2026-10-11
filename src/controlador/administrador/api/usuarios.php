@@ -13,18 +13,18 @@ switch ($accion) {
     case 'clave':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        usuarios_cambiarClave($bd, $idUsuario, $datos['actual'] ?? '', $datos['nueva'] ?? '', $datos['confirmar'] ?? '');
+        cambiarClave($bd, $idUsuario, $datos['actual'] ?? '', $datos['nueva'] ?? '', $datos['confirmar'] ?? '');
         responderJson(['success' => true]);
 
     case 'baja-propia':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        usuarios_bajaPropia($bd, $idUsuario, $datos['clave'] ?? '');
+        solicitarBajaPropia($bd, $idUsuario, $datos['clave'] ?? '');
         responderJson(['success' => true]);
 
     case 'listar':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => usuarios_listar($bd, $idUsuario, trim($_GET['texto'] ?? ''), $_GET['rol'] ?? '')]);
+        responderJson(['success' => true, 'data' => listarUsuarios($bd, $idUsuario, trim($_GET['texto'] ?? ''), $_GET['rol'] ?? '')]);
 
     case 'empleados':
         exigirMetodo('GET');
@@ -32,11 +32,11 @@ switch ($accion) {
             'texto' => trim($_GET['texto'] ?? ''), 'rol' => $_GET['rol'] ?? '',
             'estaTrabajando' => $_GET['estaTrabajando'] ?? '', 'idInstalacion' => $_GET['idInstalacion'] ?? '',
         ];
-        responderJson(['success' => true, 'data' => usuarios_listarEmpleados($bd, $idUsuario, $filtros)]);
+        responderJson(['success' => true, 'data' => listarEmpleados($bd, $idUsuario, $filtros)]);
 
     case 'administradores':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => usuarios_listarAdministradores($bd, $idUsuario, trim($_GET['texto'] ?? ''))]);
+        responderJson(['success' => true, 'data' => listarAdministradores($bd, $idUsuario, trim($_GET['texto'] ?? ''))]);
 
     case 'rol-gestion':
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -45,48 +45,48 @@ switch ($accion) {
                 'estaTrabajando' => isset($_GET['estaTrabajando']) ? $_GET['estaTrabajando'] === '1' : null,
                 'idInstalacion' => $_GET['idInstalacion'] ?? null,
             ];
-            responderJson(['success' => true, 'data' => usuarios_listarPorRol($bd, $idUsuario, $_GET['rol'] ?? '', $filtros)]);
+            responderJson(['success' => true, 'data' => listarUsuariosPorRol($bd, $idUsuario, $_GET['rol'] ?? '', $filtros)]);
         }
         exigirMetodo('POST', 'DELETE');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
         if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
-            usuarios_revocarRol($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0));
+            revocarRol($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0));
             responderJson(['success' => true]);
         }
-        responderJson(['success' => true, 'data' => usuarios_crearEmpleado($bd, $idUsuario, $datos)], 201);
+        responderJson(['success' => true, 'data' => crearEmpleado($bd, $idUsuario, $datos)], 201);
 
     case 'detalle':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => usuarios_detalle($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+        responderJson(['success' => true, 'data' => obtenerDetalleUsuario($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
 
     case 'usuario':
         exigirMetodo('GET', 'POST');
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            responderJson(['success' => true, 'data' => usuarios_obtenerUsuario($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+            responderJson(['success' => true, 'data' => obtenerUsuario($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
         }
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        usuarios_modificar($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos);
+        modificarUsuario($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos);
         responderJson(['success' => true]);
 
     case 'instalacion-operario':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        usuarios_cambiarInstalacionOperario($bd, $idUsuario, (int) ($datos['idOperario'] ?? 0), (int) ($datos['idInstalacion'] ?? 0));
+        cambiarInstalacionOperario($bd, $idUsuario, (int) ($datos['idOperario'] ?? 0), (int) ($datos['idInstalacion'] ?? 0));
         responderJson(['success' => true]);
 
     case 'baja':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        usuarios_gestionarBaja($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos['accionBaja'] ?? '');
+        gestionarBaja($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos['accionBaja'] ?? '');
         responderJson(['success' => true]);
 
     case '':
         exigirMetodo('GET', 'POST');
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            responderJson(['success' => true, 'data' => usuarios_obtenerPerfil($bd, $idUsuario)]);
+            responderJson(['success' => true, 'data' => obtenerPerfil($bd, $idUsuario)]);
         }
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        responderJson(['success' => true, 'data' => usuarios_actualizarPerfil($bd, $idUsuario, $datos)]);
+        responderJson(['success' => true, 'data' => actualizarPerfil($bd, $idUsuario, $datos)]);
 
     default:
         responderJson(['success' => false, 'message' => 'Acción no reconocida.'], 404);

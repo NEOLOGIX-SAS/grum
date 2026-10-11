@@ -12,31 +12,31 @@ $datos = json_decode(file_get_contents('php://input'), true) ?? [];
 switch ($accion) {
     case 'asignadas':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => rutas_deCuadrillero($bd, $idUsuario)]);
+        responderJson(['success' => true, 'data' => listarRutasCuadrillero($bd, $idUsuario)]);
 
     case 'iniciar':
         exigirMetodo('POST');
-        rutas_iniciar($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0));
+        iniciarRuta($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0));
         responderJson(['success' => true]);
 
     case 'liberar-camion':
         exigirMetodo('POST');
-        rutas_liberarCamion($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0));
+        liberarCamion($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0));
         responderJson(['success' => true]);
 
     case 'recepcion':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => rutas_deOperario($bd, $idUsuario)]);
+        responderJson(['success' => true, 'data' => listarRutasOperario($bd, $idUsuario)]);
 
     case 'finalizar':
         exigirMetodo('POST');
-        responderJson(['success' => true, 'data' => rutas_finalizar($bd, $idUsuario, $datos)]);
+        responderJson(['success' => true, 'data' => finalizarRuta($bd, $idUsuario, $datos)]);
 }
 
 exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    responderJson(['success' => true, 'data' => rutas_listar($bd, $idUsuario)]);
+    responderJson(['success' => true, 'data' => listarRutas($bd, $idUsuario)]);
 }
 
-responderJson(['success' => true, 'data' => rutas_crear($bd, $idUsuario, $datos)], 201);
+responderJson(['success' => true, 'data' => crearRuta($bd, $idUsuario, $datos)], 201);

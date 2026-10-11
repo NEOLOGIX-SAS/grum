@@ -5,7 +5,7 @@ require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 
 // vecino: solo sus propias incidencias, con el resumen del sistema
-function incidencias_propias(PDO $bd, int $idUsuario): array
+function listarIncidenciasPropias(PDO $bd, int $idUsuario): array
 {
     return [
         'incidencias' => Incidencia::deUsuario($bd, $idUsuario),
@@ -13,7 +13,7 @@ function incidencias_propias(PDO $bd, int $idUsuario): array
     ];
 }
 
-function incidencias_reportar(PDO $bd, int $idUsuario, array $datos): array
+function reportarIncidencia(PDO $bd, int $idUsuario, array $datos): array
 {
     $motivo = trim($datos['motivo'] ?? '');
     $idContenedor = filter_var($datos['idContenedor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -41,14 +41,14 @@ function incidencias_reportar(PDO $bd, int $idUsuario, array $datos): array
 }
 
 // RF-INC-02: el administrador consulta todas las incidencias, ordenadas por la columna elegida
-function incidencias_todas(PDO $bd, int $idAdmin, string $orden): array
+function listarIncidencias(PDO $bd, int $idAdmin, string $orden): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     return Incidencia::todas($bd, $orden);
 }
 
 // RF-INC-02: el administrador solo puede pasar una incidencia Abierta o En curso a Cancelada
-function incidencias_cancelar(PDO $bd, int $idAdmin, int $idIncidencia): void
+function cancelarIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): void
 {
     exigirRol($bd, $idAdmin, 'administrador');
     if (!Incidencia::cancelar($bd, $idIncidencia, $idAdmin)) {
@@ -57,14 +57,14 @@ function incidencias_cancelar(PDO $bd, int $idAdmin, int $idIncidencia): void
 }
 
 // RF-INC-02, RF-INC-04: el cuadrillero consulta solo las incidencias de sus rutas de resolución
-function incidencias_asignadas(PDO $bd, int $idCuadrillero): array
+function listarIncidenciasAsignadas(PDO $bd, int $idCuadrillero): array
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
     return Incidencia::deCuadrillero($bd, $idCuadrillero);
 }
 
 // RF-INC-02: el cuadrillero solo puede pasar a Resuelta la incidencia de una ruta suya en curso
-function incidencias_resolver(PDO $bd, int $idCuadrillero, int $idIncidencia): void
+function resolverIncidencia(PDO $bd, int $idCuadrillero, int $idIncidencia): void
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
     if (!Incidencia::resolver($bd, $idIncidencia, $idCuadrillero)) {

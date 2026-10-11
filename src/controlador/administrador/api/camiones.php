@@ -10,8 +10,8 @@ exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $filtros = ['matricula' => strtoupper(trim($_GET['matricula'] ?? '')), 'estado' => $_GET['estado'] ?? null];
-    responderJson(['success' => true, 'data' => camiones_buscar($bd, $idUsuario, $filtros)]);
+    responderJson(['success' => true, 'data' => buscarCamiones($bd, $idUsuario, $filtros)]);
 }
 
 $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-responderJson(['success' => true, 'data' => camiones_crear($bd, $idUsuario, $datos)], 201);
+responderJson(['success' => true, 'data' => crearCamion($bd, $idUsuario, $datos)], 201);

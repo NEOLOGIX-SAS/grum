@@ -11,15 +11,15 @@ $idUsuario = requerirSesion('vecino');
 if (($_GET['accion'] ?? '') === 'recogida') {
     exigirMetodo('POST');
     $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-    responderJson(['success' => true, 'data' => contenedores_registrarRecogida($bd, $idUsuario, $datos)]);
+    responderJson(['success' => true, 'data' => registrarRecogida($bd, $idUsuario, $datos)]);
 }
 
 exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $filtros = ['id' => $_GET['id'] ?? null, 'tipo' => $_GET['tipo'] ?? null, 'estado' => $_GET['estado'] ?? null];
-    responderJson(['success' => true, 'data' => contenedores_buscar($bd, $idUsuario, $filtros)]);
+    responderJson(['success' => true, 'data' => buscarContenedores($bd, $idUsuario, $filtros)]);
 }
 
 $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-responderJson(['success' => true, 'data' => contenedores_crear($bd, $idUsuario, $datos)], 201);
+responderJson(['success' => true, 'data' => crearContenedor($bd, $idUsuario, $datos)], 201);

@@ -7,7 +7,7 @@ require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 
 // RF-RUT-01: el administrador crea la ruta de recolección; los contenedores llegan en el orden de visita calculado
-function rutas_crear(PDO $bd, int $idAdmin, array $datos): array
+function crearRuta(PDO $bd, int $idAdmin, array $datos): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
 
@@ -69,7 +69,7 @@ function rutas_crear(PDO $bd, int $idAdmin, array $datos): array
 }
 
 // RF-RUT-02: el administrador consulta todas las rutas
-function rutas_listar(PDO $bd, int $idAdmin): array
+function listarRutas(PDO $bd, int $idAdmin): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     return Ruta::listar($bd);
@@ -79,13 +79,13 @@ function rutas_listar(PDO $bd, int $idAdmin): array
 const MINUTOS_PREPARACION = 10;
 
 // el reloj de la base es el que registra las fechas de las rutas, así que las comparaciones se hacen con él
-function rutas_ahora(PDO $bd): DateTime
+function obtenerFechaHoraBase(PDO $bd): DateTime
 {
     return new DateTime($bd->query('SELECT NOW()')->fetchColumn());
 }
 
 // estado de la ruta: En curso, Finalizada (sin frecuencia) o Programada, con su próximo inicio
-function rutas_conEstado(array $ruta, DateTime $ahora): array
+function calcularEstadoRuta(array $ruta, DateTime $ahora): array
 {
     $dias = $ruta['dias'] ? explode(', ', $ruta['dias']) : [];
     $proximo = Ruta::proximoInicio($ruta['inicioCrudo'], $ruta['finCrudo'], $dias);
@@ -103,7 +103,7 @@ function rutas_conEstado(array $ruta, DateTime $ahora): array
 }
 
 // motivo por el que el cuadrillero no puede iniciar la ruta, o null si puede (RF-RUT-03, RF-INS-03)
-function rutas_bloqueoInicio(array $ruta, int $idCuadrillero, DateTime $ahora): ?string
+function obtenerBloqueoInicio(array $ruta, int $idCuadrillero, DateTime $ahora): ?string
 {
     if ($ruta['estado'] === 'En curso') {
         return 'La ruta ya está en curso.';
@@ -137,40 +137,40 @@ function rutas_bloqueoInicio(array $ruta, int $idCuadrillero, DateTime $ahora): 
 }
 
 // RF-RUT-04: el coordinador deja disponible el camión cuando la ruta terminó y este quedó "No disponible"
-function rutas_puedeLiberarCamion(array $ruta, int $idCuadrillero): bool
+function puedeLiberarCamion(array $ruta, int $idCuadrillero): bool
 {
     $esCoordinador = (bool) array_filter($ruta['cuadrilleros'], fn($c) => $c['esCoordinador'] && $c['id'] === $idCuadrillero);
     return $esCoordinador && !$ruta['iniciada'] && $ruta['ultimaFinalizacion'] !== null
         && $ruta['estadoCamion'] === 'No disponible' && $ruta['rutaUltimaCamion'] === $ruta['id'];
 }
 
-function rutas_paraCuadrillero(PDO $bd, int $idCuadrillero, ?int $idRuta = null): array
+function obtenerRutasCuadrillero(PDO $bd, int $idCuadrillero, ?int $idRuta = null): array
 {
-    $ahora = rutas_ahora($bd);
+    $ahora = obtenerFechaHoraBase($bd);
     return array_map(function ($ruta) use ($idCuadrillero, $ahora) {
-        $ruta = rutas_conEstado($ruta, $ahora);
-        $ruta['bloqueoInicio'] = rutas_bloqueoInicio($ruta, $idCuadrillero, $ahora);
-        $ruta['puedeLiberarCamion'] = rutas_puedeLiberarCamion($ruta, $idCuadrillero);
+        $ruta = calcularEstadoRuta($ruta, $ahora);
+        $ruta['bloqueoInicio'] = obtenerBloqueoInicio($ruta, $idCuadrillero, $ahora);
+        $ruta['puedeLiberarCamion'] = puedeLiberarCamion($ruta, $idCuadrillero);
         $ruta['esCoordinador'] = (bool) array_filter($ruta['cuadrilleros'], fn($c) => $c['esCoordinador'] && $c['id'] === $idCuadrillero);
         return $ruta;
     }, Ruta::deCuadrillero($bd, $idCuadrillero, $idRuta));
 }
 
 // RF-RUT-02, RF-RUT-03, RF-MAP-04: el cuadrillero consulta todas sus rutas con sus datos necesarios y opcionales
-function rutas_deCuadrillero(PDO $bd, int $idCuadrillero): array
+function listarRutasCuadrillero(PDO $bd, int $idCuadrillero): array
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
     return array_map(function ($ruta) {
         unset($ruta['proximoCrudo']);
         return $ruta;
-    }, rutas_paraCuadrillero($bd, $idCuadrillero));
+    }, obtenerRutasCuadrillero($bd, $idCuadrillero));
 }
 
 // RF-RUT-03: el coordinador inicia la ruta desde su perfil
-function rutas_iniciar(PDO $bd, int $idCuadrillero, int $idRuta): void
+function iniciarRuta(PDO $bd, int $idCuadrillero, int $idRuta): void
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    $ruta = rutas_paraCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
+    $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
     if (!$ruta) {
         responderJson(['success' => false, 'message' => 'No tenés asignada esa ruta.'], 404);
     }
@@ -190,31 +190,31 @@ function rutas_iniciar(PDO $bd, int $idCuadrillero, int $idRuta): void
 }
 
 // RF-RUT-04: el coordinador cambia el estado del camión a "Disponible" al dejar de usarlo
-function rutas_liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta): void
+function liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta): void
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    $ruta = rutas_paraCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
+    $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
     if (!$ruta || !$ruta['puedeLiberarCamion'] || !Camion::liberar($bd, $ruta['matricula'], $idCuadrillero)) {
         responderJson(['success' => false, 'message' => 'Solo el coordinador puede liberar el camión de una ruta finalizada.'], 409);
     }
 }
 
 // RF-RUT-02, RF-RUT-04: el operario consulta los datos necesarios de las rutas con destino a su instalación y si están iniciadas
-function rutas_deOperario(PDO $bd, int $idOperario): array
+function listarRutasOperario(PDO $bd, int $idOperario): array
 {
     $idInstalacion = usuarios_exigirOperario($bd, $idOperario);
-    $ahora = rutas_ahora($bd);
+    $ahora = obtenerFechaHoraBase($bd);
     return array_map(function ($ruta) use ($ahora) {
-        $ruta = rutas_conEstado($ruta, $ahora);
+        $ruta = calcularEstadoRuta($ruta, $ahora);
         unset($ruta['proximoCrudo'], $ruta['rutaUltimaCamion']);
         return $ruta;
     }, Ruta::deInstalacion($bd, $idInstalacion));
 }
 
 // RF-INS-04: el operario finaliza la ruta del camión recibido y registra la nueva capacidad de su instalación
-function rutas_finalizar(PDO $bd, int $idOperario, array $datos): array
+function finalizarRuta(PDO $bd, int $idOperario, array $datos): array
 {
-    $instalacion = instalaciones_deOperario($bd, $idOperario);
+    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
     $idRuta = (int) ($datos['idRuta'] ?? 0);
     $ruta = Ruta::deInstalacion($bd, (int) $instalacion['id'], $idRuta)[0] ?? null;
     if (!$ruta) {
@@ -223,7 +223,7 @@ function rutas_finalizar(PDO $bd, int $idOperario, array $datos): array
     if (!$ruta['iniciada']) {
         responderJson(['success' => false, 'message' => 'Solo se puede finalizar una ruta que esté en curso.'], 409);
     }
-    $ocupacion = instalaciones_validarOcupacion($instalacion, $datos['capacidadOcupada'] ?? null);
+    $ocupacion = validarOcupacion($instalacion, $datos['capacidadOcupada'] ?? null);
 
     try {
         $finalizada = Ruta::finalizar($bd, $ruta, $idOperario, $ocupacion);
@@ -234,5 +234,5 @@ function rutas_finalizar(PDO $bd, int $idOperario, array $datos): array
     if (!$finalizada) {
         responderJson(['success' => false, 'message' => 'La ruta ya fue finalizada.'], 409);
     }
-    return instalaciones_propia($bd, $idOperario);
+    return consultarInstalacionPropia($bd, $idOperario);
 }

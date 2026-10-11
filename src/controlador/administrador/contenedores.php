@@ -4,7 +4,7 @@ require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 
 // RF-CON-01: solo el administrador da de alta contenedores
-function contenedores_crear(PDO $bd, int $idAdmin, array $datos): array
+function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
 
@@ -40,14 +40,14 @@ function contenedores_crear(PDO $bd, int $idAdmin, array $datos): array
     return ['id' => $id];
 }
 
-function contenedores_buscar(PDO $bd, int $idAdmin, array $filtros): array
+function buscarContenedores(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     return Contenedor::buscar($bd, $filtros);
 }
 
 // RF-CON-02: el cuadrillero modifica la fecha de recogida de un contenedor de su ruta en curso
-function contenedores_registrarRecogida(PDO $bd, int $idCuadrillero, array $datos): array
+function registrarRecogida(PDO $bd, int $idCuadrillero, array $datos): array
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
 

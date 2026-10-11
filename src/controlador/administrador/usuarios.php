@@ -6,7 +6,7 @@ require_once __DIR__ . '/../scripts/sesion.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
 
-function usuarios_obtenerPerfil(PDO $bd, int $idUsuario): array
+function obtenerPerfil(PDO $bd, int $idUsuario): array
 {
     $perfil = Usuario::porId($bd, $idUsuario);
     if (!$perfil) {
@@ -15,9 +15,9 @@ function usuarios_obtenerPerfil(PDO $bd, int $idUsuario): array
     return $perfil;
 }
 
-function usuarios_actualizarPerfil(PDO $bd, int $idUsuario, array $datos): array
+function actualizarPerfil(PDO $bd, int $idUsuario, array $datos): array
 {
-    $actual = usuarios_obtenerPerfil($bd, $idUsuario);
+    $actual = obtenerPerfil($bd, $idUsuario);
 
     // el empleado solo puede cambiar su email: el nombre lo modifica un administrador
     $nombre = $actual['esEmpleado'] ? $actual['nombre'] : trim($datos['nombre'] ?? '');
@@ -43,10 +43,10 @@ function usuarios_actualizarPerfil(PDO $bd, int $idUsuario, array $datos): array
     $_SESSION['usr_nombre'] = $nombre;
     $_SESSION['usr_email'] = $email;
 
-    return usuarios_obtenerPerfil($bd, $idUsuario);
+    return obtenerPerfil($bd, $idUsuario);
 }
 
-function usuarios_cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, string $confirmar): void
+function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, string $confirmar): void
 {
     if (!Usuario::claveCorrecta($bd, $idUsuario, $actual)) {
         // 403 y no 401: con 401 el navegador entiende que la sesión se perdió y redirige al login
@@ -68,7 +68,7 @@ function usuarios_cambiarClave(PDO $bd, int $idUsuario, string $actual, string $
 }
 
 // RF-USR-02: el administrador consulta todos los usuarios y los filtra por ID, nombre, email o rol
-function usuarios_listar(PDO $bd, int $idAdmin, string $texto, string $rol): array
+function listarUsuarios(PDO $bd, int $idAdmin, string $texto, string $rol): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     if ($rol !== '' && $rol !== 'vecino' && !in_array($rol, ROLES_GESTION, true)) {
@@ -79,16 +79,16 @@ function usuarios_listar(PDO $bd, int $idAdmin, string $texto, string $rol): arr
 
 // RF-USR-02, RF-CUA-01, RF-OPE-01: alta de un empleado con una cuenta nueva y una contraseña generada,
 // que se le muestra al administrador y el empleado cambia en su primer inicio de sesión
-function usuarios_crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
+function crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    [$rol, $idInstalacion] = usuarios_validarRolNuevo($bd, $idAdmin, $datos);
+    [$rol, $idInstalacion] = validarRolNuevo($bd, $idAdmin, $datos);
     // RF-ADM-02: el rol de administrador solo se asigna a un usuario que ya existe
     if ($rol === 'administrador') {
         responderJson(['success' => false, 'message' => 'El rol de administrador solo se asigna a un usuario existente.'], 400);
     }
-    [$nombre, $email] = usuarios_validarNombreEmail($datos);
-    [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
+    [$nombre, $email] = validarNombreEmail($datos);
+    [$ci, $vencimiento] = validarDatosEmpleado($datos);
     $claveGenerada = generarClaveTemporal();
 
     try {
@@ -96,18 +96,18 @@ function usuarios_crearEmpleado(PDO $bd, int $idAdmin, array $datos): array
         $idUsuario = Usuario::crear($bd, $nombre, $email);
         Usuario::establecerClave($bd, $idUsuario, $claveGenerada, true);
         Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
-        usuarios_asignarRol($bd, $idUsuario, $rol, $idInstalacion);
+        asignarRol($bd, $idUsuario, $rol, $idInstalacion);
         $bd->commit();
     } catch (PDOException $e) {
         $bd->rollBack();
-        usuarios_errorGuardado($e, 'No se pudo crear el empleado.');
+        responderErrorGuardado($e, 'No se pudo crear el empleado.');
     }
 
     return ['idUsuario' => $idUsuario, 'claveGenerada' => $claveGenerada];
 }
 
 // datos de un usuario para su formulario de modificación
-function usuarios_obtenerUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
+function obtenerUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     $usuario = Usuario::porId($bd, $idUsuario);
@@ -119,9 +119,9 @@ function usuarios_obtenerUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
 
 // RF-USR-02, RF-USR-04, RF-USR-05, RF-OPE-02: el administrador corrige los datos de un usuario, cambia la instalación
 // de un operario o le asigna un rol de gestión si no tiene; queda registrado como quien lo modificó
-function usuarios_modificar(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
+function modificarUsuario(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
 {
-    $actual = usuarios_obtenerUsuario($bd, $idAdmin, $idUsuario);
+    $actual = obtenerUsuario($bd, $idAdmin, $idUsuario);
     if ($actual['esRaiz']) {
         responderJson(['success' => false, 'message' => 'El administrador raíz no se puede modificar.'], 403);
     }
@@ -133,24 +133,24 @@ function usuarios_modificar(PDO $bd, int $idAdmin, int $idUsuario, array $datos)
         responderJson(['success' => false, 'message' => 'Solo el administrador raíz puede modificar los datos de otro administrador.'], 403);
     }
 
-    [$nombre, $email] = usuarios_validarNombreEmail($datos);
+    [$nombre, $email] = validarNombreEmail($datos);
 
     // RF-USR-05: un solo rol de gestión además de vecino, así que solo se asigna si todavía no tiene
     $rolNuevo = null;
     $idInstalacion = null;
     if ($actual['rolGestion'] === null && ($datos['rolGestion'] ?? '') !== '') {
-        [$rolNuevo, $idInstalacion] = usuarios_validarRolNuevo($bd, $idAdmin, $datos);
+        [$rolNuevo, $idInstalacion] = validarRolNuevo($bd, $idAdmin, $datos);
     }
 
     // RF-USR-04: CI y carné los carga o corrige un administrador, y son obligatorios para tener un rol de gestión
     $esEmpleado = $actual['esEmpleado'] || $rolNuevo !== null;
     if ($esEmpleado) {
-        [$ci, $vencimiento] = usuarios_validarDatosEmpleado($datos);
+        [$ci, $vencimiento] = validarDatosEmpleado($datos);
     }
 
     $nuevaInstalacion = null;
     if ($actual['rolGestion'] === 'operario' && (int) ($datos['idInstalacion'] ?? 0) !== $actual['idInstalacion']) {
-        $nuevaInstalacion = usuarios_validarInstalacion($bd, $datos);
+        $nuevaInstalacion = validarInstalacion($bd, $datos);
     }
 
     try {
@@ -163,17 +163,17 @@ function usuarios_modificar(PDO $bd, int $idAdmin, int $idUsuario, array $datos)
             Usuario::cambiarInstalacionOperario($bd, $idUsuario, $nuevaInstalacion, $idAdmin);
         }
         if ($rolNuevo !== null) {
-            usuarios_asignarRol($bd, $idUsuario, $rolNuevo, $idInstalacion);
+            asignarRol($bd, $idUsuario, $rolNuevo, $idInstalacion);
         }
         $bd->commit();
     } catch (PDOException $e) {
         $bd->rollBack();
-        usuarios_errorGuardado($e, 'No se pudieron guardar los cambios.');
+        responderErrorGuardado($e, 'No se pudieron guardar los cambios.');
     }
 }
 
 // un correo o una cédula repetidos se informan como conflicto; cualquier otro error, como falla del servidor
-function usuarios_errorGuardado(PDOException $e, string $mensaje): void
+function responderErrorGuardado(PDOException $e, string $mensaje): void
 {
     if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
         responderJson(['success' => false, 'message' => 'Ya existe otra cuenta con ese correo o esa cédula.'], 409);
@@ -182,7 +182,7 @@ function usuarios_errorGuardado(PDOException $e, string $mensaje): void
     responderJson(['success' => false, 'message' => $mensaje], 500);
 }
 
-function usuarios_validarNombreEmail(array $datos): array
+function validarNombreEmail(array $datos): array
 {
     $nombre = trim($datos['nombre'] ?? '');
     $email = trim($datos['email'] ?? '');
@@ -196,7 +196,7 @@ function usuarios_validarNombreEmail(array $datos): array
 }
 
 // RF-USR-05, RF-ADM-02, RF-OPE-01: el rol de gestión a asignar y, para el operario, su instalación
-function usuarios_validarRolNuevo(PDO $bd, int $idAdmin, array $datos): array
+function validarRolNuevo(PDO $bd, int $idAdmin, array $datos): array
 {
     $rol = strtolower($datos['rolGestion'] ?? '');
     if (!in_array($rol, ROLES_GESTION, true)) {
@@ -206,10 +206,10 @@ function usuarios_validarRolNuevo(PDO $bd, int $idAdmin, array $datos): array
     if ($rol === 'administrador') {
         exigirRaiz($bd, $idAdmin);
     }
-    return [$rol, $rol === 'operario' ? usuarios_validarInstalacion($bd, $datos) : null];
+    return [$rol, $rol === 'operario' ? validarInstalacion($bd, $datos) : null];
 }
 
-function usuarios_validarInstalacion(PDO $bd, array $datos): int
+function validarInstalacion(PDO $bd, array $datos): int
 {
     $idInstalacion = filter_var($datos['idInstalacion'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($idInstalacion === false || !Instalacion::existeActiva($bd, $idInstalacion)) {
@@ -218,7 +218,7 @@ function usuarios_validarInstalacion(PDO $bd, array $datos): int
     return $idInstalacion;
 }
 
-function usuarios_asignarRol(PDO $bd, int $idUsuario, string $rol, ?int $idInstalacion): void
+function asignarRol(PDO $bd, int $idUsuario, string $rol, ?int $idInstalacion): void
 {
     match ($rol) {
         'administrador' => Usuario::asignarAdministrador($bd, $idUsuario),
@@ -227,7 +227,7 @@ function usuarios_asignarRol(PDO $bd, int $idUsuario, string $rol, ?int $idInsta
     };
 }
 
-function usuarios_validarDatosEmpleado(array $datos): array
+function validarDatosEmpleado(array $datos): array
 {
     $ci = trim($datos['ci'] ?? '');
     $vencimiento = trim($datos['vencimientoCarne'] ?? '');
@@ -241,7 +241,7 @@ function usuarios_validarDatosEmpleado(array $datos): array
 }
 
 // el administrador consulta todos los datos de un usuario
-function usuarios_detalle(PDO $bd, int $idAdmin, int $idUsuario): array
+function obtenerDetalleUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     $detalle = Usuario::detalle($bd, $idUsuario);
@@ -252,7 +252,7 @@ function usuarios_detalle(PDO $bd, int $idAdmin, int $idUsuario): array
 }
 
 // RF-CUA-02, RF-OPE-02: el administrador consulta los empleados (cuadrilleros y operarios) con filtros
-function usuarios_listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
+function listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     if (!in_array($filtros['rol'], ['', 'cuadrillero', 'operario'], true) || !in_array($filtros['estaTrabajando'], ['', '0', '1'], true)
@@ -263,14 +263,14 @@ function usuarios_listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
 }
 
 // RF-ADM-03: cualquier administrador consulta a los administradores
-function usuarios_listarAdministradores(PDO $bd, int $idAdmin, string $texto): array
+function listarAdministradores(PDO $bd, int $idAdmin, string $texto): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     return Usuario::listarAdministradores($bd, $texto);
 }
 
 // RF-ADM-03, RF-CUA-02, RF-OPE-02: listar los usuarios con un rol de gestión, con filtros
-function usuarios_listarPorRol(PDO $bd, int $idAdmin, string $rol, array $filtros): array
+function listarUsuariosPorRol(PDO $bd, int $idAdmin, string $rol, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     $rolTabla = strtolower($rol);
@@ -281,7 +281,7 @@ function usuarios_listarPorRol(PDO $bd, int $idAdmin, string $rol, array $filtro
 }
 
 // RF-USR-05, RF-ADM-03, RF-CUA-02, RF-OPE-02: revocar un rol de gestión
-function usuarios_revocarRol(PDO $bd, int $idAdmin, int $idUsuario): void
+function revocarRol(PDO $bd, int $idAdmin, int $idUsuario): void
 {
     $rol = Usuario::rolGestion($bd, $idUsuario);
     if ($rol === null) {
@@ -303,7 +303,7 @@ function usuarios_revocarRol(PDO $bd, int $idAdmin, int $idUsuario): void
 }
 
 // RF-OPE-02
-function usuarios_cambiarInstalacionOperario(PDO $bd, int $idAdmin, int $idOperario, int $idInstalacion): void
+function cambiarInstalacionOperario(PDO $bd, int $idAdmin, int $idOperario, int $idInstalacion): void
 {
     exigirRol($bd, $idAdmin, 'administrador');
     if (Usuario::rolGestion($bd, $idOperario) !== 'operario') {
@@ -316,24 +316,24 @@ function usuarios_cambiarInstalacionOperario(PDO $bd, int $idAdmin, int $idOpera
 }
 
 // RF-USR-07: el administrador suspende, da de baja o reactiva a otro usuario
-function usuarios_gestionarBaja(PDO $bd, int $idAdmin, int $idUsuario, string $accionBaja): void
+function gestionarBaja(PDO $bd, int $idAdmin, int $idUsuario, string $accionBaja): void
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    usuarios_aplicarBaja($bd, $idUsuario, $accionBaja, $idAdmin);
+    aplicarBaja($bd, $idUsuario, $accionBaja, $idAdmin);
 }
 
 // RF-USR-07: el propio usuario solicita su baja, con su contraseña como confirmación
-function usuarios_bajaPropia(PDO $bd, int $idUsuario, string $clave): void
+function solicitarBajaPropia(PDO $bd, int $idUsuario, string $clave): void
 {
     if (!Usuario::claveCorrecta($bd, $idUsuario, $clave)) {
         responderJson(['success' => false, 'message' => 'La contraseña no es correcta.'], 403);
     }
-    usuarios_aplicarBaja($bd, $idUsuario, 'eliminar', $idUsuario);
+    aplicarBaja($bd, $idUsuario, 'eliminar', $idUsuario);
     cerrarSesion();
 }
 
 // el modificador queda registrado en el usuario: el administrador que hizo el cambio, o el propio usuario en su baja
-function usuarios_aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja, int $idModificador): void
+function aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja, int $idModificador): void
 {
     if (Usuario::esRaiz($bd, $idUsuario)) {
         responderJson(['success' => false, 'message' => 'El administrador raíz no puede suspenderse ni darse de baja.'], 403);

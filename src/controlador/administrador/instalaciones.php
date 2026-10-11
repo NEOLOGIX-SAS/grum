@@ -4,7 +4,7 @@ require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 
 // RF-INS-01: solo el administrador registra vertederos y centros de acopio
-function instalaciones_crear(PDO $bd, int $idAdmin, array $datos): array
+function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
 
@@ -70,7 +70,7 @@ function instalaciones_crear(PDO $bd, int $idAdmin, array $datos): array
     return ['id' => $id, 'estado' => $estado];
 }
 
-function instalaciones_buscar(PDO $bd, int $idAdmin, array $filtros): array
+function buscarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     return Instalacion::buscar($bd, $filtros);
@@ -79,7 +79,7 @@ function instalaciones_buscar(PDO $bd, int $idAdmin, array $filtros): array
 // RF-INS-03: porcentaje de ocupación a partir del cual se advierte
 const PORCENTAJE_ADVERTENCIA = 80;
 
-function instalaciones_advertencia(array $instalacion): ?string
+function obtenerAdvertenciaCapacidad(array $instalacion): ?string
 {
     $porcentaje = (float) $instalacion['capacidadOcupada'] / (float) $instalacion['capacidadTotal'] * 100;
     if ($porcentaje >= 100) {
@@ -92,7 +92,7 @@ function instalaciones_advertencia(array $instalacion): ?string
 }
 
 // la ocupación va de 0 a la capacidad total más la tolerancia aceptada
-function instalaciones_validarOcupacion(array $instalacion, $valor): float
+function validarOcupacion(array $instalacion, $valor): float
 {
     $ocupacion = filter_var($valor, FILTER_VALIDATE_FLOAT);
     $maximo = (float) $instalacion['capacidadTotal'] + (float) $instalacion['tolerancia'];
@@ -102,7 +102,7 @@ function instalaciones_validarOcupacion(array $instalacion, $valor): float
     return $ocupacion;
 }
 
-function instalaciones_deOperario(PDO $bd, int $idOperario): array
+function obtenerInstalacionOperario(PDO $bd, int $idOperario): array
 {
     $idInstalacion = usuarios_exigirOperario($bd, $idOperario);
     $instalacion = Instalacion::buscar($bd, ['id' => $idInstalacion])[0] ?? null;
@@ -113,34 +113,34 @@ function instalaciones_deOperario(PDO $bd, int $idOperario): array
 }
 
 // RF-INS-02, RF-INS-06: el operario consulta toda la información y la maquinaria de su instalación
-function instalaciones_propia(PDO $bd, int $idOperario): array
+function consultarInstalacionPropia(PDO $bd, int $idOperario): array
 {
-    $instalacion = instalaciones_deOperario($bd, $idOperario);
+    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
     return [
         ...$instalacion,
-        'advertencia' => instalaciones_advertencia($instalacion),
+        'advertencia' => obtenerAdvertenciaCapacidad($instalacion),
         'detalleMaquinaria' => Instalacion::maquinaria($bd, (int) $instalacion['id']),
     ];
 }
 
 // RF-INS-02: el operario modifica la capacidad ocupada de su instalación
-function instalaciones_actualizarOcupacion(PDO $bd, int $idOperario, $valor): array
+function actualizarOcupacion(PDO $bd, int $idOperario, $valor): array
 {
-    $instalacion = instalaciones_deOperario($bd, $idOperario);
-    $ocupacion = instalaciones_validarOcupacion($instalacion, $valor);
+    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
+    $ocupacion = validarOcupacion($instalacion, $valor);
     try {
         Instalacion::actualizarOcupacion($bd, (int) $instalacion['id'], $ocupacion, $idOperario);
     } catch (PDOException $e) {
         error_log($e->getMessage());
         responderJson(['success' => false, 'message' => 'No se pudo actualizar la capacidad.'], 500);
     }
-    return instalaciones_propia($bd, $idOperario);
+    return consultarInstalacionPropia($bd, $idOperario);
 }
 
 // RF-INS-06: el operario modifica la cantidad de unidades de cada maquinaria de su instalación
-function instalaciones_actualizarMaquinaria(PDO $bd, int $idOperario, array $cantidades): array
+function actualizarMaquinaria(PDO $bd, int $idOperario, array $cantidades): array
 {
-    $instalacion = instalaciones_deOperario($bd, $idOperario);
+    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
     $catalogo = array_column(Instalacion::maquinaria($bd, (int) $instalacion['id']), 'id');
 
     $validas = [];
@@ -165,7 +165,7 @@ function instalaciones_actualizarMaquinaria(PDO $bd, int $idOperario, array $can
 }
 
 // RF-INS-02: el cuadrillero consulta ubicación, tipos de residuo, capacidades y tolerancia
-function instalaciones_consultaCuadrillero(PDO $bd, int $idCuadrillero): array
+function listarInstalacionesCuadrillero(PDO $bd, int $idCuadrillero): array
 {
     usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
     $campos = ['id', 'nombre', 'latitud', 'longitud', 'tiposResiduo', 'capacidadTotal', 'capacidadOcupada', 'tolerancia'];
