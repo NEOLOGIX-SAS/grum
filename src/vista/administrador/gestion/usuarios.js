@@ -4,7 +4,11 @@
   // usuarios (RF-USR-02, RF-USR-05, RF-USR-07, RF-ADM-03): listado general con sus acciones de gestión
   const apiUsuarios = `${urlApis}usuarios.php`;
   const esRaiz = document.body.dataset.esRaiz === '1';
+  // resultado de la búsqueda por texto y, de esos, los que se muestran según el rol elegido
+  let encontrados = [];
   let usuarios = [];
+  let rolElegido = '';
+  const rolDe = (u) => u.rolGestion ?? 'vecino';
 
   // textos del pop-up de confirmación de cada acción
   const confirmaciones = {
@@ -59,7 +63,7 @@
   // una función por columna, en el orden de los títulos de usuarios.php
   const celdas = [
     (u) => u.id_usuario,
-    (u) => escapeHtml(u.nombre),
+    (u) => `<strong>${escapeHtml(u.nombre)}</strong>`,
     (u) => escapeHtml(u.email),
     textoRol,
     (u) => `<span class="status-chip status-chip--${chipEstadoUsuario[u.estado]}">${escapeHtml(u.estado)}</span>`,
@@ -68,13 +72,32 @@
     botonesGestion,
   ];
 
-  async function cargarUsuarios() {
-    const filtros = new URLSearchParams({
-      accion: 'listar',
-      texto: document.getElementById('filtroTexto').value.trim(),
-      rol: document.getElementById('filtroRol').value,
+  // el filtro por rol se aplica sobre la búsqueda ya hecha, sin volver a consultar la api
+  function mostrarUsuarios() {
+    usuarios = rolElegido ? encontrados.filter((u) => rolDe(u) === rolElegido) : encontrados;
+    llenarTabla('tablaUsuarios', usuarios, celdas, 'No hay usuarios con esos filtros.');
+  }
+
+  // cada botón del filtro de rol muestra cuántos usuarios de la búsqueda tienen ese rol
+  function contarRoles() {
+    document.querySelectorAll('#filtroRol [data-rol]').forEach((btn) => {
+      const cantidad = btn.dataset.rol ? encontrados.filter((u) => rolDe(u) === btn.dataset.rol).length : encontrados.length;
+      btn.querySelector('.segmentos__cuenta').textContent = cantidad;
     });
-    usuarios = await cargarTabla('tablaUsuarios', `${apiUsuarios}?${filtros}`, celdas, 'No hay usuarios con esos filtros.');
+  }
+
+  async function cargarUsuarios() {
+    const filtros = new URLSearchParams({ accion: 'listar', texto: document.getElementById('filtroTexto').value.trim() });
+    try {
+      encontrados = await llamarApi(`${apiUsuarios}?${filtros}`);
+    } catch (err) {
+      encontrados = [];
+      contarRoles();
+      llenarTabla('tablaUsuarios', [], celdas, escapeHtml(err.message));
+      return;
+    }
+    contarRoles();
+    mostrarUsuarios();
   }
 
   async function ejecutarAccion(accion, u) {
@@ -95,6 +118,14 @@
     document.getElementById('formFiltroUsuarios').addEventListener('submit', (e) => {
       e.preventDefault();
       cargarUsuarios();
+    });
+
+    document.getElementById('filtroRol').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rol]');
+      if (!btn) return;
+      rolElegido = btn.dataset.rol;
+      document.querySelectorAll('#filtroRol [data-rol]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      mostrarUsuarios();
     });
 
     document.getElementById('tablaUsuarios').addEventListener('click', (e) => {

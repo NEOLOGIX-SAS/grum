@@ -193,7 +193,8 @@ body.panel-gestion {
 
 body.panel-gestion main { flex: 1; }
 
-body.panel-gestion .dash { padding-bottom: var(--space-4); }
+/* el contenido termina a la misma distancia del footer que de los costados */
+body.panel-gestion .dash { padding-bottom: var(--space-3); }
 
 body.panel-gestion .dash__sidebar {
   display: flex;
@@ -563,3 +564,100 @@ body.panel-gestion .dash__nav-item {
 }
 
 .form-row--filtro .btn { height: 44px; }
+
+/* chip rojo para los usuarios eliminados, con los tonos del botón de peligro */
+.status-chip--baja {
+  background: rgba(192, 57, 43, 0.12);
+  color: #a93226;
+}
+
+body.dark-mode .status-chip--baja { color: #e8857a; }
+
+/* tarjeta de consulta: la barra de búsqueda arriba y la tabla de borde a borde debajo, hasta el fondo de la tarjeta */
+.tarjeta-consulta {
+  overflow: hidden;
+  flex: 1;
+}
+
+/* con tarjeta de consulta, cada contenedor hasta ella ocupa el alto libre, así la tarjeta llega hasta el footer */
+body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash__layout, .dash__panel, .view) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+}
+
+/* la tabla ocupa todo el ancho de la tarjeta y deja debajo de la última fila el mismo espacio que hay fuera de la tarjeta */
+.tarjeta-consulta .data-table-wrap { margin: var(--space-3) calc(-1 * var(--space-4)) calc(var(--space-3) - var(--space-4)); }
+
+/* el encabezado es una franja de un tono más oscuro que la tarjeta, con una línea arriba y otra abajo */
+.tarjeta-consulta .data-table th {
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+  border-top: 1px solid var(--line);
+}
+
+/* la primera y la última columna se alinean con el contenido de la barra de búsqueda; la última (gestión) va a la derecha */
+.tarjeta-consulta .data-table :is(th, td):first-child { padding-left: var(--space-4); }
+
+.tarjeta-consulta .data-table :is(th, td):last-child {
+  padding-right: var(--space-4);
+  text-align: right;
+}
+
+.tarjeta-consulta .acciones-tabla { justify-content: flex-end; }
+
+/* el mensaje de tabla vacía o de error ocupa toda la fila y va a la izquierda */
+.tarjeta-consulta .data-table td[colspan] { text-align: left; }
+
+/* buscador con la lupa dentro del campo */
+.buscador { position: relative; }
+
+.form-row--filtro .buscador { flex-basis: 16rem; }
+
+.buscador svg {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  transform: translateY(-50%);
+  color: var(--moss);
+  pointer-events: none;
+}
+
+.buscador input { padding-left: 2.5rem; }
+
+/* opciones excluyentes de un filtro como botones agrupados, cada uno con su cantidad */
+.segmentos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+}
+
+.segmentos__opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 36px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--moss);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.segmentos__opcion:hover { color: var(--pine); }
+
+.segmentos__opcion[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--pine);
+}
+
+.segmentos__cuenta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.7;
+}

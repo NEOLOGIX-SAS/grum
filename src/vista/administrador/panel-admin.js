@@ -20,7 +20,7 @@ const datosPrueba = {
 };
 
 // tablas de gestión: chip del estado de un usuario y botones de acción con ícono
-const chipEstadoUsuario = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'recibido' };
+const chipEstadoUsuario = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 
 const iconosAccion = {
   modificar: '<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />',

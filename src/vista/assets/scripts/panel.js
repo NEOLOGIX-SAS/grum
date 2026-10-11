@@ -36,18 +36,21 @@ const enviarJson = (url, metodo, datos) =>
     body: JSON.stringify(datos),
   });
 
-// llena una tabla de tabla.php con lo que devuelve la api (una celda por función, en el orden de las columnas) y devuelve esas filas
+// llena una tabla de tabla.php: una fila por elemento y una celda por función, en el orden de las columnas
+function llenarTabla(id, filas, celdas, mensajeVacio) {
+  document.getElementById(id).innerHTML = filas.length
+    ? filas.map((fila) => `<tr>${celdas.map((celda) => `<td>${celda(fila)}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${celdas.length}">${mensajeVacio}</td></tr>`;
+}
+
+// pide las filas a la api y llena la tabla; si falla, muestra el error en la tabla. devuelve las filas
 async function cargarTabla(id, url, celdas, mensajeVacio) {
-  const tbody = document.getElementById(id);
-  const filaUnica = (texto) => `<tr><td colspan="${celdas.length}">${texto}</td></tr>`;
   try {
     const filas = await llamarApi(url);
-    tbody.innerHTML = filas.length
-      ? filas.map((fila) => `<tr>${celdas.map((celda) => `<td>${celda(fila)}</td>`).join('')}</tr>`).join('')
-      : filaUnica(mensajeVacio);
+    llenarTabla(id, filas, celdas, mensajeVacio);
     return filas;
   } catch (err) {
-    tbody.innerHTML = filaUnica(escapeHtml(err.message));
+    llenarTabla(id, [], celdas, escapeHtml(err.message));
     return [];
   }
 }
