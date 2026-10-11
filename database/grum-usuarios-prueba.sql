@@ -1,3 +1,5 @@
+USE grum;
+
 -- insert de datos
 -- se inserta tres contenedores de prueba de ejemplo
 INSERT INTO contenedor (id_contenedor, tipo_residuo, latitud, longitud, estado_operativo, capacidad_total, es_repuesto) VALUES (1, 'Orgánico', -34.899161, -56.132794, 'Funcional', 3200, FALSE), (2, 'Reciclable', -34.878759, -56.100628, 'Funcional', 3200, FALSE), (3, 'Mezclado', -34.898717, -56.130308, 'Mantenimiento', 3200, TRUE);
@@ -12,7 +14,7 @@ INSERT INTO instalacion_tipo_residuo (id_instalacion, tipo_residuo) VALUES (1, '
 INSERT INTO instalacion_maquinaria (id_instalacion, id_tipo_maquinaria) SELECT 1, id_tipo_maquinaria FROM tipo_maquinaria;
 
 -- creamos una incidencia de ejemplo, reportada por el administrador raíz
-INSERT INTO incidencia (id_incidencia, motivo, descripcion, id_usuario_reporta, id_contenedor) VALUES (1, 'Desborde', 'El contenedor está lleno y hay bolsas en la vereda.', @idRaiz, 1);
+INSERT INTO incidencia (id_incidencia, motivo, descripcion, id_usuario_reporta, id_contenedor) VALUES (1, 'Desborde', 'El contenedor está lleno y hay bolsas en la vereda.', 1, 1);
 
 -- creamos a dos cuadrilleros y a un operario de ejemplo
 -- contraseña de los tres: Prueba-Grum1
