@@ -30,7 +30,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
       </div>
     </form>
     <?php
-    $tabla = ['id' => 'tablaUsuarios', 'columnas' => ['ID', 'Nombre', 'Email', 'Rol', 'Estado', 'Alta', 'Baja', 'Gestión']];
+    $tabla = ['id' => 'tablaUsuarios', 'columnas' => ['ID' => 6, 'Nombre' => 15, 'Email' => 19, 'Rol' => 13, 'Estado' => 10, 'Alta' => 9, 'Baja' => 9, 'Gestión' => 19]];
     require __DIR__ . '/../../assets/modules/tabla.php';
     ?>
   </div>

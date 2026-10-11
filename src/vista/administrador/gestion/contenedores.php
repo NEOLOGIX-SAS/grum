@@ -90,7 +90,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <h2>Consulta</h2>
   </div>
   <?php
-  $tabla = ['id' => 'tablaContenedores', 'columnas' => ['ID', 'Tipo', 'Ubicación', 'Estado', 'Capacidad', 'Uso', 'Alta', 'Última recogida']];
+  $tabla = ['id' => 'tablaContenedores', 'columnas' => ['ID' => 6, 'Tipo' => 12, 'Ubicación' => 18, 'Estado' => 13, 'Capacidad' => 10, 'Uso' => 11, 'Alta' => 12, 'Última recogida' => 18]];
   require __DIR__ . '/../../assets/modules/tabla.php';
   ?>
 </div>

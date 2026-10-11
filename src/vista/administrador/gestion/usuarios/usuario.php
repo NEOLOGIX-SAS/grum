@@ -36,7 +36,7 @@ require __DIR__ . '/../../../assets/modules/panel.php';
   <div class="card-form">
     <dl class="datos" id="datosRol"></dl>
     <?php
-    $tabla = ['id' => 'tablaRoles', 'columnas' => ['Rol', 'Alta', 'Baja', 'Estado']];
+    $tabla = ['id' => 'tablaRoles', 'columnas' => ['Rol' => 30, 'Alta' => 25, 'Baja' => 25, 'Estado' => 20]];
     require __DIR__ . '/../../../assets/modules/tabla.php';
     ?>
   </div>

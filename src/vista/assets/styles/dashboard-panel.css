@@ -691,3 +691,13 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   color: var(--leaf-deep);
   text-decoration: underline;
 }
+
+/* tablas del módulo tabla.php: cada columna tiene el ancho que le da la página, sin depender de los datos */
+.tabla-fija { table-layout: fixed; }
+
+/* con el ancho fijo, los títulos, los textos largos (como un email) y los botones bajan de línea en vez de salirse de su columna */
+.tabla-fija th { white-space: normal; }
+
+.tabla-fija td { overflow-wrap: anywhere; }
+
+.tabla-fija .acciones-tabla { flex-wrap: wrap; }
