@@ -2,7 +2,6 @@
   'use strict';
 
   const API_USUARIOS = `${URL_APIS}usuarios.php`;
-  const esRaiz = document.body.dataset.esRaiz === '1';
   // estado de la tabla: sus filas cargadas sirven para las acciones de gestión
   let tabla;
 
@@ -19,12 +18,6 @@
       boton: 'Reactivar',
       peligro: false,
       mensaje: (u) => `${u.nombre} podrá volver a iniciar sesión.`,
-    },
-    revocar: {
-      titulo: 'Revocar rol',
-      boton: 'Revocar rol',
-      peligro: true,
-      mensaje: (u) => `${u.nombre} deja de ser ${u.rolGestion} y sigue usando el sistema como vecino.`,
     },
     eliminar: {
       titulo: 'Eliminar usuario',
@@ -45,8 +38,6 @@
     ];
     if (u.estado === 'Activo') botones.push(generarBotonAccion('suspender', u.id_usuario, 'Suspender'));
     if (u.estado === 'Suspendido') botones.push(generarBotonAccion('reactivar', u.id_usuario, 'Reactivar', ' is-edit'));
-    // RF-ADM-03: solo el raíz revoca el rol de administrador
-    if (u.rolGestion && (u.rolGestion !== 'administrador' || esRaiz)) botones.push(generarBotonAccion('revocar', u.id_usuario, 'Revocar rol'));
     botones.push(generarBotonAccion('eliminar', u.id_usuario, 'Eliminar'));
     return `<div class="acciones-tabla">${botones.join('')}</div>`;
   }
@@ -71,11 +62,7 @@
   async function ejecutarAccion(accion, u) {
     if (!(await confirmar(CONFIRMACIONES[accion], CONFIRMACIONES[accion].mensaje(u)))) return;
     try {
-      if (accion === 'revocar') {
-        await enviarJson(`${API_USUARIOS}?accion=rol-gestion`, 'DELETE', { idUsuario: u.id_usuario });
-      } else {
-        await enviarJson(`${API_USUARIOS}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
-      }
+      await enviarJson(`${API_USUARIOS}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
       recargarTabla('tablaUsuarios');
     } catch (error) {
       alert('No se pudo completar la acción: ' + error.message);
