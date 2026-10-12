@@ -8,7 +8,7 @@
   // usuario elegido en la tabla, el que recibe el rol
   let elegido = null;
 
-  // una función por columna, en el orden de los títulos de nuevo.php
+  // una función por columna, en el orden de los títulos de alta-rol.php
   const CELDAS = [
     (u) => u.id_usuario,
     (u) => escaparHtml(u.nombre),
@@ -25,16 +25,26 @@
   // vuelve a dibujar las filas ya cargadas para que el botón del elegido cambie
   const mostrarElegido = () => llenarTabla('tablaCandidatos', tabla.filas, CELDAS, MENSAJE_VACIO);
 
+  // rol que se asigna: el fijo de la página o el elegido en el formulario
+  const obtenerRol = () => document.getElementById('formAltaRol').dataset.rol || document.getElementById('altaRolGestion').value;
+
+  // RF-OPE-01: la instalación se pide solo para el operario
+  function mostrarInstalacion() {
+    const esOperario = obtenerRol() === 'operario';
+    document.getElementById('campoAltaInstalacion').hidden = !esOperario;
+    document.getElementById('altaRolInstalacion').required = esOperario;
+  }
+
   // al elegir un usuario se completa el formulario; si ya fue empleado, con la CI y el carné que tiene guardados
   async function seleccionar(u) {
     elegido = u;
     mostrarElegido();
-    document.getElementById('nuevoAdminUsuario').textContent = `Seleccionó: ${u.nombre} (ID ${u.id_usuario}) - ${u.email}`;
-    const inputCi = document.getElementById('nuevoAdminCi');
-    const inputCarne = document.getElementById('nuevoAdminCarne');
+    document.getElementById('altaRolUsuario').textContent = `Seleccionó: ${u.nombre} (ID ${u.id_usuario}) - ${u.email}`;
+    const inputCi = document.getElementById('altaRolCi');
+    const inputCarne = document.getElementById('altaRolCarne');
     inputCi.value = '';
     inputCarne.value = '';
-    document.getElementById('formNuevoAdmin').hidden = false;
+    document.getElementById('formAltaRol').hidden = false;
     inputCi.focus();
     try {
       const datos = await llamarApi(`${API_USUARIOS}?accion=usuario&id=${u.id_usuario}`);
@@ -49,20 +59,24 @@
 
   function cancelar() {
     elegido = null;
-    document.getElementById('formNuevoAdmin').hidden = true;
+    document.getElementById('formAltaRol').hidden = true;
     mostrarElegido();
   }
 
-  // al asignar el rol se vuelve a la tabla de administradores, donde ya aparece el nuevo
+  // al asignar el rol se vuelve a la tabla de la página, donde ya aparece el nuevo
   async function asignar(evento) {
     evento.preventDefault();
+    const formulario = document.getElementById('formAltaRol');
+    const rol = obtenerRol();
     try {
-      await enviarJson(`${API_USUARIOS}?accion=asignar-administrador`, 'POST', {
+      await enviarJson(`${API_USUARIOS}?accion=asignar-rol`, 'POST', {
         idUsuario: elegido.id_usuario,
-        ci: document.getElementById('nuevoAdminCi').value.replace(/\D/g, ''),
-        vencimientoCarne: document.getElementById('nuevoAdminCarne').value,
+        rolGestion: rol,
+        idInstalacion: rol === 'operario' ? Number(document.getElementById('altaRolInstalacion').value) : null,
+        ci: document.getElementById('altaRolCi').value.replace(/\D/g, ''),
+        vencimientoCarne: document.getElementById('altaRolCarne').value,
       });
-      window.location.href = '../administradores.php';
+      window.location.href = formulario.dataset.volver;
     } catch (error) {
       alert('No se pudo asignar el rol: ' + error.message);
     }
@@ -76,7 +90,9 @@
       if (!btn) return;
       seleccionar(tabla.filas.find((u) => String(u.id_usuario) === btn.dataset.id));
     });
-    document.getElementById('btnCancelarAdmin').addEventListener('click', cancelar);
-    document.getElementById('formNuevoAdmin').addEventListener('submit', asignar);
+    document.getElementById('btnCancelarAlta').addEventListener('click', cancelar);
+    document.getElementById('formAltaRol').addEventListener('submit', asignar);
+    // con el rol fijo no hay desplegable de rol
+    document.getElementById('altaRolGestion')?.addEventListener('change', mostrarInstalacion);
   });
 })();

@@ -10,7 +10,7 @@ $opcionesInstalacion = ['' => 'Instalación...'] + array_column(buscarInstalacio
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar empleados</h2>
-    <a href="usuarios/modificar.php" class="btn btn-accent">Nuevo empleado</a>
+    <a href="empleados/nuevo.php" class="btn btn-accent">Nuevo empleado</a>
   </div>
 
   <div class="card-form tarjeta-consulta">

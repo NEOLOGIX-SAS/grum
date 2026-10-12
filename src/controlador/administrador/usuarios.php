@@ -174,14 +174,16 @@ function modificarUsuario(PDO $bd, int $idAdmin, int $idUsuario, array $datos): 
     }
 }
 
-// RF-ADM-02: el raíz da el rol de administrador a un usuario activo y sin rol de gestión; todo administrador es empleado, así que lleva CI y carné
-function asignarAdministrador(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
+// RF-USR-02, RF-ADM-02, RF-CUA-01, RF-OPE-01: da un rol de gestión a un usuario activo y sin rol de gestión; todo rol de gestión es de un empleado, así que lleva CI y carné
+function asignarRolGestion(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
 {
-    exigirRaiz($bd, $idAdmin);
+    exigirRol($bd, $idAdmin, 'administrador');
+    // el rol de administrador lo da solo el raíz y el operario necesita una instalación que reciba operarios
+    [$rol, $idInstalacion] = validarRolNuevo($bd, $idAdmin, $datos);
     $usuario = obtenerUsuario($bd, $idAdmin, $idUsuario);
     // RF-USR-05 y RF-USR-07: un solo rol de gestión, y solo para quien puede iniciar sesión
     if ($usuario['rolGestion'] !== null || $usuario['estado'] !== 'Activo') {
-        responderJson(['success' => false, 'message' => 'Solo se puede hacer administrador a un usuario activo y sin rol de gestión.'], 409);
+        responderJson(['success' => false, 'message' => 'Solo se puede asignar un rol a un usuario activo y sin rol de gestión.'], 409);
     }
     [$ci, $vencimiento] = validarDatosEmpleado($datos);
     // RF-USR-04: con el carné vencido quedaría suspendido, así que tiene que vencer hoy o después
@@ -192,11 +194,11 @@ function asignarAdministrador(PDO $bd, int $idAdmin, int $idUsuario, array $dato
     try {
         $bd->beginTransaction();
         Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
-        asignarRol($bd, $idUsuario, 'administrador', null);
+        asignarRol($bd, $idUsuario, $rol, $idInstalacion);
         $bd->commit();
     } catch (PDOException $e) {
         $bd->rollBack();
-        responderErrorGuardado($e, 'No se pudo asignar el rol de administrador.');
+        responderErrorGuardado($e, 'No se pudo asignar el rol.');
     }
 }
 

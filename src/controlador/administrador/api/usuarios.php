@@ -27,10 +27,10 @@ switch ($accion) {
         $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'roles' => listarValoresFiltro('rol'), 'estados' => listarValoresFiltro('estado')] + obtenerPedidoTabla();
         responderJson(['success' => true, 'data' => listarUsuarios($bd, $idUsuario, $filtros)]);
 
-    case 'asignar-administrador':
+    case 'asignar-rol':
         exigirMetodo('POST');
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        asignarAdministrador($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos);
+        asignarRolGestion($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos);
         responderJson(['success' => true]);
 
     case 'empleados':
