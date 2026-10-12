@@ -2,11 +2,10 @@
 require_once __DIR__ . '/../scripts/modelos/Usuario.php';
 require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
+require_once __DIR__ . '/../scripts/pedido-tabla.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
 const ESTADOS_BAJA = ['suspender' => 'Suspendido', 'eliminar' => 'Eliminado', 'reactivar' => 'Activo'];
-// máximo de filas que una tabla puede pedir de una vez
-const MAX_FILAS_PEDIDO = 100;
 
 function obtenerPerfil(PDO $bd, int $idUsuario): array
 {
@@ -73,18 +72,10 @@ function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, st
 function listarUsuarios(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    foreach ($filtros['roles'] as $rol) {
-        if ($rol !== 'vecino' && !in_array($rol, ROLES_GESTION, true)) {
-            responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
-        }
+    if (!esListaPermitida($filtros['roles'], ['vecino', ...ROLES_GESTION])) {
+        responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
     }
-    if (!is_string($filtros['orden']) || !array_key_exists($filtros['orden'], Usuario::ORDEN_LISTADO)) {
-        responderJson(['success' => false, 'message' => 'Elegí una columna válida para ordenar.'], 400);
-    }
-    if ($filtros['cantidad'] !== null) {
-        $filtros['cantidad'] = min(max($filtros['cantidad'], 1), MAX_FILAS_PEDIDO);
-    }
-    return Usuario::listar($bd, $filtros);
+    return Usuario::listar($bd, validarPedidoTabla($filtros, Usuario::ORDEN_LISTADO));
 }
 
 // RF-USR-02, RF-CUA-01, RF-OPE-01: alta de un empleado con una contraseña generada, que cambia en su primer inicio de sesión
@@ -259,15 +250,15 @@ function obtenerDetalleUsuario(PDO $bd, int $idAdmin, int $idUsuario): array
     return $detalle;
 }
 
-// RF-CUA-02, RF-OPE-02: el administrador consulta los empleados (cuadrilleros y operarios) con filtros
+// RF-CUA-02, RF-OPE-02: el administrador consulta los empleados por ID, nombre o CI, y los filtra por rol, si están trabajando o por instalación
 function listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    if (!in_array($filtros['rol'], ['', 'cuadrillero', 'operario'], true) || !in_array($filtros['estaTrabajando'], ['', '0', '1'], true)
-        || ($filtros['idInstalacion'] !== '' && !ctype_digit($filtros['idInstalacion']))) {
+    $sonIds = array_filter($filtros['instalaciones'], fn($id) => is_string($id) && ctype_digit($id)) === $filtros['instalaciones'];
+    if (!esListaPermitida($filtros['roles'], ['cuadrillero', 'operario']) || !esListaPermitida($filtros['trabajando'], ['0', '1']) || !$sonIds) {
         responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
     }
-    return Usuario::listarEmpleados($bd, $filtros);
+    return Usuario::listarEmpleados($bd, validarPedidoTabla($filtros, Usuario::ORDEN_EMPLEADOS));
 }
 
 // RF-ADM-03: cualquier administrador consulta a los administradores

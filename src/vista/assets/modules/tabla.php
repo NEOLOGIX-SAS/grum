@@ -1,7 +1,8 @@
 <?php
 // la página define $tabla = ['id' => id del <tbody>, 'buscador' => texto de ayuda si la tabla se busca, filtra y ordena en la base, 'columnas' => [título => ancho en % u opciones]]; arranca ordenada por ID
 // opciones de una columna: 'ancho' en %, 'clave' con la que la api la ordena y filtra (con buscador, solo se ordenan las que la tienen), 'opciones' => [valor => texto] para sus checkbox, 'orden' => false si no se ordena
-$columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['ancho' => $columna]) + ['clave' => '', 'opciones' => [], 'orden' => !isset($tabla['buscador']) || isset($columna['clave'])], $tabla['columnas']);
+// con 'selector' => [clave, valor], las opciones van en un desplegable que aparece mientras está marcado ese checkbox de la barra; la opción '' es la que no filtra
+$columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['ancho' => $columna]) + ['clave' => '', 'opciones' => [], 'selector' => null, 'orden' => !isset($tabla['buscador']) || isset($columna['clave'])], $tabla['columnas']);
 ?>
 <?php if (isset($tabla['buscador'])): ?>
   <!-- Enter en el buscador también envía el formulario, igual que el botón -->
@@ -14,10 +15,16 @@ $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['an
       <input type="search" placeholder="<?= $tabla['buscador'] ?>" aria-label="Buscar por <?= $tabla['buscador'] ?>" />
     </div>
     <?php foreach ($columnasTabla as $titulo => $columna): ?>
-      <?php if ($columna['opciones']): ?>
+      <?php if ($columna['selector']): ?>
+        <select class="filtro-selector" data-clave="<?= $columna['clave'] ?>" data-depende="<?= $columna['selector'][0] ?>" data-valor="<?= $columna['selector'][1] ?>" aria-label="<?= $titulo ?>" hidden>
+          <?php foreach ($columna['opciones'] as $valor => $texto): ?>
+            <option value="<?= htmlspecialchars($valor) ?>"><?= htmlspecialchars($texto) ?></option>
+          <?php endforeach; ?>
+        </select>
+      <?php elseif ($columna['opciones']): ?>
         <fieldset class="filtro-tabla" data-clave="<?= $columna['clave'] ?>" aria-label="<?= $titulo ?>">
           <?php foreach ($columna['opciones'] as $valor => $texto): ?>
-            <label><input type="checkbox" value="<?= $valor ?>" /><?= $texto ?></label>
+            <label><input type="checkbox" value="<?= htmlspecialchars($valor) ?>" /><?= htmlspecialchars($texto) ?></label>
           <?php endforeach; ?>
         </fieldset>
       <?php endif; ?>

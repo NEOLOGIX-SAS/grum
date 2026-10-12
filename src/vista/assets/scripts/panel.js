@@ -115,12 +115,15 @@ async function cargarTabla(id, url, celdas, mensajeVacio) {
   }
 }
 
-// pedido a la api con lo buscado, los checkbox marcados (como clave[]), el orden y el tramo de filas
+// pedido a la api con lo buscado, los checkbox marcados y los desplegables visibles con una opción elegida (como clave[]), el orden y el tramo de filas
 function obtenerUrlPedido(estado, desde) {
   const url = new URL(estado.url, window.location.href);
   if (estado.texto) url.searchParams.set('texto', estado.texto);
   estado.barra.querySelectorAll('.filtro-tabla input:checked').forEach((casilla) => {
     url.searchParams.append(`${casilla.closest('.filtro-tabla').dataset.clave}[]`, casilla.value);
+  });
+  estado.barra.querySelectorAll('.filtro-selector:not([hidden])').forEach((selector) => {
+    if (selector.value) url.searchParams.append(`${selector.dataset.clave}[]`, selector.value);
   });
   const titulo = estado.tabla.querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]');
   if (titulo) {
@@ -170,12 +173,24 @@ function iniciarBusqueda(id, url, celdas, mensajeVacio) {
     cargarFilas(estado, 0, FILAS_POR_PEDIDO);
   });
   barra.addEventListener('change', (evento) => {
-    if (evento.target.closest('.filtro-tabla')) cargarFilas(estado, 0, FILAS_POR_PEDIDO);
+    if (!evento.target.closest('.filtro-tabla, .filtro-selector')) return;
+    mostrarSelectores(barra);
+    cargarFilas(estado, 0, FILAS_POR_PEDIDO);
   });
   tabla.querySelector('.tabla-mas button').addEventListener('click', () => cargarFilas(estado, estado.filas.length, FILAS_POR_PEDIDO));
 
+  // al volver atrás el navegador puede recordar los checkbox marcados, así que los desplegables arrancan acordes
+  mostrarSelectores(barra);
   cargarFilas(estado, 0, FILAS_POR_PEDIDO);
   return estado;
+}
+
+// cada desplegable de la barra aparece solo mientras está marcado el checkbox del que depende
+function mostrarSelectores(barra) {
+  barra.querySelectorAll('.filtro-selector').forEach((selector) => {
+    const casilla = barra.querySelector(`.filtro-tabla[data-clave="${selector.dataset.depende}"] input[value="${selector.dataset.valor}"]`);
+    selector.hidden = !casilla.checked;
+  });
 }
 
 // después de una acción de gestión: vuelve a pedir desde la primera fila tantas como había, así no se pierde lo cargado

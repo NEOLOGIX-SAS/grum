@@ -2,52 +2,42 @@
 $perfil = 'administrador';
 $vista = 'empleados';
 require __DIR__ . '/../../assets/modules/panel.php';
+require_once __DIR__ . '/../../../controlador/administrador/instalaciones.php';
+
+// RF-OPE-02: una opción por instalación para filtrar a los operarios
+$opcionesInstalacion = ['' => 'Instalación...'] + array_column(buscarInstalaciones($bd, $usuarioPanel['id_usuario'], []), 'nombre', 'id');
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Búsqueda</h2>
+    <h2>Buscar empleados</h2>
     <a href="usuarios/modificar.php" class="btn btn-accent">Nuevo empleado</a>
   </div>
 
-  <form class="card-form" id="formFiltroEmpleados">
-    <div class="form-row form-row-filtro">
-      <div class="field">
-        <label for="filtroTexto">ID, nombre o CI</label>
-        <input type="text" id="filtroTexto" placeholder="Ej: 5, Lucía o 45123455" />
-      </div>
-      <div class="field">
-        <label for="filtroRol">Rol</label>
-        <select id="filtroRol">
-          <option value="">Todos</option>
-          <option value="cuadrillero">Cuadrillero</option>
-          <option value="operario">Operario</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtroTrabajando">Trabajando (cuadrilleros)</label>
-        <select id="filtroTrabajando">
-          <option value="">Todos</option>
-          <option value="1">Sí</option>
-          <option value="0">No</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtroInstalacion">Instalación (operarios)</label>
-        <select id="filtroInstalacion">
-          <option value="">Todas</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-accent">Buscar</button>
-    </div>
-  </form>
-
-  <div class="bloque-titulo">
-    <h2>Consulta</h2>
+  <div class="card-form tarjeta-consulta">
+    <?php
+    $tabla = [
+      'id' => 'tablaEmpleados',
+      'buscador' => 'ID, nombre o CI',
+      'columnas' => [
+        'ID' => ['ancho' => 8, 'clave' => 'id'],
+        'Nombre' => ['ancho' => 13, 'clave' => 'nombre'],
+        'CI' => ['ancho' => 8, 'clave' => 'ci'],
+        'Rol' => ['ancho' => 8, 'clave' => 'rol', 'opciones' => ['cuadrillero' => 'Cuadrillero', 'operario' => 'Operario']],
+        'Trabajando' => [
+          'ancho' => 9,
+          'clave' => 'trabajando',
+          'opciones' => ['' => 'Todos', '1' => 'Está trabajando', '0' => 'No está trabajando'],
+          'selector' => ['rol', 'cuadrillero'],
+        ],
+        'Instalación' => ['ancho' => 15, 'clave' => 'instalacion', 'opciones' => $opcionesInstalacion, 'selector' => ['rol', 'operario']],
+        'Carné vence' => ['ancho' => 18, 'clave' => 'carne'],
+        'Estado' => ['ancho' => 10, 'clave' => 'estado'],
+        'Gestión' => 11,
+      ],
+    ];
+    require __DIR__ . '/../../assets/modules/tabla.php';
+    ?>
   </div>
-  <?php
-  $tabla = ['id' => 'tablaEmpleados', 'columnas' => ['ID' => 6, 'Nombre' => 12, 'Email' => 16, 'CI' => 9, 'Rol' => 9, 'Instalación' => 11, 'Trabajando' => 8, 'Carné vence' => 12, 'Estado' => 8, 'Gestión' => ['ancho' => 9, 'orden' => false]]];
-  require __DIR__ . '/../../assets/modules/tabla.php';
-  ?>
 </div>
 
 <script src="empleados.js"></script>

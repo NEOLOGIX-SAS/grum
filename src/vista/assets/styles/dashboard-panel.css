@@ -640,7 +640,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 .buscador input::-webkit-search-cancel-button:hover { background: var(--pine); }
 
-/* barra de búsqueda de tabla.php: el buscador, un grupo de checkbox por cada columna con filtro y el botón Buscar */
+/* barra de búsqueda de tabla.php: el buscador, los grupos de checkbox, los desplegables que dependen de ellos y el botón Buscar */
 .barra-tabla { align-items: center; }
 
 .filtro-tabla {
@@ -694,6 +694,40 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 .filtro-tabla label:has(:focus-visible) {
   outline: 2px solid var(--pine);
   outline-offset: 2px;
+}
+
+/* desplegables de la barra (por ejemplo, la instalación de los operarios): el estilo de los select del panel, al ancho de su texto */
+.barra-tabla select {
+  width: auto;
+  max-width: 20rem;
+  overflow: hidden;
+  transition-property: max-width, padding, border-width, margin, opacity, display;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+/* al aparecer se abren a lo ancho desde cero, así el buscador se achica de a poco, y al ocultarse se cierran igual; el margen negativo descuenta el espacio entre elementos de la barra */
+.barra-tabla select[hidden] {
+  max-width: 0;
+  padding-inline: 0;
+  border-width: 0;
+  margin-left: calc(-1 * var(--space-2));
+  opacity: 0;
+}
+
+@starting-style {
+  .barra-tabla select:not([hidden]) {
+    max-width: 0;
+    padding-inline: 0;
+    border-width: 0;
+    margin-left: calc(-1 * var(--space-2));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-tabla select { transition: none; }
 }
 
 /* pie de la tabla con el botón para pedir más filas, centrado debajo de la última */

@@ -125,11 +125,6 @@ class Usuario
             $condiciones[] = '(' . implode(' OR ', $condicionesRol) . ')';
         }
 
-        // los datos vacíos van al final en los dos sentidos y el ID desempata, así los tramos no se repiten ni se saltean filas
-        $columna = self::ORDEN_LISTADO[$filtros['orden']];
-        $sentido = $filtros['descendente'] ? 'DESC' : 'ASC';
-        $orden = "$columna IS NULL, $columna $sentido, u.id_usuario";
-        $limite = $filtros['cantidad'] === null ? '' : sprintf(' LIMIT %d OFFSET %d', $filtros['cantidad'] + 1, $filtros['desde']);
 
         $consulta = $bd->prepare(
             "SELECT u.id_usuario, u.nombre, u.email, u.estado,
@@ -143,10 +138,19 @@ class Usuario
              LEFT JOIN administrador a ON a.id_usuario = u.id_usuario AND a.fecha_baja IS NULL
              LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
              LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
-             WHERE " . implode(' AND ', $condiciones) . " ORDER BY $orden$limite"
+             WHERE " . implode(' AND ', $condiciones) . self::ordenYTramo(self::ORDEN_LISTADO, $filtros)
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());
+    }
+
+    // ORDER BY y LIMIT de un listado de tabla.php: los datos vacíos van al final en los dos sentidos y el ID desempata, así los tramos no repiten ni saltean filas
+    private static function ordenYTramo(array $columnas, array $filtros): string
+    {
+        $columna = $columnas[$filtros['orden']];
+        $sentido = $filtros['descendente'] ? 'DESC' : 'ASC';
+        $limite = $filtros['cantidad'] === null ? '' : sprintf(' LIMIT %d OFFSET %d', $filtros['cantidad'] + 1, $filtros['desde']);
+        return " ORDER BY $columna IS NULL, $columna $sentido, u.id_usuario$limite";
     }
 
     // el modificador es el propio usuario cuando edita su perfil, o el administrador que lo editó
@@ -301,28 +305,41 @@ class Usuario
         $bd->prepare("UPDATE $tabla SET fecha_baja = NOW() WHERE id_usuario = ?")->execute([$id]);
     }
 
-    // RF-CUA-02, RF-OPE-02: cuadrilleros y operarios, filtrables por ID, nombre o CI, por rol, por si el cuadrillero está trabajando y por la instalación del operario
+    // columnas por las que se puede ordenar el listado de empleados
+    public const ORDEN_EMPLEADOS = [
+        'id' => 'u.id_usuario',
+        'nombre' => 'u.nombre',
+        'ci' => 'e.ci',
+        'rol' => "CASE WHEN c.id_usuario IS NOT NULL THEN 'cuadrillero' ELSE 'operario' END",
+        'instalacion' => 'i.nombre',
+        'trabajando' => 'c.esta_trabajando',
+        'carne' => 'e.vencimiento_carne_salud',
+        'estado' => 'u.estado',
+    ];
+
+    // RF-CUA-02, RF-OPE-02: cuadrilleros y operarios no eliminados por ID, nombre o CI y por rol; si está trabajando filtra solo a los cuadrilleros y la instalación solo a los operarios
     public static function listarEmpleados(PDO $bd, array $filtros): array
     {
-        $condiciones = ['(c.id_usuario IS NOT NULL OR o.id_usuario IS NOT NULL)', "u.estado <> 'Eliminado'"];
+        $condiciones = ["u.estado <> 'Eliminado'"];
         $valores = [];
         if ($filtros['texto'] !== '') {
             $condiciones[] = '(u.id_usuario = ? OR u.nombre LIKE ? OR e.ci LIKE ?)';
             array_push($valores, ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0, "%{$filtros['texto']}%", "%{$filtros['texto']}%");
         }
-        if ($filtros['rol'] === 'cuadrillero') {
-            $condiciones[] = 'c.id_usuario IS NOT NULL';
-        } elseif ($filtros['rol'] === 'operario') {
-            $condiciones[] = 'o.id_usuario IS NOT NULL';
+
+        // una condición por rol pedido (o por los dos, sin rol marcado), cada una con el filtro propio de ese rol
+        $porRol = [];
+        $filtroDelRol = ['cuadrillero' => ['c.esta_trabajando', $filtros['trabajando']], 'operario' => ['o.id_instalacion', $filtros['instalaciones']]];
+        foreach ($filtros['roles'] ?: ['cuadrillero', 'operario'] as $rol) {
+            [$columna, $elegidos] = $filtroDelRol[$rol];
+            $condicion = self::ALIAS_ROL[$rol] . '.id_usuario IS NOT NULL';
+            if ($elegidos) {
+                $condicion .= " AND $columna IN (" . implode(', ', array_fill(0, count($elegidos), '?')) . ')';
+                array_push($valores, ...array_map('intval', $elegidos));
+            }
+            $porRol[] = "($condicion)";
         }
-        if ($filtros['estaTrabajando'] !== '') {
-            $condiciones[] = 'c.esta_trabajando = ?';
-            $valores[] = $filtros['estaTrabajando'] === '1';
-        }
-        if ($filtros['idInstalacion'] !== '') {
-            $condiciones[] = 'o.id_instalacion = ?';
-            $valores[] = (int) $filtros['idInstalacion'];
-        }
+        $condiciones[] = '(' . implode(' OR ', $porRol) . ')';
 
         $consulta = $bd->prepare(
             "SELECT u.id_usuario, u.nombre, u.email, u.estado, e.ci,
@@ -335,7 +352,7 @@ class Usuario
              LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
              LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
              LEFT JOIN instalacion i ON i.id_instalacion = o.id_instalacion
-             WHERE " . implode(' AND ', $condiciones) . ' ORDER BY u.id_usuario'
+             WHERE " . implode(' AND ', $condiciones) . self::ordenYTramo(self::ORDEN_EMPLEADOS, $filtros)
         );
         $consulta->execute($valores);
         return array_map(

@@ -24,23 +24,17 @@ switch ($accion) {
 
     case 'listar':
         exigirMetodo('GET');
-        // rol puede llegar una vez (rol=vecino) o varias (rol[]=cuadrillero&rol[]=operario); sin cantidad llegan todas las filas
-        $filtros = [
-            'texto' => trim($_GET['texto'] ?? ''),
-            'roles' => array_values(array_filter((array) ($_GET['rol'] ?? []))),
-            'orden' => $_GET['orden'] ?? 'id',
-            'descendente' => ($_GET['sentido'] ?? '') === 'desc',
-            'desde' => max((int) ($_GET['desde'] ?? 0), 0),
-            'cantidad' => isset($_GET['cantidad']) ? (int) $_GET['cantidad'] : null,
-        ];
+        $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'roles' => listarValoresFiltro('rol')] + obtenerPedidoTabla();
         responderJson(['success' => true, 'data' => listarUsuarios($bd, $idUsuario, $filtros)]);
 
     case 'empleados':
         exigirMetodo('GET');
         $filtros = [
-            'texto' => trim($_GET['texto'] ?? ''), 'rol' => $_GET['rol'] ?? '',
-            'estaTrabajando' => $_GET['estaTrabajando'] ?? '', 'idInstalacion' => $_GET['idInstalacion'] ?? '',
-        ];
+            'texto' => trim($_GET['texto'] ?? ''),
+            'roles' => listarValoresFiltro('rol'),
+            'trabajando' => listarValoresFiltro('trabajando'),
+            'instalaciones' => listarValoresFiltro('instalacion'),
+        ] + obtenerPedidoTabla();
         responderJson(['success' => true, 'data' => listarEmpleados($bd, $idUsuario, $filtros)]);
 
     case 'administradores':
