@@ -75,6 +75,9 @@ function listarUsuarios(PDO $bd, int $idAdmin, array $filtros): array
     if (!esListaPermitida($filtros['roles'], ['vecino', ...ROLES_GESTION])) {
         responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
     }
+    if (!esListaPermitida($filtros['estados'], ['Activo', 'Suspendido', 'Eliminado'])) {
+        responderJson(['success' => false, 'message' => 'Elegí un estado válido.'], 400);
+    }
     return Usuario::listar($bd, validarPedidoTabla($filtros, Usuario::ORDEN_LISTADO));
 }
 
@@ -168,6 +171,32 @@ function modificarUsuario(PDO $bd, int $idAdmin, int $idUsuario, array $datos): 
     } catch (PDOException $e) {
         $bd->rollBack();
         responderErrorGuardado($e, 'No se pudieron guardar los cambios.');
+    }
+}
+
+// RF-ADM-02: el raíz da el rol de administrador a un usuario activo y sin rol de gestión; todo administrador es empleado, así que lleva CI y carné
+function asignarAdministrador(PDO $bd, int $idAdmin, int $idUsuario, array $datos): void
+{
+    exigirRaiz($bd, $idAdmin);
+    $usuario = obtenerUsuario($bd, $idAdmin, $idUsuario);
+    // RF-USR-05 y RF-USR-07: un solo rol de gestión, y solo para quien puede iniciar sesión
+    if ($usuario['rolGestion'] !== null || $usuario['estado'] !== 'Activo') {
+        responderJson(['success' => false, 'message' => 'Solo se puede hacer administrador a un usuario activo y sin rol de gestión.'], 409);
+    }
+    [$ci, $vencimiento] = validarDatosEmpleado($datos);
+    // RF-USR-04: con el carné vencido quedaría suspendido, así que tiene que vencer hoy o después
+    if ($vencimiento < Usuario::hoy($bd)) {
+        responderJson(['success' => false, 'message' => 'El carné de salud está vencido: indicá una fecha de vencimiento de hoy en adelante.'], 400);
+    }
+
+    try {
+        $bd->beginTransaction();
+        Usuario::guardarDatosEmpleado($bd, $idUsuario, $ci, $vencimiento, $idAdmin);
+        asignarRol($bd, $idUsuario, 'administrador', null);
+        $bd->commit();
+    } catch (PDOException $e) {
+        $bd->rollBack();
+        responderErrorGuardado($e, 'No se pudo asignar el rol de administrador.');
     }
 }
 

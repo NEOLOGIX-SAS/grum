@@ -8,7 +8,7 @@ require __DIR__ . '/../../assets/modules/panel.php';
     <h2>Buscar administradores</h2>
     <?php if ($esRaiz): ?>
       <!-- RF-ADM-02: solo el administrador raíz da de alta administradores -->
-      <button type="button" class="btn btn-accent" id="btnNuevoAdmin">Nuevo administrador</button>
+      <a href="administradores/nuevo.php" class="btn btn-accent">Nuevo administrador</a>
     <?php endif; ?>
   </div>
 

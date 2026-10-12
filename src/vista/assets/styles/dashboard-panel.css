@@ -607,6 +607,50 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 .tarjeta-consulta .acciones-tabla { justify-content: flex-end; }
 
+/* un botón con texto en la columna gestión (como "Seleccionar") tiene el alto de los botones de ícono, así la fila no crece */
+.acciones-tabla .btn {
+  height: 32px;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
+}
+
+/* fila elegida (la que tiene su botón "Seleccionado" presionado), por ejemplo el usuario al que se le va a asignar un rol */
+.data-table tr:has([aria-pressed="true"]) td { background: color-mix(in srgb, var(--leaf) 12%, transparent); }
+
+/* formulario que aparece y desaparece (como el del alta de administradores): se despliega hacia abajo y lo de abajo baja de a poco */
+.form-desplegable {
+  max-height: 30rem;
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  transition-property: max-height, padding, border-width, margin, opacity, display;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+/* oculto mide 0 y no deja espacio; al aparecer arranca así y al ocultarse vuelve a esto antes de desaparecer */
+.form-desplegable[hidden] {
+  max-height: 0;
+  padding-block: 0;
+  border-width: 0;
+  margin-bottom: 0;
+  opacity: 0;
+}
+
+@starting-style {
+  .form-desplegable:not([hidden]) {
+    max-height: 0;
+    padding-block: 0;
+    border-width: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-desplegable { transition: none; }
+}
+
 /* el mensaje de tabla vacía o de error ocupa toda la fila y va a la izquierda */
 .tarjeta-consulta .data-table td[colspan] { text-align: left; }
 

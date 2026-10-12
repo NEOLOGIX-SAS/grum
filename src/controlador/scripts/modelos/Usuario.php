@@ -106,7 +106,7 @@ class Usuario
         'baja' => 'u.fecha_baja',
     ];
 
-    // RF-USR-02: usuarios por ID, nombre o email y por roles ('vecino' = sin rol de gestión); devuelve el tramo pedido y una fila de más, que avisa que quedan otras
+    // RF-USR-02: usuarios por ID, nombre o email, por roles ('vecino' = sin rol de gestión) y por estados; devuelve el tramo pedido y una fila de más, que avisa que quedan otras
     public static function listar(PDO $bd, array $filtros): array
     {
         $condiciones = ['TRUE'];
@@ -123,6 +123,10 @@ class Usuario
         );
         if ($condicionesRol) {
             $condiciones[] = '(' . implode(' OR ', $condicionesRol) . ')';
+        }
+        if ($filtros['estados']) {
+            $condiciones[] = 'u.estado IN (' . implode(', ', array_fill(0, count($filtros['estados']), '?')) . ')';
+            array_push($valores, ...$filtros['estados']);
         }
 
 
@@ -304,6 +308,12 @@ class Usuario
     {
         $tabla = self::TABLAS_ROL[$rol];
         $bd->prepare("UPDATE $tabla SET fecha_baja = NOW() WHERE id_usuario = ?")->execute([$id]);
+    }
+
+    // fecha de hoy (AAAA-MM-DD) según la base, la misma con la que se calculan los días que le quedan al carné
+    public static function hoy(PDO $bd): string
+    {
+        return $bd->query('SELECT CURDATE()')->fetchColumn();
     }
 
     // columnas por las que se puede ordenar el listado de empleados
