@@ -16,16 +16,16 @@ require __DIR__ . '/../../assets/modules/panel.php';
       'columnas' => [
         'ID' => ['ancho' => 8, 'clave' => 'id'],
         'Nombre' => ['ancho' => 15, 'clave' => 'nombre'],
-        'Email' => ['ancho' => 17, 'clave' => 'email'],
+        'Email' => ['ancho' => 21, 'clave' => 'email'],
         'Rol' => [
           'ancho' => 13,
           'clave' => 'rol',
           'opciones' => ['administrador' => 'Administrador', 'cuadrillero' => 'Cuadrillero', 'operario' => 'Operario', 'vecino' => 'Vecino'],
         ],
-        'Estado' => ['ancho' => 10, 'clave' => 'estado'],
+        'Estado' => ['ancho' => 11, 'clave' => 'estado'],
         'Alta' => ['ancho' => 9, 'clave' => 'alta'],
         'Baja' => ['ancho' => 9, 'clave' => 'baja'],
-        'Gestión' => 19,
+        'Gestión' => 14,
       ],
     ];
     require __DIR__ . '/../../assets/modules/tabla.php';
