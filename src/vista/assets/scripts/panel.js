@@ -36,14 +36,31 @@ const enviarJson = (url, metodo, datos) =>
     body: JSON.stringify(datos),
   });
 
-// llena una tabla de tabla.php: una fila por elemento y una celda por función, en el orden de las columnas; mantiene el orden elegido
+// filas que pide de una vez una tabla con buscador; el servidor no entrega más que esto por pedido
+const FILAS_POR_PEDIDO = 100;
+
+// tablas con buscador, por id del tbody: de dónde salen los datos, cómo se dibujan, lo buscado y las filas que ya llegaron
+const tablasBusqueda = new Map();
+
+// llena una tabla de tabla.php: una fila por elemento y una celda por función, en el orden de las columnas; si no la ordena la base, mantiene el orden elegido
 function llenarTabla(id, filas, celdas, mensajeVacio) {
   const tbody = document.getElementById(id);
   tbody.innerHTML = filas.length
     ? filas.map((fila) => `<tr>${celdas.map((celda) => `<td>${celda(fila)}</td>`).join('')}</tr>`).join('')
     : `<tr><td colspan="${celdas.length}">${mensajeVacio}</td></tr>`;
-  ordenarFilas(tbody);
+  if (!tablasBusqueda.has(id)) ordenarFilas(tbody);
 }
+
+// filas con datos: el mensaje de tabla vacía ocupa una sola celda
+const listarFilasDatos = (tbody) => [...tbody.rows].filter((fila) => fila.cells.length > 1);
+
+// una celda cortada con "..." muestra su texto completo como tooltip; se revisa al pasar el mouse, así vale para cualquier ancho de ventana
+document.addEventListener('mouseover', (evento) => {
+  const celda = evento.target.closest('.tabla-fija td');
+  if (!celda) return;
+  if (celda.scrollWidth > celda.clientWidth) celda.title = celda.textContent.trim();
+  else celda.removeAttribute('title');
+});
 
 // valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato
 function obtenerValorOrden(celda) {
@@ -58,7 +75,7 @@ function obtenerValorOrden(celda) {
 // reordena las filas según el título que tiene la flecha; las celdas sin dato quedan al final en los dos sentidos
 function ordenarFilas(tbody) {
   const titulo = tbody.closest('table').querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]');
-  const filas = [...tbody.rows].filter((fila) => fila.cells.length > 1);
+  const filas = listarFilasDatos(tbody);
   if (!titulo || filas.length < 2) return;
   const sentido = titulo.getAttribute('aria-sort') === 'ascending' ? 1 : -1;
   filas
@@ -72,7 +89,7 @@ function ordenarFilas(tbody) {
     .forEach((fila) => tbody.append(fila));
 }
 
-// tocar un título lo ordena de menor a mayor; volver a tocarlo invierte el sentido
+// tocar un título lo ordena de menor a mayor y volver a tocarlo invierte el sentido; en las tablas con buscador ordena la base
 document.addEventListener('click', (evento) => {
   const boton = evento.target.closest('.tabla-orden');
   if (!boton) return;
@@ -81,7 +98,9 @@ document.addEventListener('click', (evento) => {
   const sentido = titulo.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
   tabla.querySelectorAll('th[aria-sort]').forEach((th) => th.setAttribute('aria-sort', 'none'));
   titulo.setAttribute('aria-sort', sentido);
-  ordenarFilas(tabla.tBodies[0]);
+  const estado = tablasBusqueda.get(tabla.tBodies[0].id);
+  if (estado) cargarFilas(estado, 0, FILAS_POR_PEDIDO);
+  else ordenarFilas(tabla.tBodies[0]);
 });
 
 // pide las filas a la api y llena la tabla; si falla, muestra el error en la tabla. devuelve las filas
@@ -94,6 +113,75 @@ async function cargarTabla(id, url, celdas, mensajeVacio) {
     llenarTabla(id, [], celdas, escaparHtml(error.message));
     return [];
   }
+}
+
+// pedido a la api con lo buscado, los checkbox marcados (como clave[]), el orden y el tramo de filas
+function obtenerUrlPedido(estado, desde) {
+  const url = new URL(estado.url, window.location.href);
+  if (estado.texto) url.searchParams.set('texto', estado.texto);
+  estado.barra.querySelectorAll('.filtro-tabla input:checked').forEach((casilla) => {
+    url.searchParams.append(`${casilla.closest('.filtro-tabla').dataset.clave}[]`, casilla.value);
+  });
+  const titulo = estado.tabla.querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]');
+  if (titulo) {
+    url.searchParams.set('orden', titulo.dataset.clave);
+    url.searchParams.set('sentido', titulo.getAttribute('aria-sort') === 'ascending' ? 'asc' : 'desc');
+  }
+  url.searchParams.set('desde', desde);
+  url.searchParams.set('cantidad', FILAS_POR_PEDIDO);
+  return url;
+}
+
+// conserva las primeras filas y pide las siguientes de a tramos hasta sumar la cantidad o hasta que no queden; un pedido más nuevo descarta este
+async function cargarFilas(estado, desde, cantidad) {
+  const numero = ++estado.ultimoPedido;
+  const filas = estado.filas.slice(0, desde);
+  let hayMas = true;
+  try {
+    while (hayMas && filas.length < desde + cantidad) {
+      // la api devuelve una fila de más cuando quedan otras en la base
+      const tramo = await llamarApi(obtenerUrlPedido(estado, filas.length));
+      if (numero !== estado.ultimoPedido) return;
+      hayMas = tramo.length > FILAS_POR_PEDIDO;
+      filas.push(...tramo.slice(0, FILAS_POR_PEDIDO));
+    }
+  } catch (error) {
+    if (numero !== estado.ultimoPedido) return;
+    estado.filas = [];
+    estado.tabla.querySelector('.tabla-mas').hidden = true;
+    llenarTabla(estado.id, [], estado.celdas, escaparHtml(error.message));
+    return;
+  }
+  estado.filas = filas;
+  estado.tabla.querySelector('.tabla-mas').hidden = !hayMas;
+  llenarTabla(estado.id, filas, estado.celdas, estado.mensajeVacio);
+}
+
+// prepara una tabla con buscador: Buscar (o Enter), los checkbox y Cargar más le piden filas a la api; devuelve su estado, con las filas que llegaron
+function iniciarBusqueda(id, url, celdas, mensajeVacio) {
+  const barra = document.querySelector(`[data-tabla="${id}"]`);
+  const tabla = document.getElementById(id).closest('table');
+  const estado = { id, url, celdas, mensajeVacio, barra, tabla, texto: '', filas: [], ultimoPedido: 0 };
+  tablasBusqueda.set(id, estado);
+
+  barra.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    estado.texto = barra.querySelector('input[type="search"]').value.trim();
+    cargarFilas(estado, 0, FILAS_POR_PEDIDO);
+  });
+  barra.addEventListener('change', (evento) => {
+    if (evento.target.closest('.filtro-tabla')) cargarFilas(estado, 0, FILAS_POR_PEDIDO);
+  });
+  tabla.querySelector('.tabla-mas button').addEventListener('click', () => cargarFilas(estado, estado.filas.length, FILAS_POR_PEDIDO));
+
+  cargarFilas(estado, 0, FILAS_POR_PEDIDO);
+  return estado;
+}
+
+// después de una acción de gestión: vuelve a pedir desde la primera fila tantas como había, así no se pierde lo cargado
+function recargarTabla(id) {
+  const estado = tablasBusqueda.get(id);
+  return cargarFilas(estado, 0, Math.max(estado.filas.length, FILAS_POR_PEDIDO));
 }
 
 // pop-up de confirmación del pie del panel: resuelve true solo si se eligió el botón de confirmar

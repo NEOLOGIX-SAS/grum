@@ -1,7 +1,30 @@
 <?php
-// la página define $tabla = ['id' => id del <tbody>, 'columnas' => [título => ancho en %, o ['ancho' => %, 'orden' => false] si no se ordena]]; arranca ordenada por ID
-$columnasTabla = array_map(fn($columna) => is_array($columna) ? $columna + ['orden' => true] : ['ancho' => $columna, 'orden' => true], $tabla['columnas']);
+// la página define $tabla = ['id' => id del <tbody>, 'buscador' => texto de ayuda si la tabla se busca, filtra y ordena en la base, 'columnas' => [título => ancho en % u opciones]]; arranca ordenada por ID
+// opciones de una columna: 'ancho' en %, 'clave' con la que la api la ordena y filtra (con buscador, solo se ordenan las que la tienen), 'opciones' => [valor => texto] para sus checkbox, 'orden' => false si no se ordena
+$columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['ancho' => $columna]) + ['clave' => '', 'opciones' => [], 'orden' => !isset($tabla['buscador']) || isset($columna['clave'])], $tabla['columnas']);
 ?>
+<?php if (isset($tabla['buscador'])): ?>
+  <!-- Enter en el buscador también envía el formulario, igual que el botón -->
+  <form class="form-row form-row-filtro barra-tabla" role="search" data-tabla="<?= $tabla['id'] ?>">
+    <div class="field buscador">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input type="search" placeholder="<?= $tabla['buscador'] ?>" aria-label="Buscar por <?= $tabla['buscador'] ?>" />
+    </div>
+    <?php foreach ($columnasTabla as $titulo => $columna): ?>
+      <?php if ($columna['opciones']): ?>
+        <fieldset class="filtro-tabla" data-clave="<?= $columna['clave'] ?>" aria-label="<?= $titulo ?>">
+          <?php foreach ($columna['opciones'] as $valor => $texto): ?>
+            <label><input type="checkbox" value="<?= $valor ?>" /><?= $texto ?></label>
+          <?php endforeach; ?>
+        </fieldset>
+      <?php endif; ?>
+    <?php endforeach; ?>
+    <button type="submit" class="btn btn-accent">Buscar</button>
+  </form>
+<?php endif; ?>
 <div class="data-table-wrap">
   <table class="data-table tabla-fija">
     <colgroup>
@@ -13,7 +36,7 @@ $columnasTabla = array_map(fn($columna) => is_array($columna) ? $columna + ['ord
       <tr>
         <?php foreach ($columnasTabla as $titulo => $columna): ?>
           <?php if ($columna['orden']): ?>
-            <th aria-sort="<?= $titulo === 'ID' ? 'ascending' : 'none' ?>"><button type="button" class="tabla-orden"><?= $titulo ?></button></th>
+            <th aria-sort="<?= $titulo === 'ID' ? 'ascending' : 'none' ?>" data-clave="<?= $columna['clave'] ?>"><button type="button" class="tabla-orden"><?= $titulo ?></button></th>
           <?php else: ?>
             <th><?= $titulo ?></th>
           <?php endif; ?>
@@ -21,5 +44,13 @@ $columnasTabla = array_map(fn($columna) => is_array($columna) ? $columna + ['ord
       </tr>
     </thead>
     <tbody id="<?= $tabla['id'] ?>"></tbody>
+    <?php if (isset($tabla['buscador'])): ?>
+      <!-- aparece cuando en la base quedan más filas que las que llegaron -->
+      <tfoot class="tabla-mas" hidden>
+        <tr>
+          <td colspan="<?= count($columnasTabla) ?>"><button type="button" class="btn btn-ghost">Cargar más...</button></td>
+        </tr>
+      </tfoot>
+    <?php endif; ?>
   </table>
 </div>

@@ -94,20 +94,42 @@ class Usuario
         ];
     }
 
-    // RF-USR-02: todos los usuarios, filtrables por ID (si es numérico), nombre o email y por rol ('vecino' = sin rol de gestión)
-    public static function listar(PDO $bd, string $texto, string $rol): array
+    // columnas por las que se puede ordenar el listado de usuarios
+    public const ORDEN_LISTADO = [
+        'id' => 'u.id_usuario',
+        'nombre' => 'u.nombre',
+        'email' => 'u.email',
+        'rol' => "CASE WHEN a.id_usuario IS NOT NULL THEN 'administrador' WHEN c.id_usuario IS NOT NULL THEN 'cuadrillero'
+                       WHEN o.id_usuario IS NOT NULL THEN 'operario' ELSE 'vecino' END",
+        'estado' => 'u.estado',
+        'alta' => 'u.fecha_creacion',
+        'baja' => 'u.fecha_baja',
+    ];
+
+    // RF-USR-02: usuarios por ID, nombre o email y por roles ('vecino' = sin rol de gestión); con cantidad, devuelve ese tramo y una fila de más que avisa que quedan otras
+    public static function listar(PDO $bd, array $filtros): array
     {
         $condiciones = ['TRUE'];
         $valores = [];
-        if ($texto !== '') {
+        if ($filtros['texto'] !== '') {
             $condiciones[] = '(u.id_usuario = ? OR u.nombre LIKE ? OR u.email LIKE ?)';
-            array_push($valores, ctype_digit($texto) ? (int) $texto : 0, "%$texto%", "%$texto%");
+            array_push($valores, ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0, "%{$filtros['texto']}%", "%{$filtros['texto']}%");
         }
-        if ($rol === 'vecino') {
-            $condiciones[] = 'a.id_usuario IS NULL AND c.id_usuario IS NULL AND o.id_usuario IS NULL';
-        } elseif (array_key_exists($rol, self::ALIAS_ROL)) {
-            $condiciones[] = self::ALIAS_ROL[$rol] . '.id_usuario IS NOT NULL';
+        $condicionesRol = array_map(
+            fn($rol) => $rol === 'vecino'
+                ? '(a.id_usuario IS NULL AND c.id_usuario IS NULL AND o.id_usuario IS NULL)'
+                : self::ALIAS_ROL[$rol] . '.id_usuario IS NOT NULL',
+            $filtros['roles']
+        );
+        if ($condicionesRol) {
+            $condiciones[] = '(' . implode(' OR ', $condicionesRol) . ')';
         }
+
+        // los datos vacíos van al final en los dos sentidos y el ID desempata, así los tramos no se repiten ni se saltean filas
+        $columna = self::ORDEN_LISTADO[$filtros['orden']];
+        $sentido = $filtros['descendente'] ? 'DESC' : 'ASC';
+        $orden = "$columna IS NULL, $columna $sentido, u.id_usuario";
+        $limite = $filtros['cantidad'] === null ? '' : sprintf(' LIMIT %d OFFSET %d', $filtros['cantidad'] + 1, $filtros['desde']);
 
         $consulta = $bd->prepare(
             "SELECT u.id_usuario, u.nombre, u.email, u.estado,
@@ -121,7 +143,7 @@ class Usuario
              LEFT JOIN administrador a ON a.id_usuario = u.id_usuario AND a.fecha_baja IS NULL
              LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
              LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
-             WHERE " . implode(' AND ', $condiciones) . ' ORDER BY u.id_usuario'
+             WHERE " . implode(' AND ', $condiciones) . " ORDER BY $orden$limite"
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());

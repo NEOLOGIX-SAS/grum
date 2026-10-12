@@ -24,7 +24,16 @@ switch ($accion) {
 
     case 'listar':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => listarUsuarios($bd, $idUsuario, trim($_GET['texto'] ?? ''), $_GET['rol'] ?? '')]);
+        // rol puede llegar una vez (rol=vecino) o varias (rol[]=cuadrillero&rol[]=operario); sin cantidad llegan todas las filas
+        $filtros = [
+            'texto' => trim($_GET['texto'] ?? ''),
+            'roles' => array_values(array_filter((array) ($_GET['rol'] ?? []))),
+            'orden' => $_GET['orden'] ?? 'id',
+            'descendente' => ($_GET['sentido'] ?? '') === 'desc',
+            'desde' => max((int) ($_GET['desde'] ?? 0), 0),
+            'cantidad' => isset($_GET['cantidad']) ? (int) $_GET['cantidad'] : null,
+        ];
+        responderJson(['success' => true, 'data' => listarUsuarios($bd, $idUsuario, $filtros)]);
 
     case 'empleados':
         exigirMetodo('GET');

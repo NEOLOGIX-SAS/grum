@@ -3,11 +3,8 @@
 
   const API_USUARIOS = `${URL_APIS}usuarios.php`;
   const esRaiz = document.body.dataset.esRaiz === '1';
-  // resultado de la búsqueda por texto y, de esos, los que se muestran según el rol elegido
-  let encontrados = [];
-  let usuarios = [];
-  let rolElegido = '';
-  const obtenerRol = (u) => u.rolGestion ?? 'vecino';
+  // estado de la tabla: sus filas cargadas sirven para las acciones de gestión
+  let tabla;
 
   // textos del pop-up de confirmación de cada acción
   const CONFIRMACIONES = {
@@ -71,34 +68,6 @@
     generarBotonesGestion,
   ];
 
-  // el filtro por rol se aplica sobre la búsqueda ya hecha, sin volver a consultar la api
-  function mostrarUsuarios() {
-    usuarios = rolElegido ? encontrados.filter((u) => obtenerRol(u) === rolElegido) : encontrados;
-    llenarTabla('tablaUsuarios', usuarios, CELDAS, 'No hay usuarios con esos filtros.');
-  }
-
-  // cada botón del filtro de rol muestra cuántos usuarios de la búsqueda tienen ese rol
-  function contarRoles() {
-    document.querySelectorAll('#filtroRol [data-rol]').forEach((btn) => {
-      const cantidad = btn.dataset.rol ? encontrados.filter((u) => obtenerRol(u) === btn.dataset.rol).length : encontrados.length;
-      btn.querySelector('.segmentos-cuenta').textContent = cantidad;
-    });
-  }
-
-  async function cargarUsuarios() {
-    const filtros = new URLSearchParams({ accion: 'listar', texto: document.getElementById('filtroTexto').value.trim() });
-    try {
-      encontrados = await llamarApi(`${API_USUARIOS}?${filtros}`);
-    } catch (error) {
-      encontrados = [];
-      contarRoles();
-      llenarTabla('tablaUsuarios', [], CELDAS, escaparHtml(error.message));
-      return;
-    }
-    contarRoles();
-    mostrarUsuarios();
-  }
-
   async function ejecutarAccion(accion, u) {
     if (!(await confirmar(CONFIRMACIONES[accion], CONFIRMACIONES[accion].mensaje(u)))) return;
     try {
@@ -107,33 +76,20 @@
       } else {
         await enviarJson(`${API_USUARIOS}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
       }
-      cargarUsuarios();
+      recargarTabla('tablaUsuarios');
     } catch (error) {
       alert('No se pudo completar la acción: ' + error.message);
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('formFiltroUsuarios').addEventListener('submit', (e) => {
-      e.preventDefault();
-      cargarUsuarios();
-    });
-
-    document.getElementById('filtroRol').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-rol]');
-      if (!btn) return;
-      rolElegido = btn.dataset.rol;
-      document.querySelectorAll('#filtroRol [data-rol]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      mostrarUsuarios();
-    });
+    tabla = iniciarBusqueda('tablaUsuarios', `${API_USUARIOS}?accion=listar`, CELDAS, 'No se encontraron usuarios.');
 
     document.getElementById('tablaUsuarios').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-accion]');
       if (!btn) return;
-      const u = usuarios.find((x) => String(x.id_usuario) === btn.dataset.id);
+      const u = tabla.filas.find((x) => String(x.id_usuario) === btn.dataset.id);
       ejecutarAccion(btn.dataset.accion, u);
     });
-
-    cargarUsuarios();
   });
 })();

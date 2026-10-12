@@ -5,6 +5,8 @@ require_once __DIR__ . '/../scripts/sesion.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
 const ESTADOS_BAJA = ['suspender' => 'Suspendido', 'eliminar' => 'Eliminado', 'reactivar' => 'Activo'];
+// máximo de filas que una tabla puede pedir de una vez
+const MAX_FILAS_PEDIDO = 100;
 
 function obtenerPerfil(PDO $bd, int $idUsuario): array
 {
@@ -67,14 +69,22 @@ function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, st
     }
 }
 
-// RF-USR-02: el administrador consulta todos los usuarios y los filtra por ID, nombre, email o rol
-function listarUsuarios(PDO $bd, int $idAdmin, string $texto, string $rol): array
+// RF-USR-02: el administrador consulta los usuarios, los busca por ID, nombre o email, los filtra por rol y los ordena por una columna
+function listarUsuarios(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    if ($rol !== '' && $rol !== 'vecino' && !in_array($rol, ROLES_GESTION, true)) {
-        responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
+    foreach ($filtros['roles'] as $rol) {
+        if ($rol !== 'vecino' && !in_array($rol, ROLES_GESTION, true)) {
+            responderJson(['success' => false, 'message' => 'Elegí un rol válido.'], 400);
+        }
     }
-    return Usuario::listar($bd, $texto, $rol);
+    if (!is_string($filtros['orden']) || !array_key_exists($filtros['orden'], Usuario::ORDEN_LISTADO)) {
+        responderJson(['success' => false, 'message' => 'Elegí una columna válida para ordenar.'], 400);
+    }
+    if ($filtros['cantidad'] !== null) {
+        $filtros['cantidad'] = min(max($filtros['cantidad'], 1), MAX_FILAS_PEDIDO);
+    }
+    return Usuario::listar($bd, $filtros);
 }
 
 // RF-USR-02, RF-CUA-01, RF-OPE-01: alta de un empleado con una contraseña generada, que cambia en su primer inicio de sesión

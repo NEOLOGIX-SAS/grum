@@ -320,7 +320,8 @@ body.panel-gestion .dash-nav-item {
   font-size: 0.92rem;
 }
 
-.mapa-capas label {
+.mapa-capas label,
+.filtro-tabla label {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -625,42 +626,78 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 .buscador input { padding-left: 2.5rem; }
 
-/* opciones excluyentes de un filtro como botones agrupados, cada uno con su cantidad */
-.segmentos {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--line) 50%, transparent);
+/* la X para borrar lo escrito (Chrome y Edge): el mismo trazo que la lupa, con los colores del panel */
+.buscador input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--moss);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
 }
 
-.segmentos-opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 36px;
-  padding: 0 0.8rem;
+.buscador input::-webkit-search-cancel-button:hover { background: var(--pine); }
+
+/* barra de búsqueda de tabla.php: el buscador, un grupo de checkbox por cada columna con filtro y el botón Buscar */
+.barra-tabla { align-items: center; }
+
+.filtro-tabla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: transparent;
+}
+
+/* cada opción es una píldora: el checkbox queda oculto y la píldora entera se pinta de verde al marcarla */
+.filtro-tabla label {
+  height: 36px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   color: var(--moss);
   font-size: 0.85rem;
   font-weight: 500;
+  line-height: 1;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.segmentos-opcion:hover { color: var(--pine); }
-
-.segmentos-opcion[aria-pressed="true"] {
-  background: var(--paper);
+.filtro-tabla label:hover {
+  border-color: var(--moss);
   color: var(--pine);
 }
 
-.segmentos-cuenta {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  opacity: 0.7;
+.filtro-tabla input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
+
+.filtro-tabla label:has(:checked) {
+  border-color: var(--leaf);
+  background: var(--leaf);
+  color: #fff;
+}
+
+.filtro-tabla label:has(:checked):hover {
+  border-color: var(--leaf-deep);
+  background: var(--leaf-deep);
+}
+
+/* el checkbox oculto sigue recibiendo el foco con el teclado, así que el contorno se muestra en la píldora */
+.filtro-tabla label:has(:focus-visible) {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+
+/* pie de la tabla con el botón para pedir más filas, centrado debajo de la última */
+.data-table .tabla-mas td[colspan] { text-align: center; }
 
 /* datos de un registro como pares de título y valor, en columnas que se acomodan al ancho */
 .datos {
@@ -695,12 +732,20 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 /* tablas del módulo tabla.php: cada columna tiene el ancho que le da la página, sin depender de los datos */
 .tabla-fija { table-layout: fixed; }
 
-/* con el ancho fijo, los títulos, los textos largos (como un email) y los botones bajan de línea en vez de salirse de su columna */
+/* con el ancho fijo, los títulos y los botones de gestión bajan de línea en vez de salirse de su columna */
 .tabla-fija th { white-space: normal; }
 
-.tabla-fija td { overflow-wrap: anywhere; }
+/* el texto que no entra en su columna termina en "..."; panel.js le pone el texto completo como tooltip */
+.tabla-fija td {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 .tabla-fija .acciones-tabla { flex-wrap: wrap; }
+
+/* todas las filas miden lo mismo que una con botones de gestión (32px más el relleno y el borde de la celda), aunque no los tenga */
+.tabla-fija tbody tr { height: calc(32px + 1.4rem + 1px); }
 
 /* títulos que ordenan su columna: se ven como el resto del encabezado; la flecha marca el sentido y va unida al título para no quedar sola abajo */
 .tabla-orden {
