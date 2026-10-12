@@ -262,10 +262,10 @@ function listarEmpleados(PDO $bd, int $idAdmin, array $filtros): array
 }
 
 // RF-ADM-03: cualquier administrador consulta a los administradores
-function listarAdministradores(PDO $bd, int $idAdmin, string $texto): array
+function listarAdministradores(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return Usuario::listarAdministradores($bd, $texto);
+    return Usuario::listarAdministradores($bd, validarPedidoTabla($filtros, Usuario::ORDEN_ADMINISTRADORES));
 }
 
 // RF-ADM-03, RF-CUA-02, RF-OPE-02: listar los usuarios con un rol de gestión, con filtros

@@ -39,7 +39,8 @@ switch ($accion) {
 
     case 'administradores':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => listarAdministradores($bd, $idUsuario, trim($_GET['texto'] ?? ''))]);
+        $filtros = ['texto' => trim($_GET['texto'] ?? '')] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarAdministradores($bd, $idUsuario, $filtros)]);
 
     case 'rol-gestion':
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {

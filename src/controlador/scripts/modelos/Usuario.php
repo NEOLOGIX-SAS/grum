@@ -106,7 +106,7 @@ class Usuario
         'baja' => 'u.fecha_baja',
     ];
 
-    // RF-USR-02: usuarios por ID, nombre o email y por roles ('vecino' = sin rol de gestión); con cantidad, devuelve ese tramo y una fila de más que avisa que quedan otras
+    // RF-USR-02: usuarios por ID, nombre o email y por roles ('vecino' = sin rol de gestión); devuelve el tramo pedido y una fila de más, que avisa que quedan otras
     public static function listar(PDO $bd, array $filtros): array
     {
         $condiciones = ['TRUE'];
@@ -149,8 +149,9 @@ class Usuario
     {
         $columna = $columnas[$filtros['orden']];
         $sentido = $filtros['descendente'] ? 'DESC' : 'ASC';
-        $limite = $filtros['cantidad'] === null ? '' : sprintf(' LIMIT %d OFFSET %d', $filtros['cantidad'] + 1, $filtros['desde']);
-        return " ORDER BY $columna IS NULL, $columna $sentido, u.id_usuario$limite";
+        $limite = (int) $filtros['cantidad'] + 1;
+        $desde = (int) $filtros['desde'];
+        return " ORDER BY $columna IS NULL, $columna $sentido, u.id_usuario LIMIT $limite OFFSET $desde";
     }
 
     // el modificador es el propio usuario cuando edita su perfil, o el administrador que lo editó
@@ -361,14 +362,24 @@ class Usuario
         );
     }
 
-    // RF-ADM-03: administradores con rol vigente, el raíz primero, filtrables por ID, nombre o email
-    public static function listarAdministradores(PDO $bd, string $texto): array
+    // columnas por las que se puede ordenar el listado de administradores
+    public const ORDEN_ADMINISTRADORES = [
+        'id' => 'u.id_usuario',
+        'nombre' => 'u.nombre',
+        'email' => 'u.email',
+        'ci' => 'e.ci',
+        'alta' => 'a.fecha_alta',
+        'estado' => 'u.estado',
+    ];
+
+    // RF-ADM-03: administradores con rol vigente y no eliminados, por ID, nombre o email
+    public static function listarAdministradores(PDO $bd, array $filtros): array
     {
         $condicion = '';
         $valores = [];
-        if ($texto !== '') {
+        if ($filtros['texto'] !== '') {
             $condicion = 'AND (u.id_usuario = ? OR u.nombre LIKE ? OR u.email LIKE ?)';
-            $valores = [ctype_digit($texto) ? (int) $texto : 0, "%$texto%", "%$texto%"];
+            $valores = [ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0, "%{$filtros['texto']}%", "%{$filtros['texto']}%"];
         }
         $consulta = $bd->prepare(
             "SELECT u.id_usuario, u.nombre, u.email, u.estado, e.ci, a.es_raiz AS esRaiz,
@@ -376,8 +387,7 @@ class Usuario
              FROM administrador a
              JOIN usuario u ON u.id_usuario = a.id_usuario
              JOIN empleado e ON e.id_usuario = a.id_usuario
-             WHERE a.fecha_baja IS NULL AND u.estado <> 'Eliminado' $condicion
-             ORDER BY a.es_raiz DESC, u.id_usuario"
+             WHERE a.fecha_baja IS NULL AND u.estado <> 'Eliminado' $condicion" . self::ordenYTramo(self::ORDEN_ADMINISTRADORES, $filtros)
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());
