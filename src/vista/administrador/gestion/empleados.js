@@ -26,7 +26,7 @@
   // una función por columna, en el orden de los títulos de empleados.php
   const CELDAS = [
     (e) => e.id_usuario,
-    (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle">${escaparHtml(e.nombre)}</a>`,
+    (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle"><strong>${escaparHtml(e.nombre)}</strong></a>`,
     (e) => escaparHtml(e.ci),
     (e) => NOMBRES_ROL[e.rol],
     (e) => (e.rol === 'cuadrillero' ? (e.estaTrabajando ? 'Sí' : 'No') : '—'),
