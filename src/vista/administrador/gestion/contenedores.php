@@ -2,8 +2,9 @@
 $perfil = 'administrador';
 $vista = 'contenedores';
 require __DIR__ . '/../../assets/modules/panel.php';
+require_once __DIR__ . '/../../../controlador/scripts/modelos/Contenedor.php';
 ?>
-<!-- contenedores (RF-CON-01) -->
+<!-- contenedores (RF-CON-01, RF-CON-03, RF-CON-04) -->
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Alta</h2>
@@ -55,44 +56,30 @@ require __DIR__ . '/../../assets/modules/panel.php';
   </form>
 
   <div class="bloque-titulo">
-    <h2>Búsqueda</h2>
+    <h2>Buscar contenedores</h2>
   </div>
 
-  <form class="card-form" id="formFiltroContenedor">
-    <div class="form-row form-row-filtro">
-      <div class="field">
-        <label for="filtroContId">ID</label>
-        <input type="number" id="filtroContId" min="1" />
-      </div>
-      <div class="field">
-        <label for="filtroContTipo">Tipo de residuo</label>
-        <select id="filtroContTipo">
-          <option value="">Todos</option>
-          <option value="Orgánico">Orgánico</option>
-          <option value="Reciclable">Reciclable</option>
-          <option value="Mezclado">Mezclado</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtroContEstado">Estado operativo</label>
-        <select id="filtroContEstado">
-          <option value="">Todos</option>
-          <option value="Funcional">Funcional</option>
-          <option value="Mantenimiento">Mantenimiento</option>
-          <option value="Deshabilitado">Deshabilitado</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-accent">Buscar</button>
-    </div>
-  </form>
-
-  <div class="bloque-titulo">
-    <h2>Consulta</h2>
+  <div class="card-form tarjeta-consulta">
+    <?php
+    $tabla = [
+      'id' => 'tablaContenedores',
+      'buscador' => 'ID',
+      'columnas' => [
+        'ID' => ['ancho' => 8, 'clave' => 'id'],
+        'Tipo' => ['ancho' => 8, 'clave' => 'tipo', 'opciones' => array_combine(Contenedor::TIPOS, Contenedor::TIPOS)],
+        'Estado' => ['ancho' => 10, 'clave' => 'estado', 'opciones' => array_combine(Contenedor::ESTADOS, Contenedor::ESTADOS)],
+        'Uso' => ['ancho' => 9, 'clave' => 'uso'],
+        'Capacidad' => ['ancho' => 8, 'clave' => 'capacidad'],
+        'Ubicación' => 13,
+        'Rutas' => ['ancho' => 7, 'clave' => 'rutas'],
+        'Alta' => ['ancho' => 9, 'clave' => 'alta'],
+        'Última recogida' => ['ancho' => 12, 'clave' => 'recogida'],
+        'Gestión' => 12,
+      ],
+    ];
+    require __DIR__ . '/../../assets/modules/tabla.php';
+    ?>
   </div>
-  <?php
-  $tabla = ['id' => 'tablaContenedores', 'columnas' => ['ID' => 6, 'Tipo' => 12, 'Ubicación' => 18, 'Estado' => 13, 'Capacidad' => 10, 'Uso' => 11, 'Alta' => 12, 'Última recogida' => 18]];
-  require __DIR__ . '/../../assets/modules/tabla.php';
-  ?>
 </div>
 
 <script src="contenedores.js"></script>

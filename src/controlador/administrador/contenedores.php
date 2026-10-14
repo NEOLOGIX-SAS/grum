@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
 require_once __DIR__ . '/../scripts/sesion.php';
+require_once __DIR__ . '/../scripts/pedido-tabla.php';
 
 // RF-CON-01: solo el administrador da de alta contenedores
 function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
@@ -39,6 +40,17 @@ function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
     return ['id' => $id];
 }
 
+// RF-CON-01: el administrador consulta los contenedores de a tramos, por ID, tipo de residuo y estado operativo
+function listarContenedores(PDO $bd, int $idAdmin, array $filtros): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    if (!esListaPermitida($filtros['tipos'], Contenedor::TIPOS) || !esListaPermitida($filtros['estados'], Contenedor::ESTADOS)) {
+        responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
+    }
+    return Contenedor::listar($bd, validarPedidoTabla($filtros, Contenedor::ORDEN_LISTADO));
+}
+
+// todos los contenedores no eliminados, por ejemplo para el mapa
 function buscarContenedores(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');

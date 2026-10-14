@@ -3,28 +3,25 @@
 
   const API_CONTENEDORES = `${URL_APIS}contenedores.php`;
 
+  // RF-CON-04: el contenedor en funcionamiento que lleva más de 72 horas sin recoger lleva un aviso
+  function generarCeldaRecogida(c) {
+    const fecha = c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin recoger';
+    return c.sinRecoger ? `${fecha} <span class="status-chip status-chip-revision">+72 h</span>` : fecha;
+  }
+
   // una función por columna, en el orden de los títulos de contenedores.php
   const CELDAS = [
     (c) => c.id,
     (c) => escaparHtml(c.tipo),
-    (c) => `${c.latitud}, ${c.longitud}`,
     (c) => escaparHtml(c.estado),
-    (c) => c.capacidad,
     (c) => (c.esRepuesto ? 'Repuesto' : 'Desplegado'),
+    (c) => `${Number(c.capacidad).toLocaleString('es-UY')} litros`,
+    (c) => `${c.latitud}, ${c.longitud}`,
+    (c) => c.rutas,
     (c) => escaparHtml(c.fechaAlta),
-    (c) => (c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin recoger'),
+    generarCeldaRecogida,
+    () => '—',
   ];
-
-  async function cargarContenedores() {
-    const filtros = new URLSearchParams();
-    const id = document.getElementById('filtroContId').value.trim();
-    const tipo = document.getElementById('filtroContTipo').value;
-    const estado = document.getElementById('filtroContEstado').value;
-    if (id) filtros.set('id', id);
-    if (tipo) filtros.set('tipo', tipo);
-    if (estado) filtros.set('estado', estado);
-    await cargarTabla('tablaContenedores', `${API_CONTENEDORES}?${filtros}`, CELDAS, 'No hay contenedores con esos filtros.');
-  }
 
   function iniciarContenedores() {
     const form = document.getElementById('formContenedor');
@@ -45,20 +42,15 @@
         exito.textContent = `✓ Contenedor creado con ID ${resultado.id}.`;
         mostrarExito(exito);
         form.reset();
-        cargarContenedores();
+        recargarTabla('tablaContenedores');
       } catch (error) {
         alert('No se pudo crear el contenedor: ' + error.message);
       }
-    });
-
-    document.getElementById('formFiltroContenedor').addEventListener('submit', (e) => {
-      e.preventDefault();
-      cargarContenedores();
     });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     iniciarContenedores();
-    cargarContenedores();
+    iniciarBusqueda('tablaContenedores', `${API_CONTENEDORES}?accion=listar`, CELDAS, 'No se encontraron contenedores.');
   });
 })();

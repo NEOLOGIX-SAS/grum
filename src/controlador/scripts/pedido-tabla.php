@@ -31,6 +31,16 @@ function validarPedidoTabla(array $filtros, array $ordenesPermitidos): array
     return $filtros;
 }
 
+// ORDER BY y LIMIT de un listado de tabla.php: el tramo pedido más una fila que avisa que quedan otras; los datos vacíos van al final y el ID desempata, así los tramos no repiten ni saltean filas
+function formatearOrdenTramo(array $columnas, array $filtros, string $columnaId): string
+{
+    $columna = $columnas[$filtros['orden']];
+    $sentido = $filtros['descendente'] ? 'DESC' : 'ASC';
+    $limite = (int) $filtros['cantidad'] + 1;
+    $desde = (int) $filtros['desde'];
+    return " ORDER BY $columna IS NULL, $columna $sentido, $columnaId LIMIT $limite OFFSET $desde";
+}
+
 function esListaPermitida(array $valores, array $permitidos): bool
 {
     foreach ($valores as $valor) {

@@ -14,6 +14,13 @@ if (($_GET['accion'] ?? '') === 'recogida') {
     responderJson(['success' => true, 'data' => registrarRecogida($bd, $idUsuario, $datos)]);
 }
 
+// la tabla de contenedores pide de a tramos; el mapa los pide a todos con un GET sin acción
+if (($_GET['accion'] ?? '') === 'listar') {
+    exigirMetodo('GET');
+    $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'estados' => listarValoresFiltro('estado')] + obtenerPedidoTabla();
+    responderJson(['success' => true, 'data' => listarContenedores($bd, $idUsuario, $filtros)]);
+}
+
 exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
