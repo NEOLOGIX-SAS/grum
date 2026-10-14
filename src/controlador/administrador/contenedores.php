@@ -21,11 +21,9 @@ function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
     if (!in_array($estado, Contenedor::ESTADOS, true)) {
         responderJson(['success' => false, 'message' => 'Elegí un estado operativo válido.'], 400);
     }
-    if ($latitud === false || $latitud < -90 || $latitud > 90) {
-        responderJson(['success' => false, 'message' => 'La latitud debe ser un número entre -90 y 90.'], 400);
-    }
-    if ($longitud === false || $longitud < -180 || $longitud > 180) {
-        responderJson(['success' => false, 'message' => 'La longitud debe ser un número entre -180 y 180.'], 400);
+    [[$latitudSur, $longitudOeste], [$latitudNorte, $longitudEste]] = Contenedor::LIMITES_MONTEVIDEO;
+    if ($latitud === false || $longitud === false || $latitud < $latitudSur || $latitud > $latitudNorte || $longitud < $longitudOeste || $longitud > $longitudEste) {
+        responderJson(['success' => false, 'message' => 'La ubicación tiene que estar dentro de Montevideo.'], 400);
     }
     if ($capacidad === false || $capacidad <= 0) {
         responderJson(['success' => false, 'message' => 'La capacidad debe ser un número mayor a 0.'], 400);

@@ -339,6 +339,9 @@ body.panel-gestion .dash-nav-item {
   background: var(--paper);
 }
 
+/* mapa dentro de un formulario, por ejemplo para elegir la ubicación de un contenedor */
+.card-form .mapa { margin-bottom: var(--space-2); }
+
 .mapa-aviso {
   margin-bottom: var(--space-2);
   padding: 0.75rem 1rem;
@@ -550,6 +553,22 @@ body.panel-gestion .dash-nav-item {
 
 /* sin texto (por ejemplo, el estado en un alta) no ocupa lugar */
 .form-usuario-aviso:empty { display: none; }
+
+/* aviso de éxito que queda entre el título y el formulario hasta que se cierra */
+.aviso-cerrable { margin: 0 0 var(--space-2); }
+
+.aviso-cerrar {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 0.3rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.aviso-cerrar:hover { background: rgba(78, 154, 42, 0.18); }
 
 /* filtros en una sola fila: los campos se reparten el ancho y el botón queda a la derecha, alineado abajo con ellos */
 .form-row-filtro {

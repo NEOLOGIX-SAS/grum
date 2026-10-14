@@ -23,34 +23,7 @@
     () => '—',
   ];
 
-  function iniciarContenedores() {
-    const form = document.getElementById('formContenedor');
-    const exito = document.getElementById('contExito');
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const datos = {
-        tipo: document.getElementById('contTipo').value,
-        estado: document.getElementById('contEstado').value,
-        latitud: document.getElementById('contLatitud').value,
-        longitud: document.getElementById('contLongitud').value,
-        capacidad: document.getElementById('contCapacidad').value,
-        esRepuesto: document.getElementById('contRepuesto').checked,
-      };
-      try {
-        const resultado = await enviarJson(API_CONTENEDORES, 'POST', datos);
-        exito.textContent = `✓ Contenedor creado con ID ${resultado.id}.`;
-        mostrarExito(exito);
-        form.reset();
-        recargarTabla('tablaContenedores');
-      } catch (error) {
-        alert('No se pudo crear el contenedor: ' + error.message);
-      }
-    });
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
-    iniciarContenedores();
     iniciarBusqueda('tablaContenedores', `${API_CONTENEDORES}?accion=listar`, CELDAS, 'No se encontraron contenedores.');
   });
 })();

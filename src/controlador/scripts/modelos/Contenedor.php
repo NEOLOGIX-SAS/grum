@@ -6,6 +6,8 @@ class Contenedor
     public const TIPOS = ['Orgánico', 'Reciclable', 'Mezclado'];
     // 'eliminado' solo se asigna al dar de baja (RF-CON-05)
     public const ESTADOS = ['Funcional', 'Mantenimiento', 'Deshabilitado'];
+    // rectángulo que encierra el departamento de Montevideo según OpenStreetMap, [[sur, oeste], [norte, este]]; también abarca partes de Canelones, San José y el río
+    public const LIMITES_MONTEVIDEO = [[-34.9381, -56.4314], [-34.7018, -56.0172]];
 
     // columnas por las que se puede ordenar el listado de contenedores
     public const ORDEN_LISTADO = [
