@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../pedido-tabla.php';
+
 class Usuario
 {
     public const ALIAS_ROL = ['administrador' => 'a', 'cuadrillero' => 'c', 'operario' => 'o'];
@@ -142,20 +144,10 @@ class Usuario
              LEFT JOIN administrador a ON a.id_usuario = u.id_usuario AND a.fecha_baja IS NULL
              LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
              LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
-             WHERE " . implode(' AND ', $condiciones) . self::ordenYTramo(self::ORDEN_LISTADO, $filtros)
+             WHERE " . implode(' AND ', $condiciones) . formatearOrdenTramo(self::ORDEN_LISTADO, $filtros, 'u.id_usuario')
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());
-    }
-
-    // ORDER BY y LIMIT de un listado de tabla.php: los datos vacíos van al final en los dos sentidos y el ID desempata, así los tramos no repiten ni saltean filas
-    private static function ordenYTramo(array $columnas, array $filtros): string
-    {
-        $columna = $columnas[$filtros['orden']];
-        $sentido = $filtros['descendente'] ? 'DESC' : 'ASC';
-        $limite = (int) $filtros['cantidad'] + 1;
-        $desde = (int) $filtros['desde'];
-        return " ORDER BY $columna IS NULL, $columna $sentido, u.id_usuario LIMIT $limite OFFSET $desde";
     }
 
     // el modificador es el propio usuario cuando edita su perfil, o el administrador que lo editó
@@ -363,7 +355,7 @@ class Usuario
              LEFT JOIN cuadrillero c ON c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL
              LEFT JOIN operario o ON o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL
              LEFT JOIN instalacion i ON i.id_instalacion = o.id_instalacion
-             WHERE " . implode(' AND ', $condiciones) . self::ordenYTramo(self::ORDEN_EMPLEADOS, $filtros)
+             WHERE " . implode(' AND ', $condiciones) . formatearOrdenTramo(self::ORDEN_EMPLEADOS, $filtros, 'u.id_usuario')
         );
         $consulta->execute($valores);
         return array_map(
@@ -397,7 +389,7 @@ class Usuario
              FROM administrador a
              JOIN usuario u ON u.id_usuario = a.id_usuario
              JOIN empleado e ON e.id_usuario = a.id_usuario
-             WHERE a.fecha_baja IS NULL AND u.estado <> 'Eliminado' $condicion" . self::ordenYTramo(self::ORDEN_ADMINISTRADORES, $filtros)
+             WHERE a.fecha_baja IS NULL AND u.estado <> 'Eliminado' $condicion" . formatearOrdenTramo(self::ORDEN_ADMINISTRADORES, $filtros, 'u.id_usuario')
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRaiz' => (bool) $f['esRaiz']], $consulta->fetchAll());
