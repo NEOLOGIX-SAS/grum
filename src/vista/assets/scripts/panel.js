@@ -4,6 +4,9 @@
 const URL_APIS = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
 const URL_LOGIN = new URL('../../inicio/signin.php', document.currentScript.src).href;
 
+// color de cada tipo de residuo en los mapas (RF-MAP-01)
+const COLOR_RESIDUO = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
+
 // utilidades
 function mostrarExito(elemento) {
   elemento.classList.add('is-visible');

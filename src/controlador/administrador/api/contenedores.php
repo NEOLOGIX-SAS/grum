@@ -21,6 +21,18 @@ if (($_GET['accion'] ?? '') === 'listar') {
     responderJson(['success' => true, 'data' => listarContenedores($bd, $idUsuario, $filtros)]);
 }
 
+if (($_GET['accion'] ?? '') === 'detalle') {
+    exigirMetodo('GET');
+    responderJson(['success' => true, 'data' => obtenerDetalleContenedor($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+}
+
+if (($_GET['accion'] ?? '') === 'eliminar') {
+    exigirMetodo('POST');
+    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+    eliminarContenedor($bd, $idUsuario, (int) ($datos['idContenedor'] ?? 0));
+    responderJson(['success' => true]);
+}
+
 exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {

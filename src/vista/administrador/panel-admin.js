@@ -19,8 +19,54 @@ const DATOS_PRUEBA = {
   ],
 };
 
-// tablas de gestión: chip del estado de un usuario y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario o un contenedor y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
+// los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
+const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
+
+// un punto en Google Maps: se completa con "latitud,longitud"
+const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
+
+// zoom de calle fijo del mapa de un contenedor: no se mueve ni se acerca, para eso está el mapa global
+const ZOOM_UBICACION = 17;
+
+// mapa fijo centrado en un contenedor, con su marca destacada; el mapa se crea la primera vez y después se reutiliza
+function mostrarUbicacionContenedor(idMapa, c) {
+  const elemento = document.getElementById(idMapa);
+  if (typeof L === 'undefined') {
+    elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
+    return;
+  }
+  if (!elemento.mapa) {
+    elemento.mapa = L.map(elemento, {
+      dragging: false,
+      touchZoom: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      boxZoom: false,
+      keyboard: false,
+      zoomControl: false,
+    });
+    // OpenStreetMap exige mostrar la atribución de sus datos
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(elemento.mapa);
+  }
+  const posicion = [Number(c.latitud), Number(c.longitud)];
+  elemento.mapa.setView(posicion, ZOOM_UBICACION);
+  elemento.marca?.remove();
+  // RF-MAP-01: el contenedor se identifica con su ID y el color de su tipo de residuo
+  elemento.marca = L.marker(posicion, {
+    interactive: false,
+    icon: L.divIcon({
+      className: '',
+      html: `<span class="mapa-marca mapa-marca-contenedor mapa-marca-destacada" style="background:${COLOR_RESIDUO[c.tipo]}">${c.id}</span>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+    }),
+  }).addTo(elemento.mapa);
+}
 
 const ICONOS_ACCION = {
   modificar: '<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />',

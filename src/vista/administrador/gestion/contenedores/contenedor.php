@@ -1,0 +1,52 @@
+<?php
+$idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+
+$perfil = 'administrador';
+$vista = 'contenedores';
+$estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
+require __DIR__ . '/../../../assets/modules/panel.php';
+?>
+<!-- RF-CON-02, RF-CON-03, RF-CON-04: consulta de un contenedor -->
+<div class="view is-active" id="detalleContenedor" data-id="<?= $idContenedor ?>">
+  <h1>Datos del contenedor</h1>
+  <div class="bloque-titulo">
+    <h2>Contenedor</h2>
+    <div class="bloque-titulo-acciones" id="accionesDetalle">
+      <a href="../contenedores.php" class="btn btn-ghost">Volver a contenedores</a>
+    </div>
+  </div>
+  <p class="form-usuario-aviso" id="detalleAviso"></p>
+  <div class="card-form">
+    <dl class="datos" id="datosContenedor"></dl>
+  </div>
+
+  <div class="bloque-titulo">
+    <h2>Ubicación</h2>
+    <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
+  </div>
+  <div class="card-form ubicacion-detalle">
+    <div class="mapa" id="mapaContenedor"></div>
+    <dl class="datos" id="datosUbicacion"></dl>
+  </div>
+
+  <div class="bloque-titulo">
+    <h2>Rutas asociadas</h2>
+  </div>
+  <div class="card-form">
+    <?php
+    $tabla = ['id' => 'tablaRutas', 'columnas' => ['Ruta' => 18, 'Tipo' => 26, 'Tipo de residuo' => 18, 'Parada' => 14, 'Inicio' => 24]];
+    require __DIR__ . '/../../../assets/modules/tabla.php';
+    ?>
+  </div>
+
+  <div class="bloque-titulo">
+    <h2>Registro de cambios</h2>
+  </div>
+  <div class="card-form">
+    <dl class="datos" id="datosCambios"></dl>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="contenedor.js"></script>
+<?php require __DIR__ . '/../../../assets/modules/panel-pie.php'; ?>

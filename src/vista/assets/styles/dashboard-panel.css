@@ -530,6 +530,44 @@ body.panel-gestion .dash-nav-item {
   gap: 0.5rem;
 }
 
+/* pop-up con un mapa de tamaño fijo, por ejemplo la ubicación de un contenedor */
+.dialogo-mapa { max-width: 720px; }
+.dialogo-mapa .mapa { height: 420px; }
+
+.dialogo-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.dialogo-encabezado h3 { margin-bottom: 0; }
+
+.dialogo .dialogo-coordenadas { margin: var(--space-2) 0; }
+
+/* consulta de un contenedor: el mapa fijo ocupa la mayor parte y las coordenadas van al lado */
+.ubicacion-detalle {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.ubicacion-detalle .mapa {
+  height: 320px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 860px) {
+  .ubicacion-detalle { grid-template-columns: 1fr; }
+}
+
+/* el contenedor que se está mirando resalta sobre el mapa */
+.mapa-marca-destacada {
+  font-size: 0.82rem;
+  box-shadow: 0 0 0 3px var(--pine), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
 .btn-peligro {
   background: #c0392b;
   color: #fff;
@@ -625,6 +663,9 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 }
 
 .tarjeta-consulta .acciones-tabla { justify-content: flex-end; }
+
+/* botón alineado a la izquierda, como el texto de las demás columnas; por ejemplo "Ver en mapa" en la ubicación de un contenedor */
+.tarjeta-consulta .acciones-izquierda { justify-content: flex-start; }
 
 /* un botón con texto en la columna gestión (como "Seleccionar") tiene el alto de los botones de ícono, así la fila no crece */
 .acciones-tabla .btn {
@@ -820,7 +861,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   gap: var(--space-1);
 }
 
-/* el nombre en las tablas lleva al detalle del usuario */
+/* el nombre o el ID en las tablas lleva al detalle del usuario o del contenedor */
 .enlace-detalle:hover {
   color: var(--leaf-deep);
   text-decoration: underline;

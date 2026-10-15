@@ -9,6 +9,10 @@ class Contenedor
     // rectángulo que encierra el departamento de Montevideo según OpenStreetMap, [[sur, oeste], [norte, este]]; también abarca partes de Canelones, San José y el río
     public const LIMITES_MONTEVIDEO = [[-34.9381, -56.4314], [-34.7018, -56.0172]];
 
+    // RF-CON-04: el contenedor desplegado y funcional lleva más de 72 h sin recoger, contadas desde el alta si nunca se recogió
+    private const SIN_RECOGER = "c.estado_operativo = 'Funcional' AND NOT c.es_repuesto
+                      AND COALESCE(c.fecha_ultima_recogida, c.fecha_alta) < NOW() - INTERVAL 72 HOUR";
+
     // columnas por las que se puede ordenar el listado de contenedores
     public const ORDEN_LISTADO = [
         'id' => 'c.id_contenedor',
@@ -59,8 +63,7 @@ class Contenedor
                     (SELECT COUNT(*) FROM ruta_contenedor rc WHERE rc.id_contenedor = c.id_contenedor) AS rutas,
                     DATE_FORMAT(c.fecha_alta, '%d/%m/%Y') AS fechaAlta,
                     DATE_FORMAT(c.fecha_ultima_recogida, '%d/%m/%Y %H:%i') AS ultimaRecogida,
-                    c.estado_operativo = 'Funcional' AND NOT c.es_repuesto
-                      AND COALESCE(c.fecha_ultima_recogida, c.fecha_alta) < NOW() - INTERVAL 72 HOUR AS sinRecoger
+                    " . self::SIN_RECOGER . " AS sinRecoger
              FROM contenedor c
              WHERE " . implode(' AND ', $condiciones) . formatearOrdenTramo(self::ORDEN_LISTADO, $filtros, 'c.id_contenedor')
         );
@@ -69,6 +72,41 @@ class Contenedor
     }
 
     // RF-CON-01: búsqueda por ID, tipo de residuo y estado operativo; los eliminados no se muestran (RF-CON-05)
+    // RF-CON-02: toda la información registrada de un contenedor no eliminado, con quién lo modificó por última vez
+    public static function detalle(PDO $bd, int $id): ?array
+    {
+        $consulta = $bd->prepare(
+            "SELECT c.id_contenedor AS id, c.tipo_residuo AS tipo, c.estado_operativo AS estado, c.es_repuesto AS esRepuesto,
+                    c.capacidad_total AS capacidad, c.latitud, c.longitud,
+                    DATE_FORMAT(c.fecha_alta, '%d/%m/%Y %H:%i') AS fechaAlta,
+                    DATE_FORMAT(c.fecha_ultima_recogida, '%d/%m/%Y %H:%i') AS ultimaRecogida,
+                    " . self::SIN_RECOGER . " AS sinRecoger,
+                    DATE_FORMAT(c.fecha_modificacion, '%d/%m/%Y %H:%i') AS fechaModificacion,
+                    c.id_usuario_modificacion AS idModificador, u.nombre AS modificador
+             FROM contenedor c
+             LEFT JOIN usuario u ON u.id_usuario = c.id_usuario_modificacion
+             WHERE c.id_contenedor = ? AND c.estado_operativo <> 'Eliminado'"
+        );
+        $consulta->execute([$id]);
+        $fila = $consulta->fetch();
+        return $fila ? [...$fila, 'esRepuesto' => (bool) $fila['esRepuesto'], 'sinRecoger' => (bool) $fila['sinRecoger']] : null;
+    }
+
+    // RF-CON-03: rutas a las que está asociado el contenedor y su lugar en cada recorrido
+    public static function rutas(PDO $bd, int $id): array
+    {
+        $consulta = $bd->prepare(
+            "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, rc.orden,
+                    DATE_FORMAT(r.fecha_hora_inicio, '%d/%m/%Y %H:%i') AS inicio
+             FROM ruta_contenedor rc
+             JOIN ruta r ON r.id_ruta = rc.id_ruta
+             WHERE rc.id_contenedor = ?
+             ORDER BY r.id_ruta"
+        );
+        $consulta->execute([$id]);
+        return $consulta->fetchAll();
+    }
+
     public static function buscar(PDO $bd, array $filtros): array
     {
         $condiciones = ["estado_operativo <> 'Eliminado'"];
@@ -95,6 +133,25 @@ class Contenedor
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'esRepuesto' => (bool) $f['esRepuesto']], $consulta->fetchAll());
+    }
+
+    // RF-CON-05: incidencias sin resolver y rutas asociadas, que impiden la baja
+    public static function impedimentosBaja(PDO $bd, int $id): array
+    {
+        $consulta = $bd->prepare(
+            "SELECT (SELECT COUNT(*) FROM incidencia WHERE id_contenedor = ? AND estado IN ('Abierta', 'En curso')) AS incidencias,
+                    (SELECT COUNT(*) FROM ruta_contenedor WHERE id_contenedor = ?) AS rutas"
+        );
+        $consulta->execute([$id, $id]);
+        return array_map('intval', $consulta->fetch());
+    }
+
+    // RF-CON-05: la baja no borra la fila, el contenedor pasa a Eliminado y deja de mostrarse
+    public static function eliminar(PDO $bd, int $id, int $idAdmin): void
+    {
+        $bd->prepare(
+            "UPDATE contenedor SET estado_operativo = 'Eliminado', fecha_baja = NOW(), fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_contenedor = ?"
+        )->execute([$idAdmin, $id]);
     }
 
     // RF-CON-02: el cuadrillero actualiza la fecha y hora de la última recogida

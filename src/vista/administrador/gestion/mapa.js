@@ -16,7 +16,6 @@
     [-34.65, -55.95],
   ];
 
-  const COLOR_RESIDUO = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
   const COLOR_VARIOS = '#7b3fa0';
   const COLOR_MOTIVO = {
     Rotura: '#d64545',
@@ -165,6 +164,19 @@
      </div>`;
   }
 
+  function mostrarDetalleContenedor(marca, c) {
+    L.popup({ offset: [0, -14] }).setLatLng(marca.getLatLng()).setContent(generarPopupContenedor(c)).openOn(mapa);
+  }
+
+  // la tabla de contenedores abre esta página con ?contenedor=ID: el mapa se centra en ese contenedor y muestra su detalle
+  function mostrarContenedorPedido() {
+    const pedido = marcasContenedor.get(Number(new URLSearchParams(window.location.search).get('contenedor')));
+    if (!pedido) return;
+    mapa.setView(pedido.marca.getLatLng(), 18);
+    mostrarDetalleContenedor(pedido.marca, pedido.contenedor);
+    document.getElementById('mapaAdmin').scrollIntoView({ block: 'center' });
+  }
+
   function crearIconoContenedor(c) {
     const clase = seleccion.has(Number(c.id)) ? 'mapa-marca-contenedor is-seleccionado' : 'mapa-marca-contenedor';
     return crearIcono(clase, COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS, c.id, 28);
@@ -180,7 +192,7 @@
       // en modo selección el clic agrega o quita el contenedor de la ruta; si no, muestra su detalle
       marca.on('click', () => {
         if (elegir('rutaModo').checked) alternarContenedor(c);
-        else L.popup({ offset: [0, -14] }).setLatLng(marca.getLatLng()).setContent(generarPopupContenedor(c)).openOn(mapa);
+        else mostrarDetalleContenedor(marca, c);
       });
       marcasContenedor.set(Number(c.id), { marca, contenedor: c });
     });
@@ -518,6 +530,6 @@
       return;
     }
     iniciarMapa();
-    cargarCapas();
+    cargarCapas().then(mostrarContenedorPedido);
   });
 })();

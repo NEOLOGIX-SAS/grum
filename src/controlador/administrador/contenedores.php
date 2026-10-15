@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
+require_once __DIR__ . '/../scripts/modelos/Ruta.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 require_once __DIR__ . '/../scripts/pedido-tabla.php';
 
@@ -36,6 +37,41 @@ function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
         responderJson(['success' => false, 'message' => 'No se pudo crear el contenedor.'], 500);
     }
     return ['id' => $id];
+}
+
+// RF-CON-02, RF-CON-03: el administrador consulta un contenedor con las rutas a las que está asociado; los eliminados no se muestran (RF-CON-05)
+function obtenerDetalleContenedor(PDO $bd, int $idAdmin, int $idContenedor): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $detalle = Contenedor::detalle($bd, $idContenedor);
+    if (!$detalle) {
+        responderJson(['success' => false, 'message' => 'Contenedor no encontrado.'], 404);
+    }
+    $rutas = array_map(fn($r) => [...$r, 'codigo' => Ruta::codigo($r['id'])], Contenedor::rutas($bd, $idContenedor));
+    return [...$detalle, 'rutas' => $rutas];
+}
+
+// RF-CON-05: solo el administrador da de baja, y no si el contenedor tiene incidencias sin resolver o está en alguna ruta
+function eliminarContenedor(PDO $bd, int $idAdmin, int $idContenedor): void
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    if (!Contenedor::existeActivo($bd, $idContenedor)) {
+        responderJson(['success' => false, 'message' => 'El contenedor no existe o ya fue dado de baja.'], 404);
+    }
+
+    ['incidencias' => $incidencias, 'rutas' => $rutas] = Contenedor::impedimentosBaja($bd, $idContenedor);
+    $motivos = [];
+    if ($incidencias > 0) {
+        $motivos[] = "tiene $incidencias incidencia(s) sin resolver";
+    }
+    if ($rutas > 0) {
+        $motivos[] = "está asociado a $rutas ruta(s)";
+    }
+    if ($motivos) {
+        responderJson(['success' => false, 'message' => 'No se puede dar de baja: ' . implode(' y ', $motivos) . '.'], 409);
+    }
+
+    Contenedor::eliminar($bd, $idContenedor, $idAdmin);
 }
 
 // RF-CON-01: el administrador consulta los contenedores de a tramos, por ID, tipo de residuo y estado operativo
