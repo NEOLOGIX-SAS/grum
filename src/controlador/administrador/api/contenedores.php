@@ -26,6 +26,13 @@ if (($_GET['accion'] ?? '') === 'detalle') {
     responderJson(['success' => true, 'data' => obtenerDetalleContenedor($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
 }
 
+if (($_GET['accion'] ?? '') === 'modificar') {
+    exigirMetodo('POST');
+    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+    modificarContenedor($bd, $idUsuario, $datos);
+    responderJson(['success' => true]);
+}
+
 if (($_GET['accion'] ?? '') === 'eliminar') {
     exigirMetodo('POST');
     $datos = json_decode(file_get_contents('php://input'), true) ?? [];

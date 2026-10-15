@@ -1,4 +1,7 @@
 <?php
+// sin id es el alta de un contenedor nuevo; con id, la modificación de ese contenedor
+$idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+
 $perfil = 'administrador';
 $vista = 'contenedores';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
@@ -6,10 +9,10 @@ require __DIR__ . '/../../../assets/modules/panel.php';
 require_once __DIR__ . '/../../../../controlador/scripts/modelos/Contenedor.php';
 [[$latitudSur, $longitudOeste], [$latitudNorte, $longitudEste]] = Contenedor::LIMITES_MONTEVIDEO;
 ?>
-<!-- RF-CON-01: alta de contenedores -->
+<!-- RF-CON-01: alta de contenedores; RF-CON-02: modificación -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Nuevo contenedor</h2>
+    <h2><?= $idContenedor ? "Modificar contenedor $idContenedor" : 'Nuevo contenedor' ?></h2>
     <a href="../contenedores.php" class="btn btn-ghost">Volver a contenedores</a>
   </div>
 
@@ -25,8 +28,9 @@ require_once __DIR__ . '/../../../../controlador/scripts/modelos/Contenedor.php'
       </svg>
     </button>
   </div>
+  <p class="form-usuario-aviso" id="contCarga"></p>
 
-  <form class="card-form" id="formContenedor">
+  <form class="card-form" id="formContenedor" data-id="<?= $idContenedor ?? '' ?>">
     <div class="form-row">
       <div class="field">
         <label for="contTipo">Tipo de residuo</label>
@@ -48,10 +52,12 @@ require_once __DIR__ . '/../../../../controlador/scripts/modelos/Contenedor.php'
     <div class="form-row">
       <div class="field">
         <label for="contCapacidad">Capacidad total (litros)</label>
-        <input type="number" id="contCapacidad" step="0.01" min="0.01" required />
+        <!-- RF-CON-02: la capacidad se elige en el alta y no se modifica -->
+        <input type="number" id="contCapacidad" step="0.01" min="0.01" <?= $idContenedor ? 'disabled' : 'required' ?> />
       </div>
       <div class="field">
-        <label for="contRepuesto">
+        <label for="contRepuesto">Uso</label>
+        <label class="campo-casilla">
           <input type="checkbox" id="contRepuesto" />
           Es contenedor de repuesto
         </label>
@@ -71,10 +77,10 @@ require_once __DIR__ . '/../../../../controlador/scripts/modelos/Contenedor.php'
         <input type="number" id="contLongitud" step="any" min="<?= $longitudOeste ?>" max="<?= $longitudEste ?>" placeholder="Ej: -56.1645" required />
       </div>
     </div>
-    <button type="submit" class="btn btn-accent">Dar de alta contenedor</button>
+    <button type="submit" class="btn btn-accent"><?= $idContenedor ? 'Guardar cambios' : 'Dar de alta contenedor' ?></button>
   </form>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="nuevo.js"></script>
+<script src="modificar.js"></script>
 <?php require __DIR__ . '/../../../assets/modules/panel-pie.php'; ?>

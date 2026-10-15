@@ -4,16 +4,13 @@ require_once __DIR__ . '/../scripts/modelos/Ruta.php';
 require_once __DIR__ . '/../scripts/sesion.php';
 require_once __DIR__ . '/../scripts/pedido-tabla.php';
 
-// RF-CON-01: solo el administrador da de alta contenedores
-function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
+// datos que piden el alta y la modificación: tipo de residuo, estado operativo, ubicación dentro de Montevideo y si es de repuesto
+function validarDatosContenedor(array $datos): array
 {
-    exigirRol($bd, $idAdmin, 'administrador');
-
     $tipo = $datos['tipo'] ?? '';
     $estado = $datos['estado'] ?? '';
     $latitud = filter_var($datos['latitud'] ?? null, FILTER_VALIDATE_FLOAT);
     $longitud = filter_var($datos['longitud'] ?? null, FILTER_VALIDATE_FLOAT);
-    $capacidad = filter_var($datos['capacidad'] ?? null, FILTER_VALIDATE_FLOAT);
     $esRepuesto = filter_var($datos['esRepuesto'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
     if (!in_array($tipo, Contenedor::TIPOS, true)) {
@@ -26,6 +23,15 @@ function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
     if ($latitud === false || $longitud === false || $latitud < $latitudSur || $latitud > $latitudNorte || $longitud < $longitudOeste || $longitud > $longitudEste) {
         responderJson(['success' => false, 'message' => 'La ubicación tiene que estar dentro de Montevideo.'], 400);
     }
+    return [$tipo, $estado, $latitud, $longitud, $esRepuesto];
+}
+
+// RF-CON-01: solo el administrador da de alta contenedores
+function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    [$tipo, $estado, $latitud, $longitud, $esRepuesto] = validarDatosContenedor($datos);
+    $capacidad = filter_var($datos['capacidad'] ?? null, FILTER_VALIDATE_FLOAT);
     if ($capacidad === false || $capacidad <= 0) {
         responderJson(['success' => false, 'message' => 'La capacidad debe ser un número mayor a 0.'], 400);
     }
@@ -37,6 +43,31 @@ function crearContenedor(PDO $bd, int $idAdmin, array $datos): array
         responderJson(['success' => false, 'message' => 'No se pudo crear el contenedor.'], 500);
     }
     return ['id' => $id];
+}
+
+// RF-CON-02: el administrador modifica el tipo de residuo, la ubicación, el estado operativo y si es de repuesto; la capacidad no cambia
+function modificarContenedor(PDO $bd, int $idAdmin, array $datos): void
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $idContenedor = (int) ($datos['idContenedor'] ?? 0);
+    $actual = Contenedor::detalle($bd, $idContenedor);
+    if (!$actual) {
+        responderJson(['success' => false, 'message' => 'Contenedor no encontrado.'], 404);
+    }
+    [$tipo, $estado, $latitud, $longitud, $esRepuesto] = validarDatosContenedor($datos);
+
+    // RF-CON-02: al desmarcar "repuesto" el contenedor sale a la calle, así que su ubicación tiene que cambiar
+    $mismaUbicacion = round((float) $actual['latitud'], 7) === round($latitud, 7) && round((float) $actual['longitud'], 7) === round($longitud, 7);
+    if ($actual['esRepuesto'] && !$esRepuesto && $mismaUbicacion) {
+        responderJson(['success' => false, 'message' => 'Al dejar de ser de repuesto, indicá la nueva ubicación del contenedor.'], 400);
+    }
+
+    try {
+        Contenedor::modificar($bd, $idContenedor, $tipo, $latitud, $longitud, $estado, $esRepuesto, $idAdmin);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo modificar el contenedor.'], 500);
+    }
 }
 
 // RF-CON-02, RF-CON-03: el administrador consulta un contenedor con las rutas a las que está asociado; los eliminados no se muestran (RF-CON-05)

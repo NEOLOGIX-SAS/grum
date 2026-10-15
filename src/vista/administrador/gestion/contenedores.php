@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../controlador/scripts/modelos/Contenedor.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar contenedores</h2>
-    <a href="contenedores/nuevo.php" class="btn btn-accent">Nuevo contenedor</a>
+    <a href="contenedores/modificar.php" class="btn btn-accent">Nuevo contenedor</a>
   </div>
 
   <div class="card-form tarjeta-consulta">

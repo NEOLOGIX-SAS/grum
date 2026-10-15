@@ -403,7 +403,8 @@ button {
   margin-bottom: 0.4rem;
 }
 
-.field input,
+/* las casillas de verificación conservan su tamaño: el estilo es para los campos de texto; :where no suma especificidad, así los estilos propios de cada campo (como el buscador) siguen ganando */
+.field input:where(:not([type="checkbox"])),
 .field textarea {
   width: 100%;
   height: 44px;
@@ -425,7 +426,7 @@ button {
   resize: vertical;
 }
 
-.field input:focus,
+.field input:where(:not([type="checkbox"])):focus,
 .field textarea:focus {
   border-color: var(--pine);
   box-shadow: 0 0 0 3px rgba(44, 57, 48, 0.12);

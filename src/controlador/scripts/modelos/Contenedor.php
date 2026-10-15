@@ -135,6 +135,16 @@ class Contenedor
         return array_map(fn($f) => [...$f, 'esRepuesto' => (bool) $f['esRepuesto']], $consulta->fetchAll());
     }
 
+    // RF-CON-02: queda registrado quién hizo el cambio y cuándo
+    public static function modificar(PDO $bd, int $id, string $tipo, float $latitud, float $longitud, string $estado, bool $esRepuesto, int $idAdmin): void
+    {
+        $bd->prepare(
+            'UPDATE contenedor SET tipo_residuo = ?, latitud = ?, longitud = ?, estado_operativo = ?, es_repuesto = ?,
+                    fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE id_contenedor = ?'
+        )->execute([$tipo, $latitud, $longitud, $estado, (int) $esRepuesto, $idAdmin, $id]);
+    }
+
     // RF-CON-05: incidencias sin resolver y rutas asociadas, que impiden la baja
     public static function impedimentosBaja(PDO $bd, int $id): array
     {
