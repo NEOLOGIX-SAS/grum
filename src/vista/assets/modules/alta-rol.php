@@ -62,4 +62,4 @@ $altaRol += ['rol' => '', 'instalaciones' => []];
   ?>
 </div>
 
-<script src="<?= $raiz ?>assets/scripts/alta-rol.js"></script>
+<script src="<?= $raiz ?>assets/js/alta-rol.js"></script>
