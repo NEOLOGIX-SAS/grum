@@ -6,6 +6,20 @@ require_once __DIR__ . '/../camiones.php';
 
 $idUsuario = requerirSesion('vecino');
 
+// la tabla de camiones pide de a tramos; el alta de rutas los pide a todos con un GET sin acción
+if (($_GET['accion'] ?? '') === 'listar') {
+    exigirMetodo('GET');
+    $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'estados' => listarValoresFiltro('estado')] + obtenerPedidoTabla();
+    responderJson(['success' => true, 'data' => listarCamiones($bd, $idUsuario, $filtros)]);
+}
+
+if (($_GET['accion'] ?? '') === 'baja') {
+    exigirMetodo('POST');
+    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+    darBajaCamion($bd, $idUsuario, strtoupper(trim($datos['matricula'] ?? '')));
+    responderJson(['success' => true]);
+}
+
 exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {

@@ -33,10 +33,9 @@ return [
         'ruta' => 'administrador/gestion/contenedores.php',
         'icono' => '<path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" />',
       ],
-      // los camiones todavía se gestionan en flota.php, hasta que tengan su propia página
       'camiones' => [
         'etiqueta' => 'Camiones',
-        'ruta' => 'administrador/gestion/flota.php',
+        'ruta' => 'administrador/gestion/camiones.php',
         'icono' => '<rect x="2" y="8" width="12" height="8" rx="1.2" /><path d="M14 11h4l3 3v2h-7z" />'
           . '<circle cx="7" cy="18" r="1.6" /><circle cx="17.5" cy="18" r="1.6" />',
       ],

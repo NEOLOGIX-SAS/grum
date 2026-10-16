@@ -1,8 +1,22 @@
 <?php
+require_once __DIR__ . '/../pedido-tabla.php';
+
 class Camion
 {
     public const TIPOS_CARGA = ['Lateral', 'Trasera', 'Frontal'];
     public const ESTADOS = ['Disponible', 'En circulación', 'No disponible', 'Mantenimiento', 'Dado de baja'];
+
+    // columnas por las que se puede ordenar el listado de camiones
+    public const ORDEN_LISTADO = [
+        'matricula' => 'matricula',
+        'tipo' => 'tipo_carga',
+        'estado' => 'estado',
+        'carga' => 'capacidad_carga',
+        'tripulacion' => 'capacidad_tripulacion',
+        'combustible' => 'capacidad_combustible',
+        'vehiculo' => "NULLIF(CONCAT_WS(' ', marca, modelo, anio), '')",
+        'ruta' => 'id_ruta_ultima',
+    ];
 
     public static function estado(PDO $bd, string $matricula): ?string
     {
@@ -36,6 +50,33 @@ class Camion
         ]);
     }
 
+    // RF-CAM-02: camiones por matrícula, marca, modelo o año, por tipos de carga y por estados; devuelve el tramo pedido y una fila de más, que avisa que quedan otras
+    public static function listar(PDO $bd, array $filtros): array
+    {
+        $condiciones = ['TRUE'];
+        $valores = [];
+        if ($filtros['texto'] !== '') {
+            $condiciones[] = '(matricula LIKE ? OR marca LIKE ? OR modelo LIKE ? OR anio = ?)';
+            array_push($valores, "%{$filtros['texto']}%", "%{$filtros['texto']}%", "%{$filtros['texto']}%", ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0);
+        }
+        foreach (['tipos' => 'tipo_carga', 'estados' => 'estado'] as $clave => $columna) {
+            if ($filtros[$clave]) {
+                $condiciones[] = "$columna IN (" . implode(', ', array_fill(0, count($filtros[$clave]), '?')) . ')';
+                array_push($valores, ...$filtros[$clave]);
+            }
+        }
+
+        $consulta = $bd->prepare(
+            "SELECT matricula, tipo_carga AS tipoCarga, estado, capacidad_carga AS capacidadCarga,
+                    capacidad_tripulacion AS capacidadTripulacion, capacidad_combustible AS capacidadCombustible,
+                    marca, modelo, anio, id_ruta_ultima AS idRutaUltima
+             FROM camion
+             WHERE " . implode(' AND ', $condiciones) . formatearOrdenTramo(self::ORDEN_LISTADO, $filtros, 'matricula')
+        );
+        $consulta->execute($valores);
+        return $consulta->fetchAll();
+    }
+
     public static function buscar(PDO $bd, array $filtros): array
     {
         $condiciones = ['1 = 1'];
@@ -57,6 +98,17 @@ class Camion
         );
         $consulta->execute($valores);
         return $consulta->fetchAll();
+    }
+
+    // RF-CAM-03: la baja no borra la fila; un camión en circulación no se da de baja
+    public static function darBaja(PDO $bd, string $matricula, int $idAdmin): bool
+    {
+        $consulta = $bd->prepare(
+            "UPDATE camion SET estado = 'Dado de baja', fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE matricula = ? AND estado NOT IN ('En circulación', 'Dado de baja')"
+        );
+        $consulta->execute([$idAdmin, $matricula]);
+        return $consulta->rowCount() > 0;
     }
 
     // RF-RUT-04: el coordinador deja disponible el camión que quedó "no disponible" al terminar la ruta

@@ -19,10 +19,17 @@ const DATOS_PRUEBA = {
   ],
 };
 
-// tablas de gestión: chip del estado de un usuario o un contenedor y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario, un contenedor o un camión y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
+const CHIP_ESTADO_CAMION = {
+  Disponible: 'resuelto',
+  'En circulación': 'recibido',
+  'No disponible': 'revision',
+  Mantenimiento: 'revision',
+  'Dado de baja': 'baja',
+};
 
 // un punto en Google Maps: se completa con "latitud,longitud"
 const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';

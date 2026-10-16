@@ -481,7 +481,6 @@
 .status-chip-recibido {
   background: rgba(44, 57, 48, 0.08);
   color: var(--pine);
-  border-color: var(--line);
 }
 
 .status-chip-revision {

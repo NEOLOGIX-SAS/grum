@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../scripts/modelos/Camion.php';
 require_once __DIR__ . '/../scripts/sesion.php';
+require_once __DIR__ . '/../scripts/pedido-tabla.php';
+require_once __DIR__ . '/../scripts/modelos/Ruta.php';
 
 // RF-CAM-01: solo el administrador da de alta camiones
 function crearCamion(PDO $bd, int $idAdmin, array $datos): array
@@ -63,7 +65,34 @@ function crearCamion(PDO $bd, int $idAdmin, array $datos): array
     return ['matricula' => $matricula, 'reactivado' => $estadoActual === 'Dado de baja'];
 }
 
-// RF-CAM-02: el administrador filtra por matrícula y estado; el operario solo consulta por matrícula
+// RF-CAM-02: el administrador consulta los camiones de a tramos, por matrícula, marca, modelo o año, tipo de carga y estado
+function listarCamiones(PDO $bd, int $idAdmin, array $filtros): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    if (!esListaPermitida($filtros['tipos'], Camion::TIPOS_CARGA) || !esListaPermitida($filtros['estados'], Camion::ESTADOS)) {
+        responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
+    }
+    $camiones = Camion::listar($bd, validarPedidoTabla($filtros, Camion::ORDEN_LISTADO));
+    return array_map(fn($c) => [...$c, 'rutaUltima' => $c['idRutaUltima'] === null ? null : Ruta::codigo($c['idRutaUltima'])], $camiones);
+}
+
+// RF-CAM-03: solo el administrador da de baja, y no un camión en circulación
+function darBajaCamion(PDO $bd, int $idAdmin, string $matricula): void
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $estado = Camion::estado($bd, $matricula);
+    if ($estado === null) {
+        responderJson(['success' => false, 'message' => 'Camión no encontrado.'], 404);
+    }
+    if ($estado === 'Dado de baja') {
+        responderJson(['success' => false, 'message' => 'El camión ya está dado de baja.'], 409);
+    }
+    if ($estado === 'En circulación' || !Camion::darBaja($bd, $matricula, $idAdmin)) {
+        responderJson(['success' => false, 'message' => 'No se puede dar de baja un camión en circulación.'], 409);
+    }
+}
+
+// RF-CAM-02: todos los camiones, filtrados por matrícula y estado, por ejemplo para elegir el de una ruta nueva
 function buscarCamiones(PDO $bd, int $idUsuario, array $filtros): array
 {
     exigirRol($bd, $idUsuario, 'administrador');

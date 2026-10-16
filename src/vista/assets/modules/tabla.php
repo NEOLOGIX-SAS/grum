@@ -1,7 +1,8 @@
 <?php
-// la página define $tabla = ['id' => id del <tbody>, 'buscador' => texto de ayuda si la tabla se busca, filtra y ordena en la base, 'columnas' => [título => ancho en % u opciones]]; arranca ordenada por ID
+// la página define $tabla = ['id' => id del <tbody>, 'buscador' => texto de ayuda si la tabla se busca, filtra y ordena en la base, 'columnas' => [título => ancho en % u opciones]]; arranca ordenada por la columna 'ordenInicial' (por defecto, ID)
 // opciones de una columna: 'ancho' en %, 'clave' con la que la api la ordena y filtra (con buscador, solo se ordenan las que la tienen), 'opciones' => [valor => texto] para sus checkbox, 'orden' => false si no se ordena
 // con 'selector' => [clave, valor], las opciones van en un desplegable que aparece mientras está marcado ese checkbox de la barra; la opción '' es la que no filtra
+// con 'selector' => true, la columna tiene una sola píldora con su título, que no filtra por sí misma: al marcarla aparece el desplegable con sus opciones
 $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['ancho' => $columna]) + ['clave' => '', 'opciones' => [], 'selector' => null, 'orden' => !isset($tabla['buscador']) || isset($columna['clave'])], $tabla['columnas']);
 ?>
 <?php if (isset($tabla['buscador'])): ?>
@@ -15,8 +16,15 @@ $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['an
       <input type="search" placeholder="<?= $tabla['buscador'] ?>" aria-label="Buscar por <?= $tabla['buscador'] ?>" />
     </div>
     <?php foreach ($columnasTabla as $titulo => $columna): ?>
+      <?php if ($columna['selector'] === true): ?>
+        <!-- el valor vacío de la píldora no filtra: la api descarta los valores vacíos -->
+        <fieldset class="filtro-tabla" data-clave="<?= $columna['clave'] ?>" aria-label="<?= $titulo ?>">
+          <label><input type="checkbox" value="" /><?= $titulo ?></label>
+        </fieldset>
+      <?php endif; ?>
       <?php if ($columna['selector']): ?>
-        <select class="filtro-selector" data-clave="<?= $columna['clave'] ?>" data-depende="<?= $columna['selector'][0] ?>" data-valor="<?= $columna['selector'][1] ?>" aria-label="<?= $titulo ?>" hidden>
+        <?php [$clavePildora, $valorPildora] = $columna['selector'] === true ? [$columna['clave'], ''] : $columna['selector']; ?>
+        <select class="filtro-selector" data-clave="<?= $columna['clave'] ?>" data-depende="<?= $clavePildora ?>" data-valor="<?= $valorPildora ?>" aria-label="<?= $titulo ?>" hidden>
           <?php foreach ($columna['opciones'] as $valor => $texto): ?>
             <option value="<?= htmlspecialchars($valor) ?>"><?= htmlspecialchars($texto) ?></option>
           <?php endforeach; ?>
@@ -43,7 +51,7 @@ $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['an
       <tr>
         <?php foreach ($columnasTabla as $titulo => $columna): ?>
           <?php if ($columna['orden']): ?>
-            <th aria-sort="<?= $titulo === 'ID' ? 'ascending' : 'none' ?>" data-clave="<?= $columna['clave'] ?>"><button type="button" class="tabla-orden"><?= $titulo ?></button></th>
+            <th aria-sort="<?= $titulo === ($tabla['ordenInicial'] ?? 'ID') ? 'ascending' : 'none' ?>" data-clave="<?= $columna['clave'] ?>"><button type="button" class="tabla-orden"><?= $titulo ?></button></th>
           <?php else: ?>
             <th><?= $titulo ?></th>
           <?php endif; ?>
