@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../scripts/modelos/Camion.php';
-require_once __DIR__ . '/../scripts/sesion.php';
-require_once __DIR__ . '/../scripts/pedido-tabla.php';
-require_once __DIR__ . '/../scripts/modelos/Ruta.php';
+require_once __DIR__ . '/../modelos/Camion.php';
+require_once __DIR__ . '/../core/sesion.php';
+require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/../modelos/Ruta.php';
 
 // RF-CAM-01: solo el administrador da de alta camiones
 function crearCamion(PDO $bd, int $idAdmin, array $datos): array

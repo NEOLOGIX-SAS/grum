@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'instalaciones';
-require __DIR__ . '/../../assets/modules/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- instalaciones (RF-INS-01, RF-INS-02) -->
 <div class="view is-active">
@@ -116,9 +116,9 @@ require __DIR__ . '/../../assets/modules/panel.php';
   </div>
   <?php
   $tabla = ['id' => 'tablaInstalaciones', 'columnas' => ['ID' => 6, 'Nombre' => 13, 'Tipo' => 11, 'Estado' => 11, 'Ubicación' => 14, 'Ocupación' => 12, 'Tolerancia' => 8, 'Residuos' => 10, 'Maquinaria' => 6, 'RUT' => 9]];
-  require __DIR__ . '/../../assets/modules/tabla.php';
+  require __DIR__ . '/../../templates/tabla.php';
   ?>
 </div>
 
 <script src="instalaciones.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

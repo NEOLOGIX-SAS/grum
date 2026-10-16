@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/respuesta.php';
-require_once __DIR__ . '/modelos/Usuario.php';
+require_once __DIR__ . '/../modelos/Usuario.php';
 
 // duración de la sesión contada desde el inicio de sesión, en segundos
 const DURACION_SESION_ADMIN = 1800;

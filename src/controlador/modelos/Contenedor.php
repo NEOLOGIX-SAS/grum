@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../pedido-tabla.php';
+require_once __DIR__ . '/../core/pedido-tabla.php';
 
 class Contenedor
 {

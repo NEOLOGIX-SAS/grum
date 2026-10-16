@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../scripts/modelos/Incidencia.php';
-require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
-require_once __DIR__ . '/../scripts/sesion.php';
+require_once __DIR__ . '/../modelos/Incidencia.php';
+require_once __DIR__ . '/../modelos/Contenedor.php';
+require_once __DIR__ . '/../core/sesion.php';
 
 // vecino: solo sus propias incidencias, con el resumen del sistema
 function listarIncidenciasPropias(PDO $bd, int $idUsuario): array

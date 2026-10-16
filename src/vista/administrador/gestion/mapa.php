@@ -2,7 +2,7 @@
 $perfil = 'administrador';
 $vista = 'mapa';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
-require __DIR__ . '/../../assets/modules/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
@@ -74,4 +74,4 @@ require __DIR__ . '/../../assets/modules/panel.php';
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="mapa.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

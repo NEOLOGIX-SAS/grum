@@ -2,8 +2,8 @@
 $perfil = 'administrador';
 $vista = 'contenedores';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
-require __DIR__ . '/../../assets/modules/panel.php';
-require_once __DIR__ . '/../../../controlador/scripts/modelos/Contenedor.php';
+require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 ?>
 <!-- contenedores (RF-CON-01, RF-CON-03, RF-CON-04) -->
 <div class="view is-active">
@@ -30,7 +30,7 @@ require_once __DIR__ . '/../../../controlador/scripts/modelos/Contenedor.php';
         'Gestión' => 11,
       ],
     ];
-    require __DIR__ . '/../../assets/modules/tabla.php';
+    require __DIR__ . '/../../templates/tabla.php';
     ?>
   </div>
 
@@ -55,4 +55,4 @@ require_once __DIR__ . '/../../../controlador/scripts/modelos/Contenedor.php';
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="contenedores.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

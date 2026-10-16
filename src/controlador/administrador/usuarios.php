@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../scripts/modelos/Usuario.php';
-require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
-require_once __DIR__ . '/../scripts/sesion.php';
-require_once __DIR__ . '/../scripts/pedido-tabla.php';
+require_once __DIR__ . '/../modelos/Usuario.php';
+require_once __DIR__ . '/../modelos/Instalacion.php';
+require_once __DIR__ . '/../core/sesion.php';
+require_once __DIR__ . '/../core/pedido-tabla.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
 const ESTADOS_BAJA = ['suspender' => 'Suspendido', 'eliminar' => 'Eliminado', 'reactivar' => 'Activo'];

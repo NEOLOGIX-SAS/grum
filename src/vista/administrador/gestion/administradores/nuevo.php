@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'administradores';
-require __DIR__ . '/../../../assets/modules/panel.php';
+require __DIR__ . '/../../../templates/panel.php';
 ?>
 <!-- RF-ADM-02: alta de administradores -->
 <div class="view is-active">
@@ -15,9 +15,9 @@ require __DIR__ . '/../../../assets/modules/panel.php';
   <?php else: ?>
     <?php
     $altaRol = ['titulo' => 'Datos del nuevo administrador', 'volver' => '../administradores.php', 'rol' => 'administrador'];
-    require __DIR__ . '/../../../assets/modules/alta-rol.php';
+    require __DIR__ . '/../../../templates/alta-rol.php';
     ?>
   <?php endif; ?>
 </div>
 
-<?php require __DIR__ . '/../../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>

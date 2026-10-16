@@ -1,10 +1,10 @@
 <?php
-require_once __DIR__ . '/../../scripts/respuesta.php';
+require_once __DIR__ . '/../../core/respuesta.php';
 exigirMetodo('POST');
-require_once __DIR__ . '/../../scripts/database_connection.php';
-require_once __DIR__ . '/../../scripts/seguridad.php';
-require_once __DIR__ . '/../../scripts/sesion.php';
-require_once __DIR__ . '/../../scripts/modelos/Usuario.php';
+require_once __DIR__ . '/../../core/conexion-bd.php';
+require_once __DIR__ . '/../../core/seguridad.php';
+require_once __DIR__ . '/../../core/sesion.php';
+require_once __DIR__ . '/../../modelos/Usuario.php';
 
 $email = trim($_POST['usr_email'] ?? '');
 $clave = $_POST['usr_pass'] ?? '';

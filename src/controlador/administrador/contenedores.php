@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
-require_once __DIR__ . '/../scripts/modelos/Ruta.php';
-require_once __DIR__ . '/../scripts/sesion.php';
-require_once __DIR__ . '/../scripts/pedido-tabla.php';
+require_once __DIR__ . '/../modelos/Contenedor.php';
+require_once __DIR__ . '/../modelos/Ruta.php';
+require_once __DIR__ . '/../core/sesion.php';
+require_once __DIR__ . '/../core/pedido-tabla.php';
 
 // datos que piden el alta y la modificación: tipo de residuo, estado operativo, ubicación dentro de Montevideo y si es de repuesto
 function validarDatosContenedor(array $datos): array

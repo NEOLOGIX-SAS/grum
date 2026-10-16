@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/../scripts/modelos/Ruta.php';
-require_once __DIR__ . '/../scripts/modelos/Camion.php';
-require_once __DIR__ . '/../scripts/modelos/Contenedor.php';
-require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
-require_once __DIR__ . '/../scripts/sesion.php';
+require_once __DIR__ . '/../modelos/Ruta.php';
+require_once __DIR__ . '/../modelos/Camion.php';
+require_once __DIR__ . '/../modelos/Contenedor.php';
+require_once __DIR__ . '/../modelos/Instalacion.php';
+require_once __DIR__ . '/../core/sesion.php';
 
 // RF-RUT-01: el administrador crea la ruta de recolección; los contenedores llegan en el orden de visita calculado
 function crearRuta(PDO $bd, int $idAdmin, array $datos): array

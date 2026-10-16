@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../controlador/scripts/sesion.php';
+require_once __DIR__ . '/../../controlador/core/sesion.php';
 if (!tieneSesionActiva('vecino')) {
   header('Location: ../inicio/signin.php');
   exit();
@@ -12,7 +12,7 @@ if (!tieneSesionActiva('vecino')) {
 $titulo = 'Mi cuenta';
 $descripcion = 'Gestioná tus datos y reportá incidencias de recolección con GRUM.';
 $estilos = ['assets/styles/global.css', 'assets/styles/dashboard.css', 'vecino/perfil.css'];
-require __DIR__ . '/../assets/modules/cabecera.php';
+require __DIR__ . '/../templates/cabecera.php';
 ?>
 
 <body>

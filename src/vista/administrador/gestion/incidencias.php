@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'incidencias';
-require __DIR__ . '/../../assets/modules/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
@@ -28,4 +28,4 @@ require __DIR__ . '/../../assets/modules/panel.php';
 </div>
 
 <script src="incidencias.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

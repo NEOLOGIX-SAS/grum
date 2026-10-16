@@ -1,8 +1,8 @@
 <?php
 $perfil = 'administrador';
 $vista = 'camiones';
-require __DIR__ . '/../../assets/modules/panel.php';
-require_once __DIR__ . '/../../../controlador/scripts/modelos/Camion.php';
+require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 ?>
 <!-- camiones (RF-CAM-02, RF-CAM-03) -->
 <div class="view is-active">
@@ -29,10 +29,10 @@ require_once __DIR__ . '/../../../controlador/scripts/modelos/Camion.php';
         'Gestión' => 10,
       ],
     ];
-    require __DIR__ . '/../../assets/modules/tabla.php';
+    require __DIR__ . '/../../templates/tabla.php';
     ?>
   </div>
 </div>
 
 <script src="camiones.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../scripts/modelos/Instalacion.php';
-require_once __DIR__ . '/../scripts/sesion.php';
+require_once __DIR__ . '/../modelos/Instalacion.php';
+require_once __DIR__ . '/../core/sesion.php';
 
 // RF-INS-01: solo el administrador registra vertederos y centros de acopio
 function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array

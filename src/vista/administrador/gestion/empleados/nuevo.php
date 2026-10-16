@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'empleados';
-require __DIR__ . '/../../../assets/modules/panel.php';
+require __DIR__ . '/../../../templates/panel.php';
 require_once __DIR__ . '/../../../../controlador/administrador/instalaciones.php';
 
 // RF-OPE-01: un operario nuevo solo va a una instalación que no esté fuera de servicio
@@ -20,8 +20,8 @@ $instalaciones = array_filter(buscarInstalaciones($bd, $usuarioPanel['id_usuario
 
   <?php
   $altaRol = ['titulo' => 'Datos del nuevo empleado', 'volver' => '../empleados.php', 'instalaciones' => array_column($instalaciones, 'nombre', 'id')];
-  require __DIR__ . '/../../../assets/modules/alta-rol.php';
+  require __DIR__ . '/../../../templates/alta-rol.php';
   ?>
 </div>
 
-<?php require __DIR__ . '/../../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>

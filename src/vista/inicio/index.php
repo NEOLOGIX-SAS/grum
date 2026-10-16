@@ -5,7 +5,7 @@
 $titulo = 'Inicio';
 $descripcion = 'GRUM coordina la recolección, clasificación y disposición de los residuos urbanos de Montevideo, barrio por barrio.';
 $estilos = ['assets/styles/global.css', 'inicio/styles.css', 'assets/styles/footer.css'];
-require __DIR__ . '/../assets/modules/cabecera.php';
+require __DIR__ . '/../templates/cabecera.php';
 ?>
 
 <body>
@@ -355,7 +355,7 @@ require __DIR__ . '/../assets/modules/cabecera.php';
 
   </main>
 
-  <?php include __DIR__ . '/../assets/modules/footer.php'; ?>
+  <?php include __DIR__ . '/../templates/footer.php'; ?>
 
   <script src="script.js"></script>
 </body>

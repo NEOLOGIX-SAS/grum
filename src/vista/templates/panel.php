@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../../../controlador/scripts/sesion.php';
-require_once __DIR__ . '/../../../controlador/scripts/database_connection.php';
-require_once __DIR__ . '/../../../controlador/scripts/modelos/Usuario.php';
+require_once __DIR__ . '/../../controlador/core/sesion.php';
+require_once __DIR__ . '/../../controlador/core/conexion-bd.php';
+require_once __DIR__ . '/../../controlador/modelos/Usuario.php';
 
 require_once __DIR__ . '/raiz.php';
 

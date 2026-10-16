@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../../scripts/respuesta.php';
+require_once __DIR__ . '/../../core/respuesta.php';
 exigirMetodo('POST');
-require_once __DIR__ . '/../../scripts/database_connection.php';
-require_once __DIR__ . '/../../scripts/seguridad.php';
+require_once __DIR__ . '/../../core/conexion-bd.php';
+require_once __DIR__ . '/../../core/seguridad.php';
 
 $nombre = trim($_POST['usr_nombre'] ?? '');
 $email = trim($_POST['usr_email'] ?? '');

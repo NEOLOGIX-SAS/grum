@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'camiones';
-require __DIR__ . '/../../assets/modules/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="subtabs" id="fleetSubtabs">
@@ -133,4 +133,4 @@ require __DIR__ . '/../../assets/modules/panel.php';
 </div>
 
 <script src="flota.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

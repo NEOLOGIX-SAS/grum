@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../../scripts/respuesta.php';
+require_once __DIR__ . '/../../core/respuesta.php';
 exigirMetodo('GET');
 header('Cache-Control: public, max-age=60');
-require_once __DIR__ . '/../../scripts/database_connection.php';
+require_once __DIR__ . '/../../core/conexion-bd.php';
 
 try {
     // contenedores desplegados y en funcionamiento: los de repuesto no cuentan

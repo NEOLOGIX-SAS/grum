@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'empleados';
-require __DIR__ . '/../../assets/modules/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/administrador/instalaciones.php';
 
 // RF-OPE-02: una opción por instalación para filtrar a los operarios
@@ -35,10 +35,10 @@ $opcionesInstalacion = ['' => 'Instalación...'] + array_column(buscarInstalacio
         'Gestión' => 11,
       ],
     ];
-    require __DIR__ . '/../../assets/modules/tabla.php';
+    require __DIR__ . '/../../templates/tabla.php';
     ?>
   </div>
 </div>
 
 <script src="empleados.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

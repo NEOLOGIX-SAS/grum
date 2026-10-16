@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'usuarios';
-require __DIR__ . '/../../assets/modules/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
@@ -28,10 +28,10 @@ require __DIR__ . '/../../assets/modules/panel.php';
         'Gestión' => 14,
       ],
     ];
-    require __DIR__ . '/../../assets/modules/tabla.php';
+    require __DIR__ . '/../../templates/tabla.php';
     ?>
   </div>
 </div>
 
 <script src="usuarios.js"></script>
-<?php require __DIR__ . '/../../assets/modules/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

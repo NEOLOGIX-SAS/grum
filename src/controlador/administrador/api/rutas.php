@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../../scripts/respuesta.php';
-require_once __DIR__ . '/../../scripts/database_connection.php';
-require_once __DIR__ . '/../../scripts/sesion.php';
+require_once __DIR__ . '/../../core/respuesta.php';
+require_once __DIR__ . '/../../core/conexion-bd.php';
+require_once __DIR__ . '/../../core/sesion.php';
 require_once __DIR__ . '/../rutas.php';
 
 $idUsuario = requerirSesion('vecino');
