@@ -102,6 +102,7 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
         </aside>
 
         <!-- se cargan antes del contenido para aplicar el modo oscuro y el menú colapsado sin parpadeo -->
+        <script src="<?= $raiz ?>assets/js/api.js"></script>
         <script src="<?= $raiz ?>assets/js/panel.js"></script>
         <?php if (isset($configuracionPanel['script'])): ?>
           <script src="<?= $raiz . $configuracionPanel['script'] ?>"></script>

@@ -64,9 +64,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return elemento;
   };
 
-  fetch('../../controlador/inicio/api/landing.php')
-    .then((respuesta) => (respuesta.ok ? respuesta.json() : Promise.reject(new Error(respuesta.status))))
-    .then((cuerpo) => {
+  // no se espera con await para que el resto de la página quede lista mientras llegan los datos
+  async function mostrarDatosInicio() {
+    try {
+      const respuesta = await fetch('../../controlador/inicio/api/landing.php');
+      if (!respuesta.ok) throw new Error(respuesta.status);
+      const cuerpo = await respuesta.json();
       const datos = cuerpo.data;
       ponerCifra('contenedores', formatoNum.format(datos.contenedores.funcionales));
       ponerCifra('dias', datos.recoleccion.diasPorSemana);
@@ -87,10 +90,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!chipsTipos.children.length) chipsTipos.textContent = 'Todavía no hay contenedores en funcionamiento.';
       if (!cronograma.children.length) cronograma.textContent = 'Todavía no hay recolecciones programadas.';
-    })
-    .catch(() => {
+    } catch (error) {
       chipsTipos.textContent = cronograma.textContent = 'No pudimos cargar los datos en este momento.';
-    });
+    }
+  }
+  mostrarDatosInicio();
 
   // formulario de contacto, todavía sin backend
   const form = document.getElementById('contactForm');

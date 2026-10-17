@@ -6,7 +6,6 @@
     clave: '../../controlador/administrador/api/usuarios.php?accion=clave',
     incidencias: '../../controlador/administrador/api/incidencias.php',
   };
-  const URL_LOGIN = '../inicio/signin.php';
 
   // estados de la incidencia: clase del chip y paso de la barra de avance
   const CLASE_ESTADO = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
@@ -14,25 +13,6 @@
 
   let datosPerfil = {};
   let listaIncidencias = [];
-
-  async function llamarApi(url, opciones) {
-    const respuesta = await fetch(url, opciones);
-    const cuerpo = await respuesta.json().catch(() => ({}));
-    if (respuesta.status === 401) {
-      window.location.href = URL_LOGIN;
-    }
-    if (!respuesta.ok || cuerpo.success === false) {
-      throw new Error(cuerpo.message || 'Error de red');
-    }
-    return cuerpo.data;
-  }
-
-  const enviarJson = (url, datos) =>
-    llamarApi(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(datos),
-    });
 
   // utilidades
   const obtenerIniciales = (nombre) =>
@@ -119,7 +99,7 @@
       e.preventDefault();
 
       try {
-        datosPerfil = await enviarJson(API.perfil, {
+        datosPerfil = await enviarJson(API.perfil, 'POST', {
           nombre: document.getElementById('p-nombre').value.trim(),
           email: document.getElementById('p-email').value.trim(),
         });
@@ -153,7 +133,7 @@
       }
 
       try {
-        await enviarJson(API.clave, { actual, nueva, confirmar });
+        await enviarJson(API.clave, 'POST', { actual, nueva, confirmar });
         form.reset();
         mostrarExito(exito);
       } catch (error) {
@@ -231,7 +211,7 @@
       e.preventDefault();
 
       try {
-        await enviarJson(API.incidencias, {
+        await enviarJson(API.incidencias, 'POST', {
           motivo: document.getElementById('i-motivo').value,
           idContenedor: document.getElementById('i-contenedor').value,
           descripcion: document.getElementById('i-descripcion').value.trim(),

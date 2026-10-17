@@ -227,6 +227,7 @@ require __DIR__ . '/../templates/cabecera.php';
     </div>
   </footer>
 
+  <script src="../assets/js/api.js"></script>
   <script src="perfil.js"></script>
 </body>
 

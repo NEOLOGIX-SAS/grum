@@ -1,8 +1,7 @@
 'use strict';
 
-// las rutas se resuelven desde este archivo, así sirven igual para cualquier página del panel, esté en la carpeta que esté
+// la ruta se resuelve desde este archivo, así sirve igual para cualquier página del panel, esté en la carpeta que esté
 const URL_APIS = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
-const URL_LOGIN = new URL('../../inicio/signin.php', document.currentScript.src).href;
 
 // color de cada tipo de residuo en los mapas (RF-MAP-01)
 const COLOR_RESIDUO = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
@@ -19,25 +18,6 @@ function escaparHtml(texto) {
   elemento.textContent = texto;
   return elemento.innerHTML;
 }
-
-async function llamarApi(url, opciones) {
-  const respuesta = await fetch(url, opciones);
-  const cuerpo = await respuesta.json().catch(() => ({}));
-  if (respuesta.status === 401) {
-    window.location.href = URL_LOGIN;
-  }
-  if (!respuesta.ok || cuerpo.success === false) {
-    throw new Error(cuerpo.message || 'Error de red');
-  }
-  return cuerpo.data;
-}
-
-const enviarJson = (url, metodo, datos) =>
-  llamarApi(url, {
-    method: metodo,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(datos),
-  });
 
 // filas que pide de una vez una tabla con buscador; el servidor no entrega más que esto por pedido
 const FILAS_POR_PEDIDO = 100;
