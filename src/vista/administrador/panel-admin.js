@@ -31,6 +31,20 @@ const CHIP_ESTADO_CAMION = {
   'Dado de baja': 'baja',
 };
 
+// RF-CON-05: confirmación de la eliminación de un contenedor, la misma desde la tabla y desde su consulta
+const confirmarEliminarContenedor = (id) =>
+  confirmar(
+    { titulo: 'Eliminar contenedor', boton: 'Eliminar', peligro: true },
+    `El contenedor ${id} pasa a estado Eliminado y deja de mostrarse en el sistema.`
+  );
+
+// RF-CAM-03: confirmación de la baja de un camión, la misma desde la tabla y desde su consulta
+const confirmarBajaCamion = (matricula) =>
+  confirmar(
+    { titulo: 'Dar de baja camión', boton: 'Dar de baja', peligro: true },
+    `El camión ${matricula} pasa a estado "Dado de baja". Para volver a usarlo, se da de alta otra vez con la misma matrícula.`
+  );
+
 // un punto en Google Maps: se completa con "latitud,longitud"
 const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
 

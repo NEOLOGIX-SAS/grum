@@ -13,6 +13,21 @@
 
   const formatearMedida = (valor, unidad) => (valor === null ? null : `${Number(valor).toLocaleString('es-UY')} ${unidad}`);
 
+  // RF-CAM-03: la baja no saca al camión de la consulta; los datos se vuelven a pedir para mostrar su estado nuevo
+  async function darBajaCamion(c) {
+    if (!(await confirmarBajaCamion(c.matricula))) return;
+    try {
+      await enviarJson(`${API_CAMIONES}?accion=baja`, 'POST', { matricula: c.matricula });
+    } catch (error) {
+      alert('No se pudo dar de baja el camión: ' + error.message);
+      return;
+    }
+    elegir('btnModificar').remove();
+    elegir('btnDarBaja').remove();
+    mostrarAvisoExito(`Camión ${c.matricula} dado de baja.`);
+    cargarCamion();
+  }
+
   function mostrar(c) {
     llenarDatos('datosNecesarios', [
       ['Matrícula', c.matricula],
@@ -35,17 +50,24 @@
       ['Última modificación', c.fechaModificacion ? `${c.fechaModificacion} por ${escaparHtml(c.modificador)} (#${c.idModificador})` : 'Sin modificaciones'],
     ]);
 
-    // igual que en la tabla: un camión en circulación o dado de baja no se modifica (RF-CAM-02, RF-CAM-03)
+    // igual que en la tabla: un camión en circulación o dado de baja no se modifica ni se da de baja (RF-CAM-02, RF-CAM-03)
     if (c.estado !== 'En circulación' && c.estado !== 'Dado de baja') {
-      elegir('accionesDetalle').insertAdjacentHTML('afterbegin', `<a href="modificar.php?matricula=${c.matricula}" class="btn btn-accent">Modificar</a>`);
+      elegir('accionesDetalle').insertAdjacentHTML(
+        'afterbegin',
+        `<a href="modificar.php?matricula=${c.matricula}" class="btn btn-accent" id="btnModificar">Modificar</a>` +
+          '<button type="button" class="btn btn-peligro" id="btnDarBaja">Dar de baja</button>'
+      );
+      elegir('btnDarBaja').addEventListener('click', () => darBajaCamion(c));
     }
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
+  async function cargarCamion() {
     try {
       mostrar(await llamarApi(`${API_CAMIONES}?accion=detalle&matricula=${encodeURIComponent(vista.dataset.matricula)}`));
     } catch (error) {
       elegir('detalleAviso').textContent = error.message;
     }
-  });
+  }
+
+  document.addEventListener('DOMContentLoaded', cargarCamion);
 })();

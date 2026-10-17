@@ -8,13 +8,6 @@
   // vacía en el alta; en la modificación, la del camión que se modifica
   const matricula = form.dataset.matricula;
 
-  function mostrarConfirmacion(texto) {
-    const exito = elegir('camExito');
-    elegir('camExitoTexto').textContent = texto;
-    exito.classList.add('is-visible');
-    exito.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
   function bloquear(mensaje) {
     elegir('camAviso').textContent = mensaje;
     form.hidden = true;
@@ -56,8 +49,6 @@
   }
 
   function iniciarFormulario() {
-    elegir('camExitoCerrar').addEventListener('click', () => elegir('camExito').classList.remove('is-visible'));
-
     // la matrícula se escribe como se guarda: en mayúsculas y sin espacios ni guiones
     const inputMatricula = elegir('camMatricula');
     inputMatricula.addEventListener('input', () => {
@@ -75,7 +66,7 @@
       try {
         if (matricula) {
           await enviarJson(`${API_CAMIONES}?accion=modificar`, 'POST', { matricula, estado: elegir('camEstado').value, ...opcionales });
-          mostrarConfirmacion(`Camión ${matricula} modificado.`);
+          mostrarAvisoExito(`Camión ${matricula} modificado.`);
           return;
         }
         const datos = {
@@ -87,7 +78,7 @@
         };
         if (!(await puedeRegistrar(datos.matricula))) return;
         const resultado = await enviarJson(API_CAMIONES, 'POST', datos);
-        mostrarConfirmacion(`Camión ${resultado.matricula} ${resultado.reactivado ? 'reactivado' : 'creado'}.`);
+        mostrarAvisoExito(`Camión ${resultado.matricula} ${resultado.reactivado ? 'reactivado' : 'creado'}.`);
         form.reset();
       } catch (error) {
         alert(`No se pudo ${matricula ? 'modificar' : 'registrar'} el camión: ${error.message}`);

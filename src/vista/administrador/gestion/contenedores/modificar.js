@@ -37,13 +37,6 @@
     marca = null;
   }
 
-  function mostrarConfirmacion(texto) {
-    const exito = elegir('contExito');
-    elegir('contExitoTexto').textContent = texto;
-    exito.classList.add('is-visible');
-    exito.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
   function iniciarMapa() {
     const elementoMapa = elegir('contMapa');
     const limites = L.latLngBounds(JSON.parse(elementoMapa.dataset.limites));
@@ -92,8 +85,6 @@
   }
 
   function iniciarFormulario() {
-    elegir('contExitoCerrar').addEventListener('click', () => elegir('contExito').classList.remove('is-visible'));
-
     // RF-CON-02: al desmarcar "repuesto" hay que elegir la nueva ubicación; al volver a marcarlo vuelve la guardada
     elegir('contRepuesto').addEventListener('change', (evento) => {
       if (!guardado?.esRepuesto) return;
@@ -119,11 +110,11 @@
         if (idContenedor) {
           await enviarJson(`${API_CONTENEDORES}?accion=modificar`, 'POST', { ...datos, idContenedor });
           guardado = { ...guardado, ...datos };
-          mostrarConfirmacion(`Contenedor ${idContenedor} modificado.`);
+          mostrarAvisoExito(`Contenedor ${idContenedor} modificado.`);
           return;
         }
         const resultado = await enviarJson(API_CONTENEDORES, 'POST', { ...datos, capacidad: elegir('contCapacidad').value });
-        mostrarConfirmacion(`Contenedor creado con ID ${resultado.id}.`);
+        mostrarAvisoExito(`Contenedor creado con ID ${resultado.id}.`);
         form.reset();
         mostrarUbicacion('', '');
       } catch (error) {

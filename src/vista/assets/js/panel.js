@@ -13,6 +13,18 @@ function mostrarExito(elemento) {
   elemento.temporizadorOcultar = window.setTimeout(() => elemento.classList.remove('is-visible'), 3200);
 }
 
+// cartel de templates/aviso-exito.php: queda a la vista hasta que se cierra con su cruz
+function mostrarAvisoExito(texto) {
+  const aviso = document.getElementById('avisoExito');
+  document.getElementById('avisoExitoTexto').textContent = texto;
+  aviso.classList.add('is-visible');
+  aviso.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.addEventListener('click', (evento) => {
+  evento.target.closest('.aviso-cerrar')?.closest('.aviso-cerrable')?.classList.remove('is-visible');
+});
+
 function escaparHtml(texto) {
   const elemento = document.createElement('div');
   elemento.textContent = texto;

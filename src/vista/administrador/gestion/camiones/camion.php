@@ -14,6 +14,8 @@ require __DIR__ . '/../../../templates/panel.php';
       <a href="../camiones.php" class="btn btn-ghost">Volver a camiones</a>
     </div>
   </div>
+
+  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
   <div class="card-form">
     <dl class="datos" id="datosNecesarios"></dl>

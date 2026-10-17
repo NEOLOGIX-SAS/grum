@@ -15,35 +15,40 @@ require __DIR__ . '/../../../templates/panel.php';
       <a href="../contenedores.php" class="btn btn-ghost">Volver a contenedores</a>
     </div>
   </div>
+  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
-  <div class="card-form">
-    <dl class="datos" id="datosContenedor"></dl>
-  </div>
 
-  <div class="bloque-titulo">
-    <h2>Ubicación</h2>
-    <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
-  </div>
-  <div class="card-form ubicacion-detalle">
-    <div class="mapa" id="mapaContenedor"></div>
-    <dl class="datos" id="datosUbicacion"></dl>
-  </div>
+  <!-- RF-CON-05: al eliminar el contenedor, sus datos dejan de mostrarse -->
+  <div id="contenidoDetalle">
+    <div class="card-form">
+      <dl class="datos" id="datosContenedor"></dl>
+    </div>
 
-  <div class="bloque-titulo">
-    <h2>Rutas asociadas</h2>
-  </div>
-  <div class="card-form">
-    <?php
-    $tabla = ['id' => 'tablaRutas', 'columnas' => ['Ruta' => 18, 'Tipo' => 26, 'Tipo de residuo' => 18, 'Parada' => 14, 'Inicio' => 24]];
-    require __DIR__ . '/../../../templates/tabla.php';
-    ?>
-  </div>
+    <div class="bloque-titulo">
+      <h2>Ubicación</h2>
+      <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
+    </div>
+    <div class="card-form ubicacion-detalle">
+      <div class="mapa" id="mapaContenedor"></div>
+      <dl class="datos" id="datosUbicacion"></dl>
+    </div>
 
-  <div class="bloque-titulo">
-    <h2>Registro de cambios</h2>
-  </div>
-  <div class="card-form">
-    <dl class="datos" id="datosCambios"></dl>
+    <div class="bloque-titulo">
+      <h2>Rutas asociadas</h2>
+    </div>
+    <div class="card-form">
+      <?php
+      $tabla = ['id' => 'tablaRutas', 'columnas' => ['Ruta' => 18, 'Tipo' => 26, 'Tipo de residuo' => 18, 'Parada' => 14, 'Inicio' => 24]];
+      require __DIR__ . '/../../../templates/tabla.php';
+      ?>
+    </div>
+
+    <div class="bloque-titulo">
+      <h2>Registro de cambios</h2>
+    </div>
+    <div class="card-form">
+      <dl class="datos" id="datosCambios"></dl>
+    </div>
   </div>
 </div>
 

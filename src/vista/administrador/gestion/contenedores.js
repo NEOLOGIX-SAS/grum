@@ -31,9 +31,7 @@
   ];
 
   async function eliminarContenedor(c) {
-    const confirmacion = { titulo: 'Eliminar contenedor', boton: 'Eliminar', peligro: true };
-    const mensaje = `El contenedor ${c.id} pasa a estado Eliminado y deja de mostrarse en el sistema.`;
-    if (!(await confirmar(confirmacion, mensaje))) return;
+    if (!(await confirmarEliminarContenedor(c.id))) return;
     try {
       await enviarJson(`${API_CONTENEDORES}?accion=eliminar`, 'POST', { idContenedor: c.id });
       recargarTabla('tablaContenedores');

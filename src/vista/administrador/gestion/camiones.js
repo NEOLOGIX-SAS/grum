@@ -35,9 +35,7 @@
   ];
 
   async function darBajaCamion(matricula) {
-    const confirmacion = { titulo: 'Dar de baja camión', boton: 'Dar de baja', peligro: true };
-    const mensaje = `El camión ${matricula} pasa a estado "Dado de baja". Para volver a usarlo, se da de alta otra vez con la misma matrícula.`;
-    if (!(await confirmar(confirmacion, mensaje))) return;
+    if (!(await confirmarBajaCamion(matricula))) return;
     try {
       await enviarJson(`${API_CAMIONES}?accion=baja`, 'POST', { matricula });
       recargarTabla('tablaCamiones');

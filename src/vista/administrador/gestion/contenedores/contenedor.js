@@ -52,7 +52,27 @@
       ['Última modificación', c.fechaModificacion ? `${c.fechaModificacion} por ${escaparHtml(c.modificador)} (#${c.idModificador})` : 'Sin modificaciones'],
     ]);
 
-    elegir('accionesDetalle').insertAdjacentHTML('afterbegin', `<a href="modificar.php?id=${c.id}" class="btn btn-accent">Modificar</a>`);
+    elegir('accionesDetalle').insertAdjacentHTML(
+      'afterbegin',
+      `<a href="modificar.php?id=${c.id}" class="btn btn-accent" id="btnModificar">Modificar</a>` +
+        '<button type="button" class="btn btn-peligro" id="btnEliminar">Eliminar</button>'
+    );
+    elegir('btnEliminar').addEventListener('click', () => eliminarContenedor(c));
+  }
+
+  // RF-CON-05: el contenedor eliminado no se muestra más, así que la página se queda con el aviso y el botón para volver
+  async function eliminarContenedor(c) {
+    if (!(await confirmarEliminarContenedor(c.id))) return;
+    try {
+      await enviarJson(`${API_CONTENEDORES}?accion=eliminar`, 'POST', { idContenedor: c.id });
+    } catch (error) {
+      alert('No se pudo eliminar el contenedor: ' + error.message);
+      return;
+    }
+    elegir('btnModificar').remove();
+    elegir('btnEliminar').remove();
+    elegir('contenidoDetalle').hidden = true;
+    mostrarAvisoExito(`Contenedor ${c.id} eliminado.`);
   }
 
   document.addEventListener('DOMContentLoaded', async () => {

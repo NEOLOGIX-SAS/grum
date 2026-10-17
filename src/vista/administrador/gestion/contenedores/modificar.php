@@ -16,18 +16,7 @@ require_once __DIR__ . '/../../../../controlador/modelos/Contenedor.php';
     <a href="../contenedores.php" class="btn btn-ghost">Volver a contenedores</a>
   </div>
 
-  <div class="form-success aviso-cerrable" id="contExito" role="status">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8 12.5 2.8 2.8L16 10" />
-    </svg>
-    <span id="contExitoTexto"></span>
-    <button type="button" class="aviso-cerrar" id="contExitoCerrar" aria-label="Cerrar aviso" title="Cerrar aviso">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18" />
-      </svg>
-    </button>
-  </div>
+  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="contCarga"></p>
 
   <form class="card-form" id="formContenedor" data-id="<?= $idContenedor ?? '' ?>">
