@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
+require_once __DIR__ . '/../core/pedido-tabla.php';
 
 // RF-INS-01: solo el administrador registra vertederos y centros de acopio
 function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
@@ -67,6 +68,23 @@ function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
         responderJson(['success' => false, 'message' => 'No se pudo registrar la instalación.'], 500);
     }
     return ['id' => $id, 'estado' => $estado];
+}
+
+// RF-INS-02, RF-INS-03: el administrador consulta las instalaciones de a tramos, con su porcentaje de ocupación y si llegaron al aviso o al 100%
+function listarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $permitidos = ['tipos' => Instalacion::TIPOS, 'estados' => Instalacion::ESTADOS, 'residuos' => Instalacion::TIPOS_RESIDUO];
+    foreach ($permitidos as $clave => $valores) {
+        if (!esListaPermitida($filtros[$clave], $valores)) {
+            responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
+        }
+    }
+    return array_map(function ($i) {
+        $porcentaje = (int) floor((float) $i['capacidadOcupada'] / (float) $i['capacidadTotal'] * 100);
+        $nivel = $porcentaje >= 100 ? 'llena' : ($porcentaje >= PORCENTAJE_ADVERTENCIA ? 'advertencia' : null);
+        return [...$i, 'porcentaje' => $porcentaje, 'nivelCapacidad' => $nivel];
+    }, Instalacion::listar($bd, validarPedidoTabla($filtros, Instalacion::ORDEN_LISTADO)));
 }
 
 function buscarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array

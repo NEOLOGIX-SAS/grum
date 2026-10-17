@@ -1,9 +1,23 @@
 <?php
+require_once __DIR__ . '/../core/pedido-tabla.php';
+
 class Instalacion
 {
     public const TIPOS = ['Vertedero', 'Centro de acopio'];
     public const TIPOS_RESIDUO = ['Orgánico', 'Reciclable', 'Mezclado'];
     public const ESTADOS = ['Activa', 'Cerrado por capacidad', 'Fuera de servicio'];
+
+    // columnas por las que se puede ordenar el listado de instalaciones
+    public const ORDEN_LISTADO = [
+        'id' => 'i.id_instalacion',
+        'nombre' => 'i.nombre',
+        'tipo' => 'i.tipo',
+        'estado' => 'i.estado_operativo',
+        'residuo' => 'tiposResiduo',
+        'total' => 'i.capacidad_total',
+        'ocupada' => 'i.capacidad_ocupada',
+        'maquinaria' => 'maquinaria',
+    ];
 
     public static function existeActiva(PDO $bd, int $id): bool
     {
@@ -43,6 +57,41 @@ class Instalacion
             $bd->rollBack();
             throw $e;
         }
+    }
+
+    // RF-INS-02: instalaciones por ID o nombre, por tipos, estados y tipos de residuo; devuelve el tramo pedido y una fila de más, que avisa que quedan otras
+    public static function listar(PDO $bd, array $filtros): array
+    {
+        $condiciones = ['i.fecha_baja IS NULL'];
+        $valores = [];
+        if ($filtros['texto'] !== '') {
+            $condiciones[] = '(i.id_instalacion = ? OR i.nombre LIKE ?)';
+            array_push($valores, ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0, "%{$filtros['texto']}%");
+        }
+        foreach (['tipos' => 'i.tipo', 'estados' => 'i.estado_operativo'] as $clave => $columna) {
+            if ($filtros[$clave]) {
+                $condiciones[] = "$columna IN (" . implode(', ', array_fill(0, count($filtros[$clave]), '?')) . ')';
+                array_push($valores, ...$filtros[$clave]);
+            }
+        }
+        if ($filtros['residuos']) {
+            $condiciones[] = 'EXISTS (SELECT 1 FROM instalacion_tipo_residuo r WHERE r.id_instalacion = i.id_instalacion AND r.tipo_residuo IN ('
+                . implode(', ', array_fill(0, count($filtros['residuos']), '?')) . '))';
+            array_push($valores, ...$filtros['residuos']);
+        }
+
+        $consulta = $bd->prepare(
+            "SELECT i.id_instalacion AS id, i.nombre, i.tipo, i.estado_operativo AS estado,
+                    i.capacidad_total AS capacidadTotal, i.capacidad_ocupada AS capacidadOcupada,
+                    (SELECT GROUP_CONCAT(r.tipo_residuo ORDER BY r.tipo_residuo SEPARATOR ', ')
+                       FROM instalacion_tipo_residuo r WHERE r.id_instalacion = i.id_instalacion) AS tiposResiduo,
+                    (SELECT COALESCE(SUM(m.cantidad), 0)
+                       FROM instalacion_maquinaria m WHERE m.id_instalacion = i.id_instalacion) AS maquinaria
+             FROM instalacion i
+             WHERE " . implode(' AND ', $condiciones) . formatearOrdenTramo(self::ORDEN_LISTADO, $filtros, 'i.id_instalacion')
+        );
+        $consulta->execute($valores);
+        return array_map(fn($f) => [...$f, 'maquinaria' => (int) $f['maquinaria']], $consulta->fetchAll());
     }
 
     // RF-INS-02: filtros por ID, estado operativo, tipo, nombre y tipo de residuo

@@ -27,6 +27,15 @@ switch ($accion) {
     case 'consulta':
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => listarInstalacionesCuadrillero($bd, $idUsuario)]);
+
+    // la tabla de instalaciones pide de a tramos; el mapa y los formularios de operarios las piden a todas con un GET sin acción
+    case 'listar':
+        exigirMetodo('GET');
+        $filtros = [
+            'texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'estados' => listarValoresFiltro('estado'),
+            'residuos' => listarValoresFiltro('residuo'),
+        ] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarInstalaciones($bd, $idUsuario, $filtros)]);
 }
 
 exigirMetodo('GET', 'POST');

@@ -19,7 +19,7 @@ const DATOS_PRUEBA = {
   ],
 };
 
-// tablas de gestión: chip del estado de un usuario, un contenedor o un camión y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario, un contenedor, un camión o una instalación y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
@@ -30,6 +30,7 @@ const CHIP_ESTADO_CAMION = {
   Mantenimiento: 'revision',
   'Dado de baja': 'baja',
 };
+const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
 
 // RF-CON-05: confirmación de la eliminación de un contenedor, la misma desde la tabla y desde su consulta
 const confirmarEliminarContenedor = (id) =>

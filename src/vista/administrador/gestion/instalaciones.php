@@ -2,122 +2,35 @@
 $perfil = 'administrador';
 $vista = 'instalaciones';
 require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
 ?>
-<!-- instalaciones (RF-INS-01, RF-INS-02) -->
+<!-- instalaciones (RF-INS-02, RF-INS-03) -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Alta</h2>
+    <h2>Buscar instalaciones</h2>
+    <a href="instalaciones/modificar.php" class="btn btn-accent">Nueva instalación</a>
   </div>
 
-  <form class="card-form" id="formInstalacion">
-    <div class="form-row">
-      <div class="field">
-        <label for="insTipo">Tipo de instalación</label>
-        <select id="insTipo" required>
-          <option value="Vertedero">Vertedero</option>
-          <option value="Centro de acopio">Centro de acopio</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="insNombre">Nombre</label>
-        <input type="text" id="insNombre" maxlength="100" required />
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="field">
-        <label for="insLatitud">Latitud</label>
-        <input type="number" id="insLatitud" step="any" min="-90" max="90" placeholder="Ej: -34.8127" required />
-      </div>
-      <div class="field">
-        <label for="insLongitud">Longitud</label>
-        <input type="number" id="insLongitud" step="any" min="-180" max="180" placeholder="Ej: -56.2305" required />
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="field">
-        <label for="insCapTotal">Capacidad total</label>
-        <input type="number" id="insCapTotal" step="0.01" min="0.01" required />
-      </div>
-      <div class="field">
-        <label for="insCapOcupada">Capacidad ocupada</label>
-        <input type="number" id="insCapOcupada" step="0.01" min="0" value="0" required />
-      </div>
-      <div class="field">
-        <label for="insTolerancia">Tolerancia de capacidad</label>
-        <input type="number" id="insTolerancia" step="0.01" min="0" required />
-      </div>
-    </div>
-    <div class="field">
-      <label>Tipos de residuo que acepta</label>
-      <label><input type="checkbox" name="insResiduo" value="Orgánico" /> Orgánico</label>
-      <label><input type="checkbox" name="insResiduo" value="Reciclable" /> Reciclable</label>
-      <label><input type="checkbox" name="insResiduo" value="Mezclado" /> Mezclado</label>
-    </div>
-    <div class="form-row">
-      <div class="field">
-        <label for="insRazon">Razón social (opcional)</label>
-        <input type="text" id="insRazon" maxlength="150" />
-      </div>
-      <div class="field">
-        <label for="insRut">RUT (opcional)</label>
-        <input type="text" id="insRut" inputmode="numeric" maxlength="15" placeholder="12 dígitos" />
-      </div>
-    </div>
-    <button type="submit" class="btn btn-accent">Dar de alta instalación</button>
-    <div class="form-success" id="insExito"></div>
-  </form>
-
-  <div class="bloque-titulo">
-    <h2>Búsqueda</h2>
+  <div class="card-form tarjeta-consulta">
+    <?php
+    $tabla = [
+      'id' => 'tablaInstalaciones',
+      'buscador' => 'ID o nombre',
+      'columnas' => [
+        'ID' => ['ancho' => 6, 'clave' => 'id'],
+        'Nombre' => ['ancho' => 20, 'clave' => 'nombre'],
+        'Tipo' => ['ancho' => 10, 'clave' => 'tipo', 'opciones' => array_combine(Instalacion::TIPOS, Instalacion::TIPOS), 'selector' => true],
+        'Estado' => ['ancho' => 13, 'clave' => 'estado', 'opciones' => array_combine(Instalacion::ESTADOS, Instalacion::ESTADOS)],
+        'Residuos' => ['ancho' => 15, 'clave' => 'residuo', 'opciones' => array_combine(Instalacion::TIPOS_RESIDUO, Instalacion::TIPOS_RESIDUO), 'selector' => true],
+        'Capacidad' => ['ancho' => 11, 'clave' => 'total'],
+        'Ocupación' => ['ancho' => 13, 'clave' => 'ocupada'],
+        'Maquinaria' => ['ancho' => 7, 'clave' => 'maquinaria'],
+        'Gestión' => 5,
+      ],
+    ];
+    require __DIR__ . '/../../templates/tabla.php';
+    ?>
   </div>
-
-  <form class="card-form" id="formFiltroInstalacion">
-    <div class="form-row form-row-filtro">
-      <div class="field">
-        <label for="filtroInsId">ID</label>
-        <input type="number" id="filtroInsId" min="1" />
-      </div>
-      <div class="field">
-        <label for="filtroInsNombre">Nombre</label>
-        <input type="text" id="filtroInsNombre" />
-      </div>
-      <div class="field">
-        <label for="filtroInsTipo">Tipo</label>
-        <select id="filtroInsTipo">
-          <option value="">Todos</option>
-          <option value="Vertedero">Vertedero</option>
-          <option value="Centro de acopio">Centro de acopio</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtroInsEstado">Estado operativo</label>
-        <select id="filtroInsEstado">
-          <option value="">Todos</option>
-          <option value="Activa">Activa</option>
-          <option value="Cerrado por capacidad">Cerrado por capacidad</option>
-          <option value="Fuera de servicio">Fuera de servicio</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtroInsResiduo">Tipo de residuo</label>
-        <select id="filtroInsResiduo">
-          <option value="">Todos</option>
-          <option value="Orgánico">Orgánico</option>
-          <option value="Reciclable">Reciclable</option>
-          <option value="Mezclado">Mezclado</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-accent">Buscar</button>
-    </div>
-  </form>
-
-  <div class="bloque-titulo">
-    <h2>Consulta</h2>
-  </div>
-  <?php
-  $tabla = ['id' => 'tablaInstalaciones', 'columnas' => ['ID' => 6, 'Nombre' => 13, 'Tipo' => 11, 'Estado' => 11, 'Ubicación' => 14, 'Ocupación' => 12, 'Tolerancia' => 8, 'Residuos' => 10, 'Maquinaria' => 6, 'RUT' => 9]];
-  require __DIR__ . '/../../templates/tabla.php';
-  ?>
 </div>
 
 <script src="instalaciones.js"></script>
