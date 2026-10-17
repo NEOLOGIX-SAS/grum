@@ -1,0 +1,51 @@
+(function () {
+  'use strict';
+
+  const API_CAMIONES = `${URL_APIS}camiones.php`;
+  const elegir = (id) => document.getElementById(id);
+  const vista = elegir('detalleCamion');
+  const SIN_DATOS = 'Sin datos';
+
+  // cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
+  function llenarDatos(id, pares) {
+    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
+  }
+
+  const formatearMedida = (valor, unidad) => (valor === null ? null : `${Number(valor).toLocaleString('es-UY')} ${unidad}`);
+
+  function mostrar(c) {
+    llenarDatos('datosNecesarios', [
+      ['Matrícula', c.matricula],
+      ['Estado', `<span class="status-chip status-chip-${CHIP_ESTADO_CAMION[c.estado]}">${escaparHtml(c.estado)}</span>`],
+      ['Tipo de carga', escaparHtml(c.tipoCarga)],
+      ['Capacidad de carga', formatearMedida(c.capacidadCarga, 'kg')],
+      ['Capacidad de tripulación', `${c.capacidadTripulacion} personas`],
+      ['Fecha de alta', c.fechaAlta],
+      ['Última ruta', c.rutaUltima ?? 'Todavía no salió en ninguna ruta'],
+    ]);
+
+    llenarDatos('datosOpcionales', [
+      ['Marca', c.marca && escaparHtml(c.marca)],
+      ['Modelo', c.modelo && escaparHtml(c.modelo)],
+      ['Año', c.anio],
+      ['Capacidad de combustible', formatearMedida(c.capacidadCombustible, 'litros')],
+    ]);
+
+    llenarDatos('datosCambios', [
+      ['Última modificación', c.fechaModificacion ? `${c.fechaModificacion} por ${escaparHtml(c.modificador)} (#${c.idModificador})` : 'Sin modificaciones'],
+    ]);
+
+    // igual que en la tabla: un camión en circulación o dado de baja no se modifica (RF-CAM-02, RF-CAM-03)
+    if (c.estado !== 'En circulación' && c.estado !== 'Dado de baja') {
+      elegir('accionesDetalle').insertAdjacentHTML('afterbegin', `<a href="modificar.php?matricula=${c.matricula}" class="btn btn-accent">Modificar</a>`);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      mostrar(await llamarApi(`${API_CAMIONES}?accion=detalle&matricula=${encodeURIComponent(vista.dataset.matricula)}`));
+    } catch (error) {
+      elegir('detalleAviso').textContent = error.message;
+    }
+  });
+})();

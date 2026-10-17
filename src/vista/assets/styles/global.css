@@ -432,6 +432,17 @@ button {
   box-shadow: 0 0 0 3px rgba(44, 57, 48, 0.12);
 }
 
+/* un campo bloqueado se ve apagado: muestra el dato pero no se puede cambiar; igual en inputs, desplegables y textos largos, en cualquier navegador */
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  border-color: var(--line);
+  background: rgba(44, 57, 48, 0.06);
+  color: var(--moss);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 .form-note {
   font-size: 0.8rem;
   color: var(--moss);

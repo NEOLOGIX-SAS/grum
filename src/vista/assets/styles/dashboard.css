@@ -550,6 +550,14 @@ body.dark-mode .card-form textarea {
 
 body.dark-mode .card-form input::placeholder { color: #999; }
 
+body.dark-mode .field input:disabled,
+body.dark-mode .field select:disabled,
+body.dark-mode .field textarea:disabled {
+  border-color: #2c2c2c;
+  background-color: #161816;
+  color: #7d847f;
+}
+
 body.dark-mode .status-chip-recibido {
   background: rgba(255, 255, 255, 0.08);
 }

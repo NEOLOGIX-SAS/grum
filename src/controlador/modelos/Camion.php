@@ -5,6 +5,8 @@ class Camion
 {
     public const TIPOS_CARGA = ['Lateral', 'Trasera', 'Frontal'];
     public const ESTADOS = ['Disponible', 'En circulación', 'No disponible', 'Mantenimiento', 'Dado de baja'];
+    // RF-CAM-02: estados que elige el administrador al modificar; "En circulación" lo pone el inicio de una ruta y "Dado de baja", la baja
+    public const ESTADOS_MODIFICABLES = ['Disponible', 'No disponible', 'Mantenimiento'];
 
     // columnas por las que se puede ordenar el listado de camiones
     public const ORDEN_LISTADO = [
@@ -98,6 +100,38 @@ class Camion
         );
         $consulta->execute($valores);
         return $consulta->fetchAll();
+    }
+
+    // RF-CAM-02: todos los datos de un camión, con quién lo modificó por última vez
+    public static function detalle(PDO $bd, string $matricula): ?array
+    {
+        $consulta = $bd->prepare(
+            "SELECT c.matricula, c.tipo_carga AS tipoCarga, c.estado, c.capacidad_carga AS capacidadCarga,
+                    c.capacidad_tripulacion AS capacidadTripulacion, c.capacidad_combustible AS capacidadCombustible,
+                    c.marca, c.modelo, c.anio, c.id_ruta_ultima AS idRutaUltima,
+                    DATE_FORMAT(c.fecha_alta, '%d/%m/%Y %H:%i') AS fechaAlta,
+                    DATE_FORMAT(c.fecha_modificacion, '%d/%m/%Y %H:%i') AS fechaModificacion,
+                    c.id_usuario_modificacion AS idModificador, u.nombre AS modificador
+             FROM camion c
+             LEFT JOIN usuario u ON u.id_usuario = c.id_usuario_modificacion
+             WHERE c.matricula = ?"
+        );
+        $consulta->execute([$matricula]);
+        return $consulta->fetch() ?: null;
+    }
+
+    // RF-CAM-02: solo cambian los datos opcionales y el estado, y no si el camión salió a una ruta o se dio de baja
+    public static function modificar(PDO $bd, string $matricula, array $opcionales, string $estado, int $idAdmin): bool
+    {
+        $consulta = $bd->prepare(
+            "UPDATE camion SET capacidad_combustible = ?, marca = ?, modelo = ?, anio = ?, estado = ?,
+                    fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE matricula = ? AND estado IN ('" . implode("', '", self::ESTADOS_MODIFICABLES) . "')"
+        );
+        $consulta->execute([
+            $opcionales['capacidadCombustible'], $opcionales['marca'], $opcionales['modelo'], $opcionales['anio'], $estado, $idAdmin, $matricula,
+        ]);
+        return $consulta->rowCount() > 0;
     }
 
     // RF-CAM-03: la baja no borra la fila; un camión en circulación no se da de baja

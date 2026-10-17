@@ -13,6 +13,18 @@ if (($_GET['accion'] ?? '') === 'listar') {
     responderJson(['success' => true, 'data' => listarCamiones($bd, $idUsuario, $filtros)]);
 }
 
+if (($_GET['accion'] ?? '') === 'detalle') {
+    exigirMetodo('GET');
+    responderJson(['success' => true, 'data' => obtenerDetalleCamion($bd, $idUsuario, strtoupper(trim($_GET['matricula'] ?? '')))]);
+}
+
+if (($_GET['accion'] ?? '') === 'modificar') {
+    exigirMetodo('POST');
+    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+    modificarCamion($bd, $idUsuario, $datos);
+    responderJson(['success' => true]);
+}
+
 if (($_GET['accion'] ?? '') === 'baja') {
     exigirMetodo('POST');
     $datos = json_decode(file_get_contents('php://input'), true) ?? [];
