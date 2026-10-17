@@ -147,12 +147,19 @@ async function cargarFilas(estado, desde, cantidad) {
 function iniciarBusqueda(id, url, celdas, mensajeVacio) {
   const barra = document.querySelector(`[data-tabla="${id}"]`);
   const tabla = document.getElementById(id).closest('table');
+  const buscador = barra.querySelector('input[type="search"]');
   const estado = { id, url, celdas, mensajeVacio, barra, tabla, texto: '', filas: [], ultimoPedido: 0 };
   tablasBusqueda.set(id, estado);
 
   barra.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    estado.texto = barra.querySelector('input[type="search"]').value.trim();
+    estado.texto = buscador.value.trim();
+    cargarFilas(estado, 0, FILAS_POR_PEDIDO);
+  });
+  // vaciar el buscador (con su cruz o borrando el texto) deshace la búsqueda sin esperar a Buscar; los filtros marcados se mantienen
+  buscador.addEventListener('input', () => {
+    if (buscador.value.trim() !== '' || estado.texto === '') return;
+    estado.texto = '';
     cargarFilas(estado, 0, FILAS_POR_PEDIDO);
   });
   barra.addEventListener('change', (evento) => {
@@ -183,11 +190,12 @@ function recargarTabla(id) {
 }
 
 // pop-up de confirmación del pie del panel: resuelve true solo si se eligió el botón de confirmar
-function confirmar({ titulo, boton, peligro }, mensaje) {
+function confirmar({ titulo, boton, peligro, cancelar = 'Cancelar' }, mensaje) {
   const dialogo = document.getElementById('dlgConfirmar');
   const btnConfirmar = document.getElementById('dlgBoton');
   document.getElementById('dlgTitulo').textContent = titulo;
   document.getElementById('dlgMensaje').textContent = mensaje;
+  document.getElementById('dlgCancelar').textContent = cancelar;
   btnConfirmar.textContent = boton;
   btnConfirmar.className = `btn ${peligro ? 'btn-peligro' : 'btn-accent'}`;
   dialogo.returnValue = '';
