@@ -23,8 +23,8 @@ require __DIR__ . '/../../templates/panel.php';
         'Email' => ['ancho' => 22, 'clave' => 'email'],
         'CI' => ['ancho' => 10, 'clave' => 'ci'],
         'Administrador desde' => ['ancho' => 16, 'clave' => 'alta'],
-        'Estado' => ['ancho' => 12, 'clave' => 'estado'],
-        'Gestión' => 10,
+        'Estado' => ['ancho' => 11, 'clave' => 'estado'],
+        'Gestión' => 11,
       ],
     ];
     require __DIR__ . '/../../templates/tabla.php';
