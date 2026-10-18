@@ -27,7 +27,7 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 
 <body class="panel-gestion" data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
 
-  <!-- encabezado: colapsar el panel lateral (en celular, abrirlo) y cerrar sesión -->
+  <!-- encabezado: colapsar el panel lateral (en celular, abrirlo), modo oscuro y cerrar sesión -->
   <header class="panel-encabezado">
     <button type="button" class="panel-encabezado-btn solo-escritorio" id="sidebarCollapseBtn"
       aria-label="Colapsar menú lateral" title="Colapsar menú lateral" aria-expanded="true">
@@ -44,6 +44,16 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
       Menú
     </button>
     <h1 class="panel-encabezado-titulo"><?= $titulo ?></h1>
+    <!-- muestra el modo actual: el sol en el claro y la luna en el oscuro -->
+    <button type="button" class="panel-encabezado-btn" id="btnModoOscuro" aria-label="Modo oscuro" aria-pressed="false">
+      <svg class="icono-sol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+      <svg class="icono-luna" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+      </svg>
+    </button>
     <a href="<?= $raiz ?>../controlador/inicio/api/logout.php" class="panel-encabezado-btn">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

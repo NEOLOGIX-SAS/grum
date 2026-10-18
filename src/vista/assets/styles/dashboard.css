@@ -14,8 +14,8 @@
 }
 
 .icon-btn:hover {
-  border-color: #c0392b;
-  color: #c0392b;
+  border-color: var(--peligro);
+  color: var(--peligro);
 }
 
 .icon-btn.is-edit:hover {
@@ -139,7 +139,7 @@
 
 .dash-nav-item.is-active {
   background: var(--leaf);
-  color: #fff;
+  color: var(--sobre-acento);
 }
 
 .dash-nav-badge {
@@ -197,9 +197,9 @@
   width: 100%;
   height: 44px;
   padding: 0 0.9rem;
-  border: 1px solid rgba(44, 57, 48, 0.25);
+  border: 1px solid var(--campo-borde);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--campo);
   color: var(--pine);
   font-size: 0.92rem;
   font-family: inherit;
@@ -208,7 +208,7 @@
 
 .card-form select:focus {
   border-color: var(--pine);
-  box-shadow: 0 0 0 3px rgba(44, 57, 48, 0.12);
+  box-shadow: 0 0 0 3px var(--campo-foco);
 }
 
 /* toggle / switch */
@@ -229,7 +229,7 @@
 .switch-track {
   position: absolute;
   inset: 0;
-  background: rgba(44, 57, 48, 0.2);
+  background: var(--switch-apagado);
   border-radius: 999px;
   transition: background 0.15s ease;
   cursor: pointer;
@@ -461,9 +461,9 @@
 .incident-card-admin-actions select {
   height: 36px;
   padding: 0 0.6rem;
-  border: 1px solid rgba(44, 57, 48, 0.25);
+  border: 1px solid var(--campo-borde);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--campo);
   color: var(--pine);
   font-size: 0.85rem;
   font-family: inherit;
@@ -479,13 +479,13 @@
 }
 
 .status-chip-recibido {
-  background: rgba(44, 57, 48, 0.08);
+  background: var(--chip-neutro);
   color: var(--pine);
 }
 
 .status-chip-revision {
   background: rgba(216, 158, 46, 0.15);
-  color: #8a5a10;
+  color: var(--chip-ambar-texto);
 }
 
 .status-chip-resuelto {
@@ -520,44 +520,44 @@
 
 .empty-state.is-visible { display: block; }
 
-/* modo oscuro del panel interno, con los colores de body.dark-mode de global.css */
-body.dark-mode .stat-card,
-body.dark-mode .entity-row,
-body.dark-mode .empty-state {
+/* modo oscuro del perfil vecino, con los colores de body.dark-mode de global.css; el panel de gestión tiene su propia paleta oscura al principio de dashboard-panel.css */
+body.dark-mode:not(.panel-gestion) .stat-card,
+body.dark-mode:not(.panel-gestion) .entity-row,
+body.dark-mode:not(.panel-gestion) .empty-state {
   background: var(--paper);
   border-color: var(--line);
 }
 
-body.dark-mode .data-table th,
-body.dark-mode .data-table td {
+body.dark-mode:not(.panel-gestion) .data-table th,
+body.dark-mode:not(.panel-gestion) .data-table td {
   border-color: var(--line);
 }
 
-body.dark-mode .card-form select,
-body.dark-mode .incident-card-admin-actions select {
+body.dark-mode:not(.panel-gestion) .card-form select,
+body.dark-mode:not(.panel-gestion) .incident-card-admin-actions select {
   background: #22271f;
   color: var(--pine);
   border-color: var(--line);
 }
 
-body.dark-mode .card-form input,
-body.dark-mode .card-form select,
-body.dark-mode .card-form textarea {
+body.dark-mode:not(.panel-gestion) .card-form input,
+body.dark-mode:not(.panel-gestion) .card-form select,
+body.dark-mode:not(.panel-gestion) .card-form textarea {
   background-color: #1e1e1e;
   color: var(--pine);
   border: 1px solid #3a3a3a;
 }
 
-body.dark-mode .card-form input::placeholder { color: #999; }
+body.dark-mode:not(.panel-gestion) .card-form input::placeholder { color: #999; }
 
-body.dark-mode .field input:disabled,
-body.dark-mode .field select:disabled,
-body.dark-mode .field textarea:disabled {
+body.dark-mode:not(.panel-gestion) .field input:disabled,
+body.dark-mode:not(.panel-gestion) .field select:disabled,
+body.dark-mode:not(.panel-gestion) .field textarea:disabled {
   border-color: #2c2c2c;
   background-color: #161816;
   color: #7d847f;
 }
 
-body.dark-mode .status-chip-recibido {
+body.dark-mode:not(.panel-gestion) .status-chip-recibido {
   background: rgba(255, 255, 255, 0.08);
 }

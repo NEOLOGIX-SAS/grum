@@ -268,9 +268,26 @@ function iniciarSidebarMovil() {
   overlay.addEventListener('click', cerrarSidebar);
 }
 
-// el modo oscuro elegido en el resto del sitio también se aplica acá
-document.body.classList.toggle('dark-mode', localStorage.getItem('darkMode') === 'true');
+// el modo oscuro elegido en cualquier página del sitio se aplica al cargar; el botón del encabezado lo alterna y lo guarda
+function iniciarModoOscuro() {
+  const btnModo = document.getElementById('btnModoOscuro');
 
-// este archivo se carga después del panel lateral, así que sus elementos ya existen
+  function aplicarModo(esOscuro) {
+    document.body.classList.toggle('dark-mode', esOscuro);
+    btnModo.setAttribute('aria-pressed', String(esOscuro));
+    btnModo.title = esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  }
+
+  aplicarModo(localStorage.getItem('darkMode') === 'true');
+
+  btnModo.addEventListener('click', () => {
+    const esOscuro = !document.body.classList.contains('dark-mode');
+    aplicarModo(esOscuro);
+    localStorage.setItem('darkMode', esOscuro);
+  });
+}
+
+// este archivo se carga después del encabezado y del panel lateral, así que sus elementos ya existen
+iniciarModoOscuro();
 iniciarColapsoSidebar();
 iniciarSidebarMovil();

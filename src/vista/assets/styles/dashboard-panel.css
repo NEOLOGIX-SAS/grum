@@ -1,3 +1,38 @@
+/* modo oscuro del panel de gestión: los mismos tokens que :root en global.css (modo claro), con sus tonos oscuros; se aplica con la clase dark-mode del body, que alterna el botón del encabezado */
+body.panel-gestion.dark-mode {
+  /* fondos: la página y los campos, las tarjetas y el encabezado */
+  --cream: #121614;
+  --paper: #1a201c;
+  /* textos: el principal y el secundario */
+  --pine: #e4e1d7;
+  --moss: #a3b0a7;
+  --line: rgba(228, 225, 215, 0.12);
+  /* acentos */
+  --leaf: #5cbf3a;
+  --leaf-deep: #8fd46c;
+  --pine-intenso: #ffffff;
+  --sobre-acento: #121614;
+  /* campos de formulario */
+  --campo: #121614;
+  --campo-borde: rgba(228, 225, 215, 0.2);
+  --campo-foco: rgba(228, 225, 215, 0.12);
+  --campo-bloqueado: rgba(228, 225, 215, 0.04);
+  --switch-apagado: rgba(228, 225, 215, 0.22);
+  /* rojo y chips */
+  --peligro: #e8857a;
+  --chip-neutro: rgba(228, 225, 215, 0.08);
+  --chip-ambar-texto: #e0b25a;
+  --chip-rojo-texto: #e8857a;
+  /* sombras: sobre el fondo oscuro, negras */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  /* los controles propios del navegador (scroll, desplegables, calendario) también se ven oscuros */
+  color-scheme: dark;
+  background-color: var(--cream);
+  color: var(--pine);
+}
+
 @media (min-width: 861px) {
   .dash-layout { grid-template-columns: 1fr; }
 
@@ -250,6 +285,10 @@ body.panel-gestion .container { max-width: none; }
 
 .panel-encabezado-btn:hover { background: rgba(78, 154, 42, 0.1); }
 
+/* el botón del modo oscuro muestra el sol en el modo claro y la luna en el oscuro */
+body:not(.dark-mode) .panel-encabezado-btn .icono-luna,
+body.dark-mode .panel-encabezado-btn .icono-sol { display: none; }
+
 .panel-pie {
   flex-wrap: wrap;
   justify-content: center;
@@ -386,9 +425,9 @@ body.panel-gestion .dash-nav-item {
 .mapa-aviso {
   margin-bottom: var(--space-2);
   padding: 0.75rem 1rem;
-  border: 1px solid #d64545;
+  border: 1px solid var(--peligro);
   border-radius: var(--radius-sm);
-  color: #d64545;
+  color: var(--peligro);
   font-size: 0.92rem;
 }
 
@@ -667,10 +706,8 @@ body.panel-gestion .dash-nav-item {
 /* chip rojo para los usuarios eliminados, con los tonos del botón de peligro */
 .status-chip-baja {
   background: rgba(192, 57, 43, 0.12);
-  color: #a93226;
+  color: var(--chip-rojo-texto);
 }
-
-body.dark-mode .status-chip-baja { color: #e8857a; }
 
 /* tarjeta de consulta: la barra de búsqueda arriba y la tabla de borde a borde debajo, hasta el fondo de la tarjeta */
 .tarjeta-consulta {
@@ -827,7 +864,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 .filtro-tabla label:has(:checked) {
   border-color: var(--leaf);
   background: var(--leaf);
-  color: #fff;
+  color: var(--sobre-acento);
 }
 
 .filtro-tabla label:has(:checked):hover {
