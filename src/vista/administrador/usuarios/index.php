@@ -33,5 +33,5 @@ require __DIR__ . '/../../templates/panel.php';
   </div>
 </div>
 
-<script src="usuarios.js"></script>
+<script src="index.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

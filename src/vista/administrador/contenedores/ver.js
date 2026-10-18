@@ -42,7 +42,7 @@
     ]);
     mostrarUbicacionContenedor('mapaContenedor', c);
     elegir('accionesUbicacion').innerHTML =
-      `<a href="../mapa.php?contenedor=${c.id}" class="btn btn-ghost">Abrir en el mapa</a>` +
+      `<a href="../mapa/index.php?contenedor=${c.id}" class="btn btn-ghost">Abrir en el mapa</a>` +
       `<a href="${URL_GOOGLE_MAPS}${c.latitud},${c.longitud}" class="btn btn-ghost" target="_blank" rel="noopener">Ver en Google Maps</a>`;
 
     // RF-CON-03: desde el contenedor se consulta a qué rutas está asociado

@@ -11,14 +11,14 @@
 
   function generarBotonesGestion(c) {
     return `<div class="acciones-tabla">
-      <a href="contenedores/modificar.php?id=${c.id}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
+      <a href="modificar.php?id=${c.id}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
       ${generarBotonAccion('eliminar', c.id, 'Eliminar')}
     </div>`;
   }
 
   // una función por columna, en el orden de los títulos de contenedores.php
   const CELDAS = [
-    (c) => `<a href="contenedores/contenedor.php?id=${c.id}" class="enlace-detalle"><strong>${c.id}</strong></a>`,
+    (c) => `<a href="ver.php?id=${c.id}" class="enlace-detalle"><strong>${c.id}</strong></a>`,
     (c) => escaparHtml(c.tipo),
     (c) => `<span class="status-chip status-chip-${CHIP_ESTADO_CONTENEDOR[c.estado]}">${escaparHtml(c.estado)}</span>`,
     (c) => (c.esRepuesto ? 'Repuesto' : 'Desplegado'),
@@ -44,7 +44,7 @@
   function mostrarUbicacion(c) {
     document.getElementById('dlgUbicacionTitulo').textContent = `Contenedor ${c.id} (${c.tipo})`;
     document.getElementById('dlgUbicacionCoordenadas').textContent = `Coordenadas: ${c.latitud}, ${c.longitud}`;
-    document.getElementById('dlgUbicacionMapa').href = `mapa.php?contenedor=${c.id}`;
+    document.getElementById('dlgUbicacionMapa').href = `../mapa/index.php?contenedor=${c.id}`;
     document.getElementById('dlgUbicacionGoogle').href = `${URL_GOOGLE_MAPS}${c.latitud},${c.longitud}`;
     document.getElementById('dlgUbicacion').showModal();
 

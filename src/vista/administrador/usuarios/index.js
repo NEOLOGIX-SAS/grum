@@ -34,7 +34,7 @@
     // el administrador raíz no se gestiona desde la tabla: no se modifica, suspende, elimina ni pierde su rol (RF-ADM-01)
     if (u.estado === 'Eliminado' || u.esRaiz) return '—';
     const botones = [
-      `<a href="usuarios/modificar.php?id=${u.id_usuario}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>`,
+      `<a href="modificar.php?id=${u.id_usuario}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>`,
     ];
     if (u.estado === 'Activo') botones.push(generarBotonAccion('suspender', u.id_usuario, 'Suspender'));
     if (u.estado === 'Suspendido') botones.push(generarBotonAccion('reactivar', u.id_usuario, 'Reactivar', ' is-edit'));
@@ -50,7 +50,7 @@
   // una función por columna, en el orden de los títulos de usuarios.php
   const CELDAS = [
     (u) => u.id_usuario,
-    (u) => `<a href="usuarios/usuario.php?id=${u.id_usuario}" class="enlace-detalle"><strong>${escaparHtml(u.nombre)}</strong></a>`,
+    (u) => `<a href="ver.php?id=${u.id_usuario}" class="enlace-detalle"><strong>${escaparHtml(u.nombre)}</strong></a>`,
     (u) => escaparHtml(u.email),
     formatearRol,
     (u) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[u.estado]}">${escaparHtml(u.estado)}</span>`,

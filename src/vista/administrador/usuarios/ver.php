@@ -6,14 +6,14 @@ $origen = in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'u
 
 $perfil = 'administrador';
 $vista = $origen;
-require __DIR__ . '/../../../templates/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active" id="detalleUsuario" data-id="<?= $idUsuario ?>" data-origen="<?= $origen ?>">
   <h1>Datos del usuario</h1>
   <div class="bloque-titulo">
     <h2>Cuenta</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
-      <a href="../<?= $origen ?>.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
+      <a href="../<?= $origen ?>/index.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
     </div>
   </div>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
@@ -37,7 +37,7 @@ require __DIR__ . '/../../../templates/panel.php';
     <dl class="datos" id="datosRol"></dl>
     <?php
     $tabla = ['id' => 'tablaRoles', 'columnas' => ['Rol' => 30, 'Alta' => 25, 'Baja' => 25, 'Estado' => 20]];
-    require __DIR__ . '/../../../templates/tabla.php';
+    require __DIR__ . '/../../templates/tabla.php';
     ?>
   </div>
 
@@ -49,5 +49,5 @@ require __DIR__ . '/../../../templates/panel.php';
   </div>
 </div>
 
-<script src="usuario.js"></script>
-<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>
+<script src="ver.js"></script>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

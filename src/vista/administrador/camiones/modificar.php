@@ -4,8 +4,8 @@ $matricula = isset($_GET['matricula']) ? htmlspecialchars(strtoupper(trim($_GET[
 
 $perfil = 'administrador';
 $vista = 'camiones';
-require __DIR__ . '/../../../templates/panel.php';
-require_once __DIR__ . '/../../../../controlador/modelos/Camion.php';
+require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 // RF-CAM-02: en la modificación, la matrícula y los demás datos necesarios se muestran pero no se cambian
 $bloqueado = $matricula !== null ? 'disabled' : 'required';
 ?>
@@ -13,10 +13,10 @@ $bloqueado = $matricula !== null ? 'disabled' : 'required';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2><?= $matricula !== null ? "Modificar camión $matricula" : 'Nuevo camión' ?></h2>
-    <a href="../camiones.php" class="btn btn-ghost">Volver a camiones</a>
+    <a href="index.php" class="btn btn-ghost">Volver a camiones</a>
   </div>
 
-  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="camAviso"></p>
 
   <form class="card-form form-usuario" id="formCamion" data-matricula="<?= $matricula ?? '' ?>">
@@ -87,4 +87,4 @@ $bloqueado = $matricula !== null ? 'disabled' : 'required';
 </div>
 
 <script src="modificar.js"></script>
-<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

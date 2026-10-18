@@ -18,7 +18,7 @@
   // modificar abre el formulario, que al guardar vuelve a esta tabla; revocar deja al empleado solo como vecino (RF-USR-05)
   function generarBotonesGestion(e) {
     return `<div class="acciones-tabla">
-      <a href="usuarios/modificar.php?id=${e.id_usuario}&desde=empleados" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
+      <a href="../usuarios/modificar.php?id=${e.id_usuario}&desde=empleados" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
       ${generarBotonAccion('revocar', e.id_usuario, 'Revocar rol')}
     </div>`;
   }
@@ -26,7 +26,7 @@
   // una función por columna, en el orden de los títulos de empleados.php
   const CELDAS = [
     (e) => e.id_usuario,
-    (e) => `<a href="usuarios/usuario.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle"><strong>${escaparHtml(e.nombre)}</strong></a>`,
+    (e) => `<a href="../usuarios/ver.php?id=${e.id_usuario}&desde=empleados" class="enlace-detalle"><strong>${escaparHtml(e.nombre)}</strong></a>`,
     (e) => escaparHtml(e.ci),
     (e) => NOMBRES_ROL[e.rol],
     (e) => (e.rol === 'cuadrillero' ? (e.estaTrabajando ? 'Sí' : 'No') : '—'),

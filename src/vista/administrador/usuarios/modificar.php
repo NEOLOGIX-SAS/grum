@@ -9,17 +9,17 @@ $rolSugerido = in_array($_GET['rol'] ?? '', ['cuadrillero', 'operario', 'adminis
 
 $perfil = 'administrador';
 $vista = $origen;
-require __DIR__ . '/../../../templates/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2><?= $idUsuario ? 'Modificación' : 'Alta' ?></h2>
-    <a href="../<?= $origen ?>.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
+    <a href="../<?= $origen ?>/index.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
   </div>
   <p class="form-usuario-aviso" id="usrResumen"></p>
 
   <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?? '' ?>"
-    data-volver="../<?= $origen ?>.php" data-rol="<?= $rolSugerido ?>">
+    data-volver="../<?= $origen ?>/index.php" data-rol="<?= $rolSugerido ?>">
     <h3>Datos personales</h3>
     <div class="form-row">
       <div class="field">
@@ -68,4 +68,4 @@ require __DIR__ . '/../../../templates/panel.php';
 </div>
 
 <script src="modificar.js"></script>
-<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

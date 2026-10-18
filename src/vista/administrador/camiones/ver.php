@@ -3,7 +3,7 @@ $matricula = htmlspecialchars(strtoupper(trim($_GET['matricula'] ?? '')));
 
 $perfil = 'administrador';
 $vista = 'camiones';
-require __DIR__ . '/../../../templates/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-CAM-02: consulta de un camión -->
 <div class="view is-active" id="detalleCamion" data-matricula="<?= $matricula ?>">
@@ -11,11 +11,11 @@ require __DIR__ . '/../../../templates/panel.php';
   <div class="bloque-titulo">
     <h2>Camión</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
-      <a href="../camiones.php" class="btn btn-ghost">Volver a camiones</a>
+      <a href="index.php" class="btn btn-ghost">Volver a camiones</a>
     </div>
   </div>
 
-  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
   <div class="card-form">
     <dl class="datos" id="datosNecesarios"></dl>
@@ -36,5 +36,5 @@ require __DIR__ . '/../../../templates/panel.php';
   </div>
 </div>
 
-<script src="camion.js"></script>
-<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>
+<script src="ver.js"></script>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

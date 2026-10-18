@@ -59,7 +59,7 @@
     if (datosPerfil.rolGestion === 'administrador' && !document.getElementById('linkPanelAdmin')) {
       const enlacePanelAdmin = document.createElement('a');
       enlacePanelAdmin.id = 'linkPanelAdmin';
-      enlacePanelAdmin.href = '../administrador/dashboard.php';
+      enlacePanelAdmin.href = '../administrador/dashboard/index.php';
       enlacePanelAdmin.textContent = 'Panel de administración';
       menuCuenta.prepend(enlacePanelAdmin);
     }

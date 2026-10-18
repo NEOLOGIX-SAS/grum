@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar camiones</h2>
-    <a href="camiones/modificar.php" class="btn btn-accent">Nuevo camión</a>
+    <a href="modificar.php" class="btn btn-accent">Nuevo camión</a>
   </div>
 
   <div class="card-form tarjeta-consulta">
@@ -34,5 +34,5 @@ require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
   </div>
 </div>
 
-<script src="camiones.js"></script>
+<script src="index.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

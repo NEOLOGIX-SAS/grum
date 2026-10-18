@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar contenedores</h2>
-    <a href="contenedores/modificar.php" class="btn btn-accent">Nuevo contenedor</a>
+    <a href="modificar.php" class="btn btn-accent">Nuevo contenedor</a>
   </div>
 
   <div class="card-form tarjeta-consulta">
@@ -54,5 +54,5 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="contenedores.js"></script>
+<script src="index.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

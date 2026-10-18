@@ -10,7 +10,7 @@ $opcionesInstalacion = ['' => 'Instalación...'] + array_column(buscarInstalacio
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar empleados</h2>
-    <a href="empleados/nuevo.php" class="btn btn-accent">Nuevo empleado</a>
+    <a href="nuevo.php" class="btn btn-accent">Nuevo empleado</a>
   </div>
 
   <div class="card-form tarjeta-consulta">
@@ -40,5 +40,5 @@ $opcionesInstalacion = ['' => 'Instalación...'] + array_column(buscarInstalacio
   </div>
 </div>
 
-<script src="empleados.js"></script>
+<script src="index.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

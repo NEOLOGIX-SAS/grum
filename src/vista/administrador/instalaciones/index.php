@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar instalaciones</h2>
-    <a href="instalaciones/modificar.php" class="btn btn-accent">Nueva instalación</a>
+    <a href="modificar.php" class="btn btn-accent">Nueva instalación</a>
   </div>
 
   <div class="card-form tarjeta-consulta">
@@ -17,8 +17,8 @@ require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
       'id' => 'tablaInstalaciones',
       'buscador' => 'ID o nombre',
       'columnas' => [
-        'ID' => ['ancho' => 6, 'clave' => 'id'],
-        'Nombre' => ['ancho' => 20, 'clave' => 'nombre'],
+        'ID' => ['ancho' => 8, 'clave' => 'id'],
+        'Nombre' => ['ancho' => 15, 'clave' => 'nombre'],
         'Tipo' => ['ancho' => 10, 'clave' => 'tipo', 'opciones' => array_combine(Instalacion::TIPOS, Instalacion::TIPOS), 'selector' => true],
         'Estado' => ['ancho' => 13, 'clave' => 'estado', 'opciones' => array_combine(Instalacion::ESTADOS, Instalacion::ESTADOS)],
         'Residuos' => ['ancho' => 15, 'clave' => 'residuo', 'opciones' => array_combine(Instalacion::TIPOS_RESIDUO, Instalacion::TIPOS_RESIDUO), 'selector' => true],
@@ -33,5 +33,5 @@ require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
   </div>
 </div>
 
-<script src="instalaciones.js"></script>
+<script src="index.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

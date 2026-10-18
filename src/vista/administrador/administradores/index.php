@@ -8,7 +8,7 @@ require __DIR__ . '/../../templates/panel.php';
     <h2>Buscar administradores</h2>
     <?php if ($esRaiz): ?>
       <!-- RF-ADM-02: solo el administrador raíz da de alta administradores -->
-      <a href="administradores/nuevo.php" class="btn btn-accent">Nuevo administrador</a>
+      <a href="nuevo.php" class="btn btn-accent">Nuevo administrador</a>
     <?php endif; ?>
   </div>
 
@@ -32,5 +32,5 @@ require __DIR__ . '/../../templates/panel.php';
   </div>
 </div>
 
-<script src="administradores.js"></script>
+<script src="index.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

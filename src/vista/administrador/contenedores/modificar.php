@@ -5,18 +5,18 @@ $idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' =>
 $perfil = 'administrador';
 $vista = 'contenedores';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
-require __DIR__ . '/../../../templates/panel.php';
-require_once __DIR__ . '/../../../../controlador/modelos/Contenedor.php';
+require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 [[$latitudSur, $longitudOeste], [$latitudNorte, $longitudEste]] = Contenedor::LIMITES_MONTEVIDEO;
 ?>
 <!-- RF-CON-01: alta de contenedores; RF-CON-02: modificación -->
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2><?= $idContenedor ? "Modificar contenedor $idContenedor" : 'Nuevo contenedor' ?></h2>
-    <a href="../contenedores.php" class="btn btn-ghost">Volver a contenedores</a>
+    <a href="index.php" class="btn btn-ghost">Volver a contenedores</a>
   </div>
 
-  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="contCarga"></p>
 
   <form class="card-form" id="formContenedor" data-id="<?= $idContenedor ?? '' ?>">
@@ -72,4 +72,4 @@ require_once __DIR__ . '/../../../../controlador/modelos/Contenedor.php';
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="modificar.js"></script>
-<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

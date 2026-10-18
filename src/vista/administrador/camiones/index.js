@@ -9,7 +9,7 @@
   function generarBotonesGestion(c) {
     if (c.estado === 'En circulación' || c.estado === 'Dado de baja') return '—';
     return `<div class="acciones-tabla">
-      <a href="camiones/modificar.php?matricula=${c.matricula}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
+      <a href="modificar.php?matricula=${c.matricula}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
       ${generarBotonAccion('eliminar', c.matricula, 'Dar de baja')}
     </div>`;
   }
@@ -23,7 +23,7 @@
 
   // una función por columna, en el orden de los títulos de camiones.php
   const CELDAS = [
-    (c) => `<a href="camiones/camion.php?matricula=${c.matricula}" class="enlace-detalle"><strong>${c.matricula}</strong></a>`,
+    (c) => `<a href="ver.php?matricula=${c.matricula}" class="enlace-detalle"><strong>${c.matricula}</strong></a>`,
     (c) => escaparHtml(c.tipoCarga),
     (c) => `<span class="status-chip status-chip-${CHIP_ESTADO_CAMION[c.estado]}">${escaparHtml(c.estado)}</span>`,
     (c) => formatearNumero(c.capacidadCarga, 'kg'),

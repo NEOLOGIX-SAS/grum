@@ -10,7 +10,7 @@
   function generarBotonesGestion(a) {
     if (!esRaiz || a.esRaiz) return '—';
     return `<div class="acciones-tabla">
-      <a href="usuarios/modificar.php?id=${a.id_usuario}&desde=administradores" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
+      <a href="../usuarios/modificar.php?id=${a.id_usuario}&desde=administradores" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
       ${generarBotonAccion('revocar', a.id_usuario, 'Revocar rol')}
     </div>`;
   }
@@ -18,7 +18,7 @@
   // una función por columna, en el orden de los títulos de administradores.php
   const CELDAS = [
     (a) => a.id_usuario,
-    (a) => `<a href="usuarios/usuario.php?id=${a.id_usuario}&desde=administradores" class="enlace-detalle"><strong>${escaparHtml(a.nombre)}</strong></a>` + (a.esRaiz ? ' <span class="status-chip status-chip-resuelto">Raíz</span>' : ''),
+    (a) => `<a href="../usuarios/ver.php?id=${a.id_usuario}&desde=administradores" class="enlace-detalle"><strong>${escaparHtml(a.nombre)}</strong></a>` + (a.esRaiz ? ' <span class="status-chip status-chip-resuelto">Raíz</span>' : ''),
     (a) => escaparHtml(a.email),
     (a) => escaparHtml(a.ci),
     (a) => a.fechaAlta,

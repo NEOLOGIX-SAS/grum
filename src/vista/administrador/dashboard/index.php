@@ -1,7 +1,7 @@
 <?php
 $perfil = 'administrador';
 $vista = 'dashboard';
-require __DIR__ . '/../templates/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
@@ -15,5 +15,5 @@ require __DIR__ . '/../templates/panel.php';
   <div class="incident-list" id="dashboardIncidentPreview"></div>
 </div>
 
-<script src="dashboard.js"></script>
-<?php require __DIR__ . '/../templates/panel-pie.php'; ?>
+<script src="index.js"></script>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

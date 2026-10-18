@@ -4,7 +4,7 @@ $idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' =>
 $perfil = 'administrador';
 $vista = 'contenedores';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
-require __DIR__ . '/../../../templates/panel.php';
+require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-CON-02, RF-CON-03, RF-CON-04: consulta de un contenedor -->
 <div class="view is-active" id="detalleContenedor" data-id="<?= $idContenedor ?>">
@@ -12,10 +12,10 @@ require __DIR__ . '/../../../templates/panel.php';
   <div class="bloque-titulo">
     <h2>Contenedor</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
-      <a href="../contenedores.php" class="btn btn-ghost">Volver a contenedores</a>
+      <a href="index.php" class="btn btn-ghost">Volver a contenedores</a>
     </div>
   </div>
-  <?php require __DIR__ . '/../../../templates/aviso-exito.php'; ?>
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
 
   <!-- RF-CON-05: al eliminar el contenedor, sus datos dejan de mostrarse -->
@@ -39,7 +39,7 @@ require __DIR__ . '/../../../templates/panel.php';
     <div class="card-form">
       <?php
       $tabla = ['id' => 'tablaRutas', 'columnas' => ['Ruta' => 18, 'Tipo' => 26, 'Tipo de residuo' => 18, 'Parada' => 14, 'Inicio' => 24]];
-      require __DIR__ . '/../../../templates/tabla.php';
+      require __DIR__ . '/../../templates/tabla.php';
       ?>
     </div>
 
@@ -53,5 +53,5 @@ require __DIR__ . '/../../../templates/panel.php';
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="contenedor.js"></script>
-<?php require __DIR__ . '/../../../templates/panel-pie.php'; ?>
+<script src="ver.js"></script>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>
