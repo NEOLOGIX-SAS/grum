@@ -297,7 +297,7 @@ RF-USR-01. Registro de Usuarios
 
 * El sistema debe permitir la modificación y consulta de las instalaciones.  
 * El administrador y el operario son los únicos que pueden modificar datos de las instalaciones registradas.  
-* El administrador puede modificar el nombre, volumen de capacidad total, capacidad ocupada, tolerancia de capacidad aceptada, los datos opcionales, el estado operativo y su inventario de maquinaria (ver RF-INS-05).  
+* El administrador puede modificar el nombre, volumen de capacidad total, capacidad ocupada, tolerancia de capacidad aceptada, los datos opcionales (excepto la razón social y el RUT si están declarados), el estado operativo y su inventario de maquinaria (ver RF-INS-05).  
 * El operario puede modificar la capacidad ocupada de su instalación asignada.  
 * Los perfiles que pueden consultar las instalaciones son el administrador, el cuadrillero y el operario.  
 * El administrador y el operario pueden consultar toda la información de la instalación.  
