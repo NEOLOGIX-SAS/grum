@@ -5,12 +5,6 @@
   const elegir = (id) => document.getElementById(id);
   const vista = elegir('detalleUsuario');
   const NOMBRES_ROL = { vecino: 'Vecino', administrador: 'Administrador', cuadrillero: 'Cuadrillero', operario: 'Operario' };
-  const SIN_DATOS = 'Sin datos';
-
-  // cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
-  function llenarDatos(id, pares) {
-    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
-  }
 
   const generarChipEstado = (estado) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[estado]}">${escaparHtml(estado)}</span>`;
 

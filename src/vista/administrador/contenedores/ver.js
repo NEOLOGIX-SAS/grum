@@ -4,12 +4,6 @@
   const API_CONTENEDORES = `${URL_APIS}contenedores.php`;
   const elegir = (id) => document.getElementById(id);
   const vista = elegir('detalleContenedor');
-  const SIN_DATOS = 'Sin datos';
-
-  // cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
-  function llenarDatos(id, pares) {
-    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
-  }
 
   // RF-CON-04: el contenedor desplegado y funcional que lleva más de 72 horas sin recoger lleva un aviso
   function generarDetalleRecogida(c) {

@@ -4,12 +4,6 @@
   const API_CAMIONES = `${URL_APIS}camiones.php`;
   const elegir = (id) => document.getElementById(id);
   const vista = elegir('detalleCamion');
-  const SIN_DATOS = 'Sin datos';
-
-  // cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
-  function llenarDatos(id, pares) {
-    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
-  }
 
   const formatearMedida = (valor, unidad) => (valor === null ? null : `${Number(valor).toLocaleString('es-UY')} ${unidad}`);
 

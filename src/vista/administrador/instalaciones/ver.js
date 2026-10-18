@@ -4,12 +4,6 @@
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   const elegir = (id) => document.getElementById(id);
   const vista = elegir('detalleInstalacion');
-  const SIN_DATOS = 'Sin datos';
-
-  // cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
-  function llenarDatos(id, pares) {
-    elegir(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
-  }
 
   const formatearUnidades = (cantidad) => `${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'}`;
 

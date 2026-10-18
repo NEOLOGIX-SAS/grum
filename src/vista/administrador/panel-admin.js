@@ -19,7 +19,7 @@ const DATOS_PRUEBA = {
   ],
 };
 
-// tablas de gestión: chip del estado de un usuario, un contenedor, un camión o una instalación y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación o una ruta y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
@@ -31,6 +31,7 @@ const CHIP_ESTADO_CAMION = {
   'Dado de baja': 'baja',
 };
 const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
+const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto' };
 
 // RF-CON-05: confirmación de la eliminación de un contenedor, la misma desde la tabla y desde su consulta
 const confirmarEliminarContenedor = (id) =>
@@ -189,6 +190,13 @@ const generarIconoAccion = (accion) =>
 
 const generarBotonAccion = (accion, id, titulo, clase = '') =>
   `<button type="button" class="icon-btn${clase}" data-accion="${accion}" data-id="${id}" title="${titulo}" aria-label="${titulo}">${generarIconoAccion(accion)}</button>`;
+
+const SIN_DATOS = 'Sin datos';
+
+// páginas de consulta: cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
+function llenarDatos(id, pares) {
+  document.getElementById(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
+}
 
 // estados de la incidencia: clase del chip y paso de la barra de avance
 const CLASE_ESTADO = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
