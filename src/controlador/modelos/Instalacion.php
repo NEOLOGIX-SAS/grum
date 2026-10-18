@@ -17,7 +17,8 @@ class Instalacion
         'estado' => 'i.estado_operativo',
         'residuo' => 'tiposResiduo',
         'total' => 'i.capacidad_total',
-        'ocupada' => 'i.capacidad_ocupada',
+        // la columna de ocupación muestra el porcentaje, así que se ordena por la proporción y no por los kg
+        'ocupada' => 'i.capacidad_ocupada / i.capacidad_total',
         'maquinaria' => 'maquinaria',
     ];
 
@@ -85,7 +86,7 @@ class Instalacion
         $consulta = $bd->prepare(
             "SELECT i.id_instalacion AS id, i.nombre, i.tipo, i.estado_operativo AS estado,
                     i.capacidad_total AS capacidadTotal, i.capacidad_ocupada AS capacidadOcupada,
-                    (SELECT GROUP_CONCAT(r.tipo_residuo ORDER BY r.tipo_residuo SEPARATOR ', ')
+                    (SELECT IF(COUNT(*) = " . count(self::TIPOS_RESIDUO) . ", 'Todos', GROUP_CONCAT(r.tipo_residuo ORDER BY r.tipo_residuo SEPARATOR ', '))
                        FROM instalacion_tipo_residuo r WHERE r.id_instalacion = i.id_instalacion) AS tiposResiduo,
                     (SELECT COALESCE(SUM(m.cantidad), 0)
                        FROM instalacion_maquinaria m WHERE m.id_instalacion = i.id_instalacion) AS maquinaria

@@ -168,12 +168,12 @@ function mostrarUbicacionInstalacion(idMapa, i) {
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
 
 // RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
-const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja' };
+const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja' , estable: 'resuelto'};
 
 function generarOcupacionInstalacion(i) {
   const porcentaje = `${i.porcentaje}%`;
   const chip = CHIP_CAPACIDAD[i.nivelCapacidad];
-  return `${formatearKilos(i.capacidadOcupada)} ` + (chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : `(${porcentaje})`);
+  return chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : porcentaje;
 }
 
 const ICONOS_ACCION = {

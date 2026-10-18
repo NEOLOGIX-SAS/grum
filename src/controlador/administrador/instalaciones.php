@@ -164,7 +164,7 @@ function listarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array
 function calcularOcupacion(array $instalacion): array
 {
     $porcentaje = (int) floor((float) $instalacion['capacidadOcupada'] / (float) $instalacion['capacidadTotal'] * 100);
-    $nivel = $porcentaje >= 100 ? 'llena' : ($porcentaje >= PORCENTAJE_ADVERTENCIA ? 'advertencia' : null);
+    $nivel = $porcentaje >= 100 ? 'llena' : ($porcentaje >= PORCENTAJE_ADVERTENCIA ? 'advertencia' : 'estable');
     return ['porcentaje' => $porcentaje, 'nivelCapacidad' => $nivel];
 }
 
