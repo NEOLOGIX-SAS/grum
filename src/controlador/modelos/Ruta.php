@@ -1,10 +1,39 @@
 <?php
+require_once __DIR__ . '/../core/pedido-tabla.php';
+
 class Ruta
 {
     public const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
     // el requisito RF-RUT-01 fija entre 60 y 120 contenedores; el mínimo se baja a 2 durante las pruebas
     public const MIN_CONTENEDORES = 2;
     public const MAX_CONTENEDORES = 120;
+    public const TIPOS = ['Recolección', 'Resolución de incidencia'];
+    // el estado no se guarda en la base: se calcula con SQL_ESTADO
+    public const ESTADOS = ['Programada', 'En curso', 'Finalizada'];
+
+    public const ORDEN_LISTADO = [
+        'id' => 'r.id_ruta',
+        'tipo' => 'r.tipo',
+        'residuo' => 'r.tipo_residuo',
+        'estado' => 'estado',
+        'camion' => 'r.matricula',
+        'destino' => 'i.nombre',
+        'inicio' => 'inicio',
+        'paradas' => 'paradas',
+    ];
+
+    // en curso si está iniciada, finalizada si terminó y no tiene frecuencia, programada en los demás casos (el mismo criterio que calcularEstadoRuta)
+    private const SQL_ESTADO = "CASE WHEN r.iniciada THEN 'En curso'
+        WHEN r.ultima_finalizacion IS NULL OR EXISTS (SELECT 1 FROM ruta_dia d WHERE d.id_ruta = r.id_ruta) THEN 'Programada'
+        ELSE 'Finalizada' END";
+
+    // el día de la última finalización a la hora de inicio programada, o el siguiente si esa hora ya había pasado (como $candidato en proximoInicio)
+    private const SQL_CANDIDATO = 'TIMESTAMP(DATE(r.ultima_finalizacion), TIME(r.fecha_hora_inicio))
+        + INTERVAL (TIME(r.fecha_hora_inicio) <= TIME(r.ultima_finalizacion)) DAY';
+    // el mismo criterio que proximoInicio: la fecha programada si nunca terminó, o el primer día de su frecuencia desde el candidato; null si terminó y no tiene frecuencia
+    private const SQL_PROXIMO = '(IF(r.ultima_finalizacion IS NULL, r.fecha_hora_inicio,
+        (SELECT MIN(' . self::SQL_CANDIDATO . ' + INTERVAL ((d.dia_semana - 1 - WEEKDAY(' . self::SQL_CANDIDATO . ') + 7) % 7) DAY)
+           FROM ruta_dia d WHERE d.id_ruta = r.id_ruta)))';
 
     // las rutas se identifican por su número incremental con el formato RUTA-01
     public static function codigo(int $id): string
@@ -53,8 +82,49 @@ class Ruta
         }
     }
 
+    // RF-RUT-02, RF-RUT-03, RF-INS-03: rutas por ID, matrícula o destino, tipos, residuos y estados, con su próximo inicio, si se atrasaron, el estado de su destino y cuántas paradas tienen
+    public static function listar(PDO $bd, array $filtros): array
+    {
+        $condiciones = [];
+        $valores = [];
+        if ($filtros['texto'] !== '') {
+            $condiciones[] = '(r.id_ruta = ? OR r.matricula LIKE ? OR i.nombre LIKE ?)';
+            // el ID se busca como se muestra en la tabla (RUTA-03) o solo con el número
+            $id = preg_match('/^(?:RUTA-)?(\d+)$/i', $filtros['texto'], $partes) ? (int) $partes[1] : 0;
+            array_push($valores, $id, "%{$filtros['texto']}%", "%{$filtros['texto']}%");
+        }
+        foreach (['tipos' => 'r.tipo', 'residuos' => 'r.tipo_residuo', 'estados' => self::SQL_ESTADO] as $clave => $columna) {
+            if ($filtros[$clave]) {
+                $condiciones[] = "($columna) IN (" . implode(', ', array_fill(0, count($filtros[$clave]), '?')) . ')';
+                array_push($valores, ...$filtros[$clave]);
+            }
+        }
+
+        // la ruta finalizada no tiene próximo inicio, así que muestra el que tuvo; la ruta de resolución tiene una sola parada: el contenedor de la incidencia
+        $consulta = $bd->prepare(
+            "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, r.matricula, r.id_incidencia AS idIncidencia,
+                    i.nombre AS instalacion, i.estado_operativo AS estadoInstalacion,
+                    IF(r.id_incidencia IS NULL, (SELECT COUNT(*) FROM ruta_contenedor rc WHERE rc.id_ruta = r.id_ruta), 1) AS paradas,
+                    " . self::SQL_ESTADO . " AS estado,
+                    COALESCE(" . self::SQL_PROXIMO . ", r.fecha_hora_inicio) AS inicio,
+                    NOT r.iniciada AND " . self::SQL_PROXIMO . " < NOW() AS atrasada
+             FROM ruta r JOIN instalacion i ON i.id_instalacion = r.id_instalacion_destino"
+            . ($condiciones ? ' WHERE ' . implode(' AND ', $condiciones) : '') . formatearOrdenTramo(self::ORDEN_LISTADO, $filtros, 'r.id_ruta')
+        );
+        $consulta->execute($valores);
+        return array_map(fn($r) => [
+            ...$r,
+            'id' => (int) $r['id'],
+            'codigo' => self::codigo((int) $r['id']),
+            'idIncidencia' => $r['idIncidencia'] === null ? null : (int) $r['idIncidencia'],
+            'paradas' => (int) $r['paradas'],
+            'inicio' => date('d/m/Y H:i', strtotime($r['inicio'])),
+            'atrasada' => (bool) $r['atrasada'],
+        ], $consulta->fetchAll());
+    }
+
     // rutas con su instalación de destino y sus contenedores en orden de visita (RF-MAP-04)
-    public static function listar(PDO $bd): array
+    public static function recorridos(PDO $bd): array
     {
         $rutas = $bd->query(
             "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, r.matricula, r.iniciada,

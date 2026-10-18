@@ -4,6 +4,7 @@ require_once __DIR__ . '/../modelos/Camion.php';
 require_once __DIR__ . '/../modelos/Contenedor.php';
 require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
+require_once __DIR__ . '/../core/pedido-tabla.php';
 
 // RF-RUT-01: el administrador crea la ruta de recolección; los contenedores llegan en el orden de visita calculado
 function crearRuta(PDO $bd, int $idAdmin, array $datos): array
@@ -67,11 +68,24 @@ function crearRuta(PDO $bd, int $idAdmin, array $datos): array
     return ['id' => $id, 'codigo' => Ruta::codigo($id)];
 }
 
-// RF-RUT-02: el administrador consulta todas las rutas
-function listarRutas(PDO $bd, int $idAdmin): array
+// RF-RUT-02, RF-RUT-03, RF-INS-03: el administrador consulta las rutas con su estado, si se atrasaron y el estado de su destino
+function listarRutas(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return Ruta::listar($bd);
+    $permitidos = ['tipos' => Ruta::TIPOS, 'residuos' => Contenedor::TIPOS, 'estados' => Ruta::ESTADOS];
+    foreach ($permitidos as $clave => $valores) {
+        if (!esListaPermitida($filtros[$clave], $valores)) {
+            responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
+        }
+    }
+    return Ruta::listar($bd, validarPedidoTabla($filtros, Ruta::ORDEN_LISTADO));
+}
+
+// RF-MAP-04: todas las rutas con su recorrido, para el mapa
+function listarRecorridos(PDO $bd, int $idAdmin): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return Ruta::recorridos($bd);
 }
 
 // RF-RUT-03: la cuadrilla tiene 10 minutos de preparación antes de la hora de inicio

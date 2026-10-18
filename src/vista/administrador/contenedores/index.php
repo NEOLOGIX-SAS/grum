@@ -19,14 +19,14 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       'buscador' => 'ID',
       'columnas' => [
         'ID' => ['ancho' => 8, 'clave' => 'id'],
-        'Tipo' => ['ancho' => 9, 'clave' => 'tipo', 'opciones' => array_combine(Contenedor::TIPOS, Contenedor::TIPOS)],
+        'Tipo' => ['ancho' => 8, 'clave' => 'tipo', 'opciones' => array_combine(Contenedor::TIPOS, Contenedor::TIPOS)],
         'Estado' => ['ancho' => 12, 'clave' => 'estado', 'opciones' => array_combine(Contenedor::ESTADOS, Contenedor::ESTADOS)],
         'Uso' => ['ancho' => 10, 'clave' => 'uso'],
         'Capacidad' => ['ancho' => 9, 'clave' => 'capacidad'],
         'Ubicación' => 10,
         'Rutas' => ['ancho' => 8, 'clave' => 'rutas'],
         'Alta' => ['ancho' => 9, 'clave' => 'alta'],
-        'Última recogida' => ['ancho' => 14, 'clave' => 'recogida'],
+        'Última recogida' => ['ancho' => 15, 'clave' => 'recogida'],
         'Gestión' => 11,
       ],
     ];

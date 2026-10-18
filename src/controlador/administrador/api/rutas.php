@@ -31,12 +31,21 @@ switch ($accion) {
     case 'finalizar':
         exigirMetodo('POST');
         responderJson(['success' => true, 'data' => finalizarRuta($bd, $idUsuario, $datos)]);
+
+    // la tabla de rutas pide de a tramos; el mapa las pide a todas con un GET sin acción
+    case 'listar':
+        exigirMetodo('GET');
+        $filtros = [
+            'texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'residuos' => listarValoresFiltro('residuo'),
+            'estados' => listarValoresFiltro('estado'),
+        ] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarRutas($bd, $idUsuario, $filtros)]);
 }
 
 exigirMetodo('GET', 'POST');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    responderJson(['success' => true, 'data' => listarRutas($bd, $idUsuario)]);
+    responderJson(['success' => true, 'data' => listarRecorridos($bd, $idUsuario)]);
 }
 
 responderJson(['success' => true, 'data' => crearRuta($bd, $idUsuario, $datos)], 201);
