@@ -7,7 +7,6 @@ $vista = 'contenedores';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
-[[$latitudSur, $longitudOeste], [$latitudNorte, $longitudEste]] = Contenedor::LIMITES_MONTEVIDEO;
 ?>
 <!-- RF-CON-01: alta de contenedores; RF-CON-02: modificación -->
 <div class="view is-active">
@@ -53,19 +52,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       </div>
     </div>
 
-    <p class="mapa-ruta-ayuda">Hacé clic en el mapa para elegir la ubicación del contenedor, dentro de Montevideo.</p>
-    <p class="mapa-aviso" id="contAviso" hidden></p>
-    <div class="mapa" id="contMapa" data-limites="<?= htmlspecialchars(json_encode(Contenedor::LIMITES_MONTEVIDEO)) ?>"></div>
-    <div class="form-row">
-      <div class="field">
-        <label for="contLatitud">Latitud</label>
-        <input type="number" id="contLatitud" step="any" min="<?= $latitudSur ?>" max="<?= $latitudNorte ?>" placeholder="Ej: -34.9011" required />
-      </div>
-      <div class="field">
-        <label for="contLongitud">Longitud</label>
-        <input type="number" id="contLongitud" step="any" min="<?= $longitudOeste ?>" max="<?= $longitudEste ?>" placeholder="Ej: -56.1645" required />
-      </div>
-    </div>
+    <?php require __DIR__ . '/../../templates/selector-ubicacion.php'; ?>
     <button type="submit" class="btn btn-accent"><?= $idContenedor ? 'Guardar cambios' : 'Dar de alta contenedor' ?></button>
   </form>
 </div>

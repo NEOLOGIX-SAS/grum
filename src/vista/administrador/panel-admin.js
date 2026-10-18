@@ -52,42 +52,128 @@ const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
 // zoom de calle fijo del mapa de un contenedor: no se mueve ni se acerca, para eso está el mapa global
 const ZOOM_UBICACION = 17;
 
-// mapa fijo centrado en un contenedor, con su marca destacada; el mapa se crea la primera vez y después se reutiliza
-function mostrarUbicacionContenedor(idMapa, c) {
+// mapa que no se arrastra ni cambia de zoom: solo muestra una ubicación
+const OPCIONES_MAPA_FIJO = {
+  dragging: false,
+  touchZoom: false,
+  scrollWheelZoom: false,
+  doubleClickZoom: false,
+  boxZoom: false,
+  keyboard: false,
+  zoomControl: false,
+};
+
+// calles de OpenStreetMap debajo de un mapa de Leaflet; OpenStreetMap exige mostrar la atribución de sus datos
+const agregarMapaBase = (mapa) =>
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(mapa);
+
+// mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo;
+// devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita) y centrar el mapa
+function iniciarSelectorUbicacion() {
+  const elementoMapa = document.getElementById('ubicacionMapa');
+  const inputLatitud = document.getElementById('ubicacionLatitud');
+  const inputLongitud = document.getElementById('ubicacionLongitud');
+  const aviso = document.getElementById('ubicacionAviso');
+  const limites = L.latLngBounds(JSON.parse(elementoMapa.dataset.limites));
+  // bloqueado, el mapa queda fijo y solo muestra la ubicación guardada
+  const bloqueado = Boolean(elementoMapa.dataset.bloqueado);
+  const mapa = L.map(elementoMapa, bloqueado ? OPCIONES_MAPA_FIJO : { maxBounds: limites.pad(0.1), maxBoundsViscosity: 1 }).fitBounds(limites);
+  mapa.setMinZoom(mapa.getZoom());
+  agregarMapaBase(mapa);
+  let marca = null;
+
+  function mostrarAviso(texto) {
+    aviso.textContent = texto;
+    aviso.hidden = !texto;
+  }
+
+  function mostrarMarca(posicion) {
+    if (marca) marca.setLatLng(posicion);
+    else marca = L.marker(posicion).addTo(mapa);
+  }
+
+  function mostrarUbicacion(latitud, longitud) {
+    inputLatitud.value = latitud;
+    inputLongitud.value = longitud;
+    if (latitud !== '') {
+      mostrarMarca([Number(latitud), Number(longitud)]);
+      return;
+    }
+    marca?.remove();
+    marca = null;
+  }
+
+  if (!bloqueado) {
+    // el clic completa la latitud y la longitud con los 7 decimales que guarda la base
+    mapa.on('click', (evento) => {
+      if (!limites.contains(evento.latlng)) {
+        mostrarAviso('La ubicación tiene que estar dentro de Montevideo.');
+        return;
+      }
+      mostrarAviso('');
+      mostrarUbicacion(evento.latlng.lat.toFixed(7), evento.latlng.lng.toFixed(7));
+    });
+    // las coordenadas escritas a mano mueven la marca cuando caen dentro de Montevideo
+    [inputLatitud, inputLongitud].forEach((input) =>
+      input.addEventListener('input', () => {
+        const posicion = L.latLng(Number(inputLatitud.value), Number(inputLongitud.value));
+        if (limites.contains(posicion)) mostrarMarca(posicion);
+      })
+    );
+  }
+
+  return { mostrarAviso, mostrarUbicacion, centrar: (latitud, longitud, zoom) => mapa.setView([Number(latitud), Number(longitud)], zoom) };
+}
+
+// mapa fijo centrado en una ubicación, con su marca destacada; el mapa se crea la primera vez y después se reutiliza
+function mostrarUbicacionFija(idMapa, latitud, longitud, htmlMarca, tamanio) {
   const elemento = document.getElementById(idMapa);
   if (typeof L === 'undefined') {
     elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
     return;
   }
   if (!elemento.mapa) {
-    elemento.mapa = L.map(elemento, {
-      dragging: false,
-      touchZoom: false,
-      scrollWheelZoom: false,
-      doubleClickZoom: false,
-      boxZoom: false,
-      keyboard: false,
-      zoomControl: false,
-    });
-    // OpenStreetMap exige mostrar la atribución de sus datos
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(elemento.mapa);
+    elemento.mapa = L.map(elemento, OPCIONES_MAPA_FIJO);
+    agregarMapaBase(elemento.mapa);
   }
-  const posicion = [Number(c.latitud), Number(c.longitud)];
+  const posicion = [Number(latitud), Number(longitud)];
   elemento.mapa.setView(posicion, ZOOM_UBICACION);
   elemento.marca?.remove();
-  // RF-MAP-01: el contenedor se identifica con su ID y el color de su tipo de residuo
   elemento.marca = L.marker(posicion, {
     interactive: false,
-    icon: L.divIcon({
-      className: '',
-      html: `<span class="mapa-marca mapa-marca-contenedor mapa-marca-destacada" style="background:${COLOR_RESIDUO[c.tipo]}">${c.id}</span>`,
-      iconSize: [36, 36],
-      iconAnchor: [18, 18],
-    }),
+    icon: L.divIcon({ className: '', html: htmlMarca, iconSize: [tamanio, tamanio], iconAnchor: [tamanio / 2, tamanio / 2] }),
   }).addTo(elemento.mapa);
+}
+
+// RF-MAP-01: el contenedor se identifica con su ID y el color de su tipo de residuo
+const mostrarUbicacionContenedor = (idMapa, c) =>
+  mostrarUbicacionFija(
+    idMapa,
+    c.latitud,
+    c.longitud,
+    `<span class="mapa-marca mapa-marca-contenedor mapa-marca-destacada" style="background:${COLOR_RESIDUO[c.tipo]}">${c.id}</span>`,
+    36
+  );
+
+// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y V o CA según su tipo
+function mostrarUbicacionInstalacion(idMapa, i) {
+  const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
+  const sigla = i.tipo === 'Vertedero' ? 'V' : 'CA';
+  mostrarUbicacionFija(idMapa, i.latitud, i.longitud, `<span class="mapa-marca mapa-marca-instalacion mapa-marca-destacada" style="background:${color}">${sigla}</span>`, 40);
+}
+
+const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
+
+// RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
+const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja' };
+
+function generarOcupacionInstalacion(i) {
+  const porcentaje = `${i.porcentaje}%`;
+  const chip = CHIP_CAPACIDAD[i.nivelCapacidad];
+  return `${formatearKilos(i.capacidadOcupada)} ` + (chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : `(${porcentaje})`);
 }
 
 const ICONOS_ACCION = {

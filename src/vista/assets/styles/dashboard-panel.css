@@ -358,6 +358,28 @@ body.panel-gestion .dash-nav-item {
   cursor: pointer;
 }
 
+/* grupo de casillas con un título como el de los campos, por ejemplo los tipos de residuo de una instalación */
+.campo-grupo {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.campo-grupo legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  color: var(--moss);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* muchos campos cortos repartidos en columnas, por ejemplo las cantidades de maquinaria */
+.grilla-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  column-gap: var(--space-2);
+}
+
 /* mapa dentro de un formulario, por ejemplo para elegir la ubicación de un contenedor */
 .card-form .mapa { margin-bottom: var(--space-2); }
 

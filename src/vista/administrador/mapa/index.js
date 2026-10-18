@@ -16,7 +16,6 @@
     [-34.65, -55.95],
   ];
 
-  const COLOR_VARIOS = '#7b3fa0';
   const COLOR_MOTIVO = {
     Rotura: '#d64545',
     Desborde: '#e08a1e',
@@ -30,6 +29,7 @@
   let capas = null;
   let datos = { contenedores: [], instalaciones: [], camiones: [], rutas: [] };
   let marcasContenedor = new Map();
+  let marcasInstalacion = new Map();
   let abiertasPorContenedor = new Map();
   const seleccion = new Set();
   let borrador = null;
@@ -168,12 +168,20 @@
     L.popup({ offset: [0, -14] }).setLatLng(marca.getLatLng()).setContent(generarPopupContenedor(c)).openOn(mapa);
   }
 
-  // la tabla de contenedores abre esta página con ?contenedor=ID: el mapa se centra en ese contenedor y muestra su detalle
-  function mostrarContenedorPedido() {
-    const pedido = marcasContenedor.get(Number(new URLSearchParams(window.location.search).get('contenedor')));
-    if (!pedido) return;
-    mapa.setView(pedido.marca.getLatLng(), 18);
-    mostrarDetalleContenedor(pedido.marca, pedido.contenedor);
+  // las consultas abren esta página con ?contenedor=ID o ?instalacion=ID: el mapa se centra en ese lugar y muestra su detalle
+  function mostrarElementoPedido() {
+    const parametros = new URLSearchParams(window.location.search);
+    const contenedor = marcasContenedor.get(Number(parametros.get('contenedor')));
+    const instalacion = marcasInstalacion.get(Number(parametros.get('instalacion')));
+    if (contenedor) {
+      mapa.setView(contenedor.marca.getLatLng(), 18);
+      mostrarDetalleContenedor(contenedor.marca, contenedor.contenedor);
+    } else if (instalacion) {
+      mapa.setView(instalacion.getLatLng(), 17);
+      instalacion.openPopup();
+    } else {
+      return;
+    }
     document.getElementById('mapaAdmin').scrollIntoView({ block: 'center' });
   }
 
@@ -224,12 +232,13 @@
   // RF-MAP-03: instalaciones con color según su tipo de residuo, o "Varios" si reciben más de uno
   function dibujarInstalaciones(instalaciones) {
     capas.instalaciones.clearLayers();
+    marcasInstalacion = new Map();
     instalaciones.forEach((ins) => {
       const residuos = (ins.tiposResiduo || '').split(', ').filter(Boolean);
       const color = residuos.length === 1 ? COLOR_RESIDUO[residuos[0]] ?? COLOR_VARIOS : COLOR_VARIOS;
       const porcentaje = Math.round((Number(ins.capacidadOcupada) / Number(ins.capacidadTotal)) * 100);
 
-      L.marker(obtenerPosicion(ins), {
+      const marca = L.marker(obtenerPosicion(ins), {
         icon: crearIcono('mapa-marca-instalacion', color, ins.tipo === 'Vertedero' ? 'V' : 'CA', 36),
         title: ins.nombre,
         zIndexOffset: 1000,
@@ -247,6 +256,7 @@
            </div>`
         )
         .addTo(capas.instalaciones);
+      marcasInstalacion.set(Number(ins.id), marca);
     });
   }
 
@@ -530,6 +540,6 @@
       return;
     }
     iniciarMapa();
-    cargarCapas().then(mostrarContenedorPedido);
+    cargarCapas().then(mostrarElementoPedido);
   });
 })();

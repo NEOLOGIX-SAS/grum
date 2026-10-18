@@ -6,6 +6,8 @@ class Instalacion
     public const TIPOS = ['Vertedero', 'Centro de acopio'];
     public const TIPOS_RESIDUO = ['Orgánico', 'Reciclable', 'Mezclado'];
     public const ESTADOS = ['Activa', 'Cerrado por capacidad', 'Fuera de servicio'];
+    // RF-INS-02, RF-INS-03: estados que elige el administrador; "Cerrado por capacidad" lo pone el sistema según la ocupación
+    public const ESTADOS_MODIFICABLES = ['Activa', 'Fuera de servicio'];
 
     // columnas por las que se puede ordenar el listado de instalaciones
     public const ORDEN_LISTADO = [
@@ -92,6 +94,44 @@ class Instalacion
         );
         $consulta->execute($valores);
         return array_map(fn($f) => [...$f, 'maquinaria' => (int) $f['maquinaria']], $consulta->fetchAll());
+    }
+
+    // RF-INS-02: todos los datos de una instalación, con sus tipos de residuo y quién la modificó por última vez
+    public static function detalle(PDO $bd, int $id): ?array
+    {
+        $consulta = $bd->prepare(
+            "SELECT i.id_instalacion AS id, i.tipo, i.nombre, i.latitud, i.longitud,
+                    i.capacidad_total AS capacidadTotal, i.capacidad_ocupada AS capacidadOcupada, i.tolerancia_capacidad AS tolerancia,
+                    i.razon_social AS razonSocial, i.rut, i.estado_operativo AS estado,
+                    DATE_FORMAT(i.fecha_ingreso, '%d/%m/%Y %H:%i') AS fechaIngreso,
+                    DATE_FORMAT(i.fecha_modificacion, '%d/%m/%Y %H:%i') AS fechaModificacion,
+                    i.id_usuario_modificacion AS idModificador, u.nombre AS modificador,
+                    (SELECT GROUP_CONCAT(r.tipo_residuo ORDER BY r.tipo_residuo)
+                       FROM instalacion_tipo_residuo r WHERE r.id_instalacion = i.id_instalacion) AS tiposResiduo
+             FROM instalacion i
+             LEFT JOIN usuario u ON u.id_usuario = i.id_usuario_modificacion
+             WHERE i.id_instalacion = ? AND i.fecha_baja IS NULL"
+        );
+        $consulta->execute([$id]);
+        $fila = $consulta->fetch();
+        return $fila ? [...$fila, 'tiposResiduo' => $fila['tiposResiduo'] === null ? [] : explode(',', $fila['tiposResiduo'])] : null;
+    }
+
+    // RF-INS-02: queda registrado quién hizo el cambio; la maquinaria del catálogo que falte se agrega en 0 (RF-INS-05) para poder guardar sus cantidades
+    public static function modificar(PDO $bd, int $id, array $datos, int $idAdmin): void
+    {
+        $bd->prepare(
+            'UPDATE instalacion SET nombre = ?, capacidad_total = ?, capacidad_ocupada = ?, tolerancia_capacidad = ?, razon_social = ?, rut = ?,
+                    estado_operativo = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE id_instalacion = ?'
+        )->execute([
+            $datos['nombre'], $datos['capacidadTotal'], $datos['capacidadOcupada'], $datos['tolerancia'], $datos['razonSocial'], $datos['rut'],
+            $datos['estado'], $idAdmin, $id,
+        ]);
+        $bd->prepare(
+            'INSERT IGNORE INTO instalacion_maquinaria (id_instalacion, id_tipo_maquinaria, cantidad)
+             SELECT ?, id_tipo_maquinaria, 0 FROM tipo_maquinaria'
+        )->execute([$id]);
     }
 
     // RF-INS-02: filtros por ID, estado operativo, tipo, nombre y tipo de residuo

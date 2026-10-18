@@ -5,6 +5,8 @@ const URL_APIS = new URL('../../../controlador/administrador/api/', document.cur
 
 // color de cada tipo de residuo en los mapas (RF-MAP-01)
 const COLOR_RESIDUO = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
+// color de una instalación que acepta más de un tipo de residuo (RF-MAP-03)
+const COLOR_VARIOS = '#7b3fa0';
 
 // utilidades
 function mostrarExito(elemento) {

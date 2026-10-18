@@ -2,46 +2,25 @@
 require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/../core/ubicacion.php';
 
-// RF-INS-01: solo el administrador registra vertederos y centros de acopio
-function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
+// RF-INS-01, RF-INS-02: datos que piden el alta y la modificación: nombre, capacidad total, tolerancia y los opcionales, con el RUT según la DGI
+function validarDatosInstalacion(array $datos): array
 {
-    exigirRol($bd, $idAdmin, 'administrador');
-
-    $tipo = $datos['tipo'] ?? '';
     $nombre = trim($datos['nombre'] ?? '');
-    $latitud = filter_var($datos['latitud'] ?? null, FILTER_VALIDATE_FLOAT);
-    $longitud = filter_var($datos['longitud'] ?? null, FILTER_VALIDATE_FLOAT);
     $capacidadTotal = filter_var($datos['capacidadTotal'] ?? null, FILTER_VALIDATE_FLOAT);
-    $capacidadOcupada = filter_var($datos['capacidadOcupada'] ?? null, FILTER_VALIDATE_FLOAT);
     $tolerancia = filter_var($datos['tolerancia'] ?? null, FILTER_VALIDATE_FLOAT);
-    $tiposResiduo = array_values(array_unique((array) ($datos['tiposResiduo'] ?? [])));
     $razonSocial = trim($datos['razonSocial'] ?? '');
     $rut = preg_replace('/\D/', '', $datos['rut'] ?? '');
 
-    if (!in_array($tipo, Instalacion::TIPOS, true)) {
-        responderJson(['success' => false, 'message' => 'Elegí si es un vertedero o un centro de acopio.'], 400);
-    }
     if ($nombre === '' || mb_strlen($nombre) > 100) {
         responderJson(['success' => false, 'message' => 'Indicá un nombre de hasta 100 caracteres.'], 400);
-    }
-    if ($latitud === false || $latitud < -90 || $latitud > 90) {
-        responderJson(['success' => false, 'message' => 'La latitud debe ser un número entre -90 y 90.'], 400);
-    }
-    if ($longitud === false || $longitud < -180 || $longitud > 180) {
-        responderJson(['success' => false, 'message' => 'La longitud debe ser un número entre -180 y 180.'], 400);
     }
     if ($capacidadTotal === false || $capacidadTotal <= 0) {
         responderJson(['success' => false, 'message' => 'La capacidad total debe ser un número mayor a 0.'], 400);
     }
-    if ($capacidadOcupada === false || $capacidadOcupada < 0 || $capacidadOcupada > $capacidadTotal) {
-        responderJson(['success' => false, 'message' => 'La capacidad ocupada debe estar entre 0 y la capacidad total.'], 400);
-    }
     if ($tolerancia === false || $tolerancia < 0) {
         responderJson(['success' => false, 'message' => 'La tolerancia de capacidad debe ser un número positivo.'], 400);
-    }
-    if (!$tiposResiduo || array_diff($tiposResiduo, Instalacion::TIPOS_RESIDUO)) {
-        responderJson(['success' => false, 'message' => 'Elegí al menos un tipo de residuo válido.'], 400);
     }
     if (mb_strlen($razonSocial) > 150) {
         responderJson(['success' => false, 'message' => 'La razón social puede tener hasta 150 caracteres.'], 400);
@@ -49,17 +28,45 @@ function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
     if ($rut !== '' && !esRutValido($rut)) {
         responderJson(['success' => false, 'message' => 'El RUT no es válido según la nomenclatura de la DGI (12 dígitos).'], 400);
     }
+    return [
+        'nombre' => $nombre, 'capacidadTotal' => $capacidadTotal, 'tolerancia' => $tolerancia,
+        'razonSocial' => $razonSocial === '' ? null : $razonSocial, 'rut' => $rut === '' ? null : $rut,
+    ];
+}
+
+// RF-INS-01: solo el administrador registra vertederos y centros de acopio
+function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+
+    $tipo = $datos['tipo'] ?? '';
+    $latitud = filter_var($datos['latitud'] ?? null, FILTER_VALIDATE_FLOAT);
+    $longitud = filter_var($datos['longitud'] ?? null, FILTER_VALIDATE_FLOAT);
+    $capacidadOcupada = filter_var($datos['capacidadOcupada'] ?? null, FILTER_VALIDATE_FLOAT);
+    $tiposResiduo = array_values(array_unique((array) ($datos['tiposResiduo'] ?? [])));
+
+    if (!in_array($tipo, Instalacion::TIPOS, true)) {
+        responderJson(['success' => false, 'message' => 'Elegí si es un vertedero o un centro de acopio.'], 400);
+    }
+    $comunes = validarDatosInstalacion($datos);
+    if (!esUbicacionEnMontevideo($latitud, $longitud)) {
+        responderJson(['success' => false, 'message' => 'La ubicación tiene que estar dentro de Montevideo.'], 400);
+    }
+    if ($capacidadOcupada === false || $capacidadOcupada < 0 || $capacidadOcupada > $comunes['capacidadTotal']) {
+        responderJson(['success' => false, 'message' => 'La capacidad ocupada debe estar entre 0 y la capacidad total.'], 400);
+    }
+    if (!$tiposResiduo || array_diff($tiposResiduo, Instalacion::TIPOS_RESIDUO)) {
+        responderJson(['success' => false, 'message' => 'Elegí al menos un tipo de residuo válido.'], 400);
+    }
 
     // RF-INS-03: al llegar al 100% de ocupación queda cerrada como destino de rutas
-    $estado = $capacidadOcupada >= $capacidadTotal ? 'Cerrado por capacidad' : 'Activa';
+    $estado = $capacidadOcupada >= $comunes['capacidadTotal'] ? 'Cerrado por capacidad' : 'Activa';
 
     try {
         $id = Instalacion::crear($bd, [
-            'tipo' => $tipo, 'nombre' => $nombre, 'latitud' => $latitud, 'longitud' => $longitud,
-            'capacidadTotal' => $capacidadTotal, 'capacidadOcupada' => $capacidadOcupada, 'tolerancia' => $tolerancia,
-            'razonSocial' => $razonSocial === '' ? null : $razonSocial, 'rut' => $rut === '' ? null : $rut,
+            'tipo' => $tipo, 'latitud' => $latitud, 'longitud' => $longitud, 'capacidadOcupada' => $capacidadOcupada,
             'estado' => $estado, 'tiposResiduo' => $tiposResiduo,
-        ]);
+        ] + $comunes);
     } catch (PDOException $e) {
         if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
             responderJson(['success' => false, 'message' => 'Ya existe una instalación con ese RUT.'], 409);
@@ -68,6 +75,76 @@ function crearInstalacion(PDO $bd, int $idAdmin, array $datos): array
         responderJson(['success' => false, 'message' => 'No se pudo registrar la instalación.'], 500);
     }
     return ['id' => $id, 'estado' => $estado];
+}
+
+// RF-INS-02, RF-INS-06: todos los datos de una instalación, con su ocupación y su maquinaria
+function obtenerDetalleInstalacion(PDO $bd, int $idAdmin, int $idInstalacion): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $detalle = Instalacion::detalle($bd, $idInstalacion);
+    if (!$detalle) {
+        responderJson(['success' => false, 'message' => 'Instalación no encontrada.'], 404);
+    }
+    return [
+        ...$detalle, ...calcularOcupacion($detalle),
+        'advertencia' => obtenerAdvertenciaCapacidad($detalle), 'maquinaria' => Instalacion::maquinaria($bd, $idInstalacion),
+    ];
+}
+
+// RF-INS-06: cantidades enteras de 0 en adelante y solo de tipos del catálogo
+function validarMaquinariaInstalacion(PDO $bd, int $idInstalacion, array $cantidades): array
+{
+    $catalogo = array_column(Instalacion::maquinaria($bd, $idInstalacion), 'id');
+    $validas = [];
+    foreach ($cantidades as $idTipo => $cantidad) {
+        $cantidad = filter_var($cantidad, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 4294967295]]);
+        if (!in_array((int) $idTipo, $catalogo, true)) {
+            responderJson(['success' => false, 'message' => 'Hay un tipo de maquinaria que no está en el catálogo.'], 400);
+        }
+        if ($cantidad === false) {
+            responderJson(['success' => false, 'message' => 'Las cantidades de maquinaria deben ser números enteros positivos.'], 400);
+        }
+        $validas[(int) $idTipo] = $cantidad;
+    }
+    return $validas;
+}
+
+// RF-INS-02: el administrador modifica el nombre, las capacidades, la tolerancia, los datos opcionales, el estado y la maquinaria;
+// el tipo, la ubicación y los tipos de residuo no cambian
+function modificarInstalacion(PDO $bd, int $idAdmin, array $datos): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $idInstalacion = (int) ($datos['idInstalacion'] ?? 0);
+    $actual = Instalacion::detalle($bd, $idInstalacion);
+    if (!$actual) {
+        responderJson(['success' => false, 'message' => 'Instalación no encontrada.'], 404);
+    }
+    // una organización no cambia su RUT ni su razón social: se pueden cargar si faltaban, pero no reemplazar
+    $datos['rut'] = $actual['rut'] ?? ($datos['rut'] ?? '');
+    $datos['razonSocial'] = $actual['razonSocial'] ?? ($datos['razonSocial'] ?? '');
+    $comunes = validarDatosInstalacion($datos);
+    $capacidadOcupada = validarOcupacion($comunes, $datos['capacidadOcupada'] ?? null);
+    $estadoElegido = $datos['estado'] ?? '';
+    if (!in_array($estadoElegido, Instalacion::ESTADOS_MODIFICABLES, true)) {
+        responderJson(['success' => false, 'message' => 'Elegí si la instalación está activa o fuera de servicio.'], 400);
+    }
+    $maquinaria = validarMaquinariaInstalacion($bd, $idInstalacion, (array) ($datos['maquinaria'] ?? []));
+
+    // RF-INS-03: en servicio, el estado sale de la ocupación: al 100% queda cerrada como destino de rutas
+    $estado = $estadoElegido === 'Fuera de servicio' ? $estadoElegido : ($capacidadOcupada >= $comunes['capacidadTotal'] ? 'Cerrado por capacidad' : 'Activa');
+
+    try {
+        Instalacion::modificar($bd, $idInstalacion, ['capacidadOcupada' => $capacidadOcupada, 'estado' => $estado] + $comunes, $idAdmin);
+        // la maquinaria se guarda en su propia transacción, con las cantidades ya validadas
+        Instalacion::actualizarMaquinaria($bd, $idInstalacion, $maquinaria, $idAdmin);
+    } catch (PDOException $e) {
+        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+            responderJson(['success' => false, 'message' => 'Ya existe una instalación con ese RUT.'], 409);
+        }
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo modificar la instalación.'], 500);
+    }
+    return ['estado' => $estado];
 }
 
 // RF-INS-02, RF-INS-03: el administrador consulta las instalaciones de a tramos, con su porcentaje de ocupación y si llegaron al aviso o al 100%
@@ -80,11 +157,15 @@ function listarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array
             responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
         }
     }
-    return array_map(function ($i) {
-        $porcentaje = (int) floor((float) $i['capacidadOcupada'] / (float) $i['capacidadTotal'] * 100);
-        $nivel = $porcentaje >= 100 ? 'llena' : ($porcentaje >= PORCENTAJE_ADVERTENCIA ? 'advertencia' : null);
-        return [...$i, 'porcentaje' => $porcentaje, 'nivelCapacidad' => $nivel];
-    }, Instalacion::listar($bd, validarPedidoTabla($filtros, Instalacion::ORDEN_LISTADO)));
+    return array_map(fn($i) => [...$i, ...calcularOcupacion($i)], Instalacion::listar($bd, validarPedidoTabla($filtros, Instalacion::ORDEN_LISTADO)));
+}
+
+// RF-INS-03: porcentaje de ocupación y si llegó al aviso o al 100%
+function calcularOcupacion(array $instalacion): array
+{
+    $porcentaje = (int) floor((float) $instalacion['capacidadOcupada'] / (float) $instalacion['capacidadTotal'] * 100);
+    $nivel = $porcentaje >= 100 ? 'llena' : ($porcentaje >= PORCENTAJE_ADVERTENCIA ? 'advertencia' : null);
+    return ['porcentaje' => $porcentaje, 'nivelCapacidad' => $nivel];
 }
 
 function buscarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array

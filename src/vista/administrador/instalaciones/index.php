@@ -17,9 +17,9 @@ require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
       'id' => 'tablaInstalaciones',
       'buscador' => 'ID o nombre',
       'columnas' => [
-        'ID' => ['ancho' => 8, 'clave' => 'id'],
+        'ID' => ['ancho' => 7, 'clave' => 'id'],
         'Nombre' => ['ancho' => 15, 'clave' => 'nombre'],
-        'Tipo' => ['ancho' => 10, 'clave' => 'tipo', 'opciones' => array_combine(Instalacion::TIPOS, Instalacion::TIPOS), 'selector' => true],
+        'Tipo' => ['ancho' => 11, 'clave' => 'tipo', 'opciones' => array_combine(Instalacion::TIPOS, Instalacion::TIPOS), 'selector' => true],
         'Estado' => ['ancho' => 13, 'clave' => 'estado', 'opciones' => array_combine(Instalacion::ESTADOS, Instalacion::ESTADOS)],
         'Residuos' => ['ancho' => 15, 'clave' => 'residuo', 'opciones' => array_combine(Instalacion::TIPOS_RESIDUO, Instalacion::TIPOS_RESIDUO), 'selector' => true],
         'Capacidad' => ['ancho' => 11, 'clave' => 'total'],

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../modelos/Contenedor.php';
 require_once __DIR__ . '/../modelos/Ruta.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/../core/ubicacion.php';
 
 // datos que piden el alta y la modificación: tipo de residuo, estado operativo, ubicación dentro de Montevideo y si es de repuesto
 function validarDatosContenedor(array $datos): array
@@ -19,8 +20,7 @@ function validarDatosContenedor(array $datos): array
     if (!in_array($estado, Contenedor::ESTADOS, true)) {
         responderJson(['success' => false, 'message' => 'Elegí un estado operativo válido.'], 400);
     }
-    [[$latitudSur, $longitudOeste], [$latitudNorte, $longitudEste]] = Contenedor::LIMITES_MONTEVIDEO;
-    if ($latitud === false || $longitud === false || $latitud < $latitudSur || $latitud > $latitudNorte || $longitud < $longitudOeste || $longitud > $longitudEste) {
+    if (!esUbicacionEnMontevideo($latitud, $longitud)) {
         responderJson(['success' => false, 'message' => 'La ubicación tiene que estar dentro de Montevideo.'], 400);
     }
     return [$tipo, $estado, $latitud, $longitud, $esRepuesto];

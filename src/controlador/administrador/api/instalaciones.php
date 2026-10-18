@@ -28,6 +28,15 @@ switch ($accion) {
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => listarInstalacionesCuadrillero($bd, $idUsuario)]);
 
+    case 'detalle':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => obtenerDetalleInstalacion($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+
+    case 'modificar':
+        exigirMetodo('POST');
+        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+        responderJson(['success' => true, 'data' => modificarInstalacion($bd, $idUsuario, $datos)]);
+
     // la tabla de instalaciones pide de a tramos; el mapa y los formularios de operarios las piden a todas con un GET sin acción
     case 'listar':
         exigirMetodo('GET');
