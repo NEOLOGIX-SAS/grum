@@ -926,6 +926,9 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 /* todas las filas miden lo mismo que una con botones de gestión (32px más el relleno y el borde de la celda), aunque no los tenga */
 .tabla-fija tbody tr { height: calc(32px + 1.4rem + 1px); }
 
+/* línea que separa la fila del total de las demás */
+.data-table .fila-total td { border-top: 1px solid var(--line); }
+
 /* títulos que ordenan su columna: se ven como el resto del encabezado; la flecha marca el sentido y va unida al título para no quedar sola abajo */
 .tabla-orden {
   padding: 0;

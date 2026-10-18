@@ -52,9 +52,8 @@
     llenarTabla('tablaMaquinaria', i.maquinaria, CELDAS_MAQUINARIA, 'No tiene maquinaria registrada.');
     // el total va en el pie para que ordenar la tabla no lo mueva
     if (i.maquinaria.length) {
-      elegir('tablaMaquinaria').insertAdjacentHTML('afterend', `<tfoot><tr><td><strong>Total</strong></td><td><strong>${formatearUnidades(totalMaquinas)}</strong></td></tr></tfoot>`);
+      elegir('tablaMaquinaria').insertAdjacentHTML('afterend', `<tfoot class="fila-total"><tr><td><strong>Total</strong></td><td><strong>${formatearUnidades(totalMaquinas)}</strong></td></tr></tfoot>`);
     }
-    elegir('tituloMaquinaria').textContent = `Maquinaria (${formatearUnidades(totalMaquinas)} en total)`;
 
     llenarDatos('datosCambios', [
       ['Última modificación', i.fechaModificacion ? `${i.fechaModificacion} por ${escaparHtml(i.modificador)} (#${i.idModificador})` : 'Sin modificaciones'],

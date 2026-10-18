@@ -44,7 +44,7 @@ require __DIR__ . '/../../templates/panel.php';
   </div>
 
   <div class="bloque-titulo">
-    <h2 id="tituloMaquinaria">Maquinaria</h2>
+    <h2>Maquinaria</h2>
   </div>
   <div class="card-form">
     <?php
