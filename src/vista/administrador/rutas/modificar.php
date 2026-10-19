@@ -115,12 +115,9 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 
     <div class="bloque-titulo">
       <h2>Cuadrilla</h2>
+      <span class="status-chip status-chip-recibido" title="Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador. Solo aparecen los de esta ruta y los que están activos, tienen el carné vigente y no tienen otra ruta programada o en curso." aria-label="Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador. Solo aparecen los de esta ruta y los que están activos, tienen el carné vigente y no tienen otra ruta programada o en curso.">i</span>
     </div>
     <div class="card-form tabla-seleccion">
-      <p class="mapa-ruta-ayuda">
-        Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador.
-        Solo aparecen los de esta ruta y los que están activos, tienen el carné vigente y no tienen otra ruta programada o en curso.
-      </p>
       <?php
       $tabla = [
         'id' => 'tablaCuadrilleros',
