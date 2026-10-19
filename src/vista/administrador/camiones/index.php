@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar camiones</h2>
-    <a href="modificar.php" class="btn btn-accent">Nuevo camión</a>
+    <a href="nuevo.php" class="btn btn-accent">Nuevo camión</a>
   </div>
 
   <div class="card-form tarjeta-consulta">

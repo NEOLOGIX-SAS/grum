@@ -5,23 +5,12 @@
 
   const elegir = (id) => document.getElementById(id);
   const form = elegir('formCamion');
-  // vacía en el alta; en la modificación, la del camión que se modifica
+  // la del camión que se modifica
   const matricula = form.dataset.matricula;
 
   function bloquear(mensaje) {
     elegir('camAviso').textContent = mensaje;
     form.hidden = true;
-  }
-
-  // RF-CAM-01: la matrícula de un camión dado de baja lo reactiva en vez de crear otro, así que antes de guardar se le pregunta al administrador
-  async function puedeRegistrar(matriculaNueva) {
-    const parecidos = await llamarApi(`${API_CAMIONES}?matricula=${encodeURIComponent(matriculaNueva)}`);
-    const camion = parecidos.find((c) => c.matricula === matriculaNueva);
-    if (camion?.estado !== 'Dado de baja') return true;
-    return confirmar(
-      { titulo: 'Reactivar camión', boton: 'Reactivar camión', cancelar: 'Descartar registro', peligro: false },
-      `El camión ${matriculaNueva} está dado de baja. Si lo reactivás, vuelve a estar disponible con los datos que cargaste, que reemplazan a los que tenía.`
-    );
   }
 
   async function cargarCamion() {
@@ -48,46 +37,27 @@
     elegir('camCombustible').value = camion.capacidadCombustible ?? '';
   }
 
-  function iniciarFormulario() {
-    // la matrícula se escribe como se guarda: en mayúsculas y sin espacios ni guiones
-    const inputMatricula = elegir('camMatricula');
-    inputMatricula.addEventListener('input', () => {
-      inputMatricula.value = inputMatricula.value.toUpperCase().replace(/[\s-]/g, '');
-    });
-
-    form.addEventListener('submit', async (evento) => {
-      evento.preventDefault();
-      const opcionales = {
-        marca: elegir('camMarca').value,
-        modelo: elegir('camModelo').value,
-        anio: elegir('camAnio').value,
-        capacidadCombustible: elegir('camCombustible').value,
-      };
-      try {
-        if (matricula) {
-          await enviarJson(`${API_CAMIONES}?accion=modificar`, 'POST', { matricula, estado: elegir('camEstado').value, ...opcionales });
-          mostrarAvisoExito(`Camión ${matricula} modificado.`);
-          return;
-        }
-        const datos = {
-          matricula: inputMatricula.value,
-          tipoCarga: elegir('camTipo').value,
-          capacidadCarga: elegir('camCarga').value,
-          capacidadTripulacion: elegir('camTripulacion').value,
-          ...opcionales,
-        };
-        if (!(await puedeRegistrar(datos.matricula))) return;
-        const resultado = await enviarJson(API_CAMIONES, 'POST', datos);
-        mostrarAvisoExito(`Camión ${resultado.matricula} ${resultado.reactivado ? 'reactivado' : 'creado'}.`);
-        form.reset();
-      } catch (error) {
-        alert(`No se pudo ${matricula ? 'modificar' : 'registrar'} el camión: ${error.message}`);
-      }
-    });
+  // RF-CAM-02: se modifican el estado y los datos opcionales
+  async function guardar(evento) {
+    evento.preventDefault();
+    const datos = {
+      matricula,
+      estado: elegir('camEstado').value,
+      marca: elegir('camMarca').value,
+      modelo: elegir('camModelo').value,
+      anio: elegir('camAnio').value,
+      capacidadCombustible: elegir('camCombustible').value,
+    };
+    try {
+      await enviarJson(`${API_CAMIONES}?accion=modificar`, 'POST', datos);
+      mostrarAvisoExito(`Camión ${matricula} modificado.`);
+    } catch (error) {
+      alert(`No se pudo modificar el camión: ${error.message}`);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    iniciarFormulario();
-    if (matricula) cargarCamion();
+    form.addEventListener('submit', guardar);
+    cargarCamion();
   });
 })();
