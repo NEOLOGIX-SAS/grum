@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'empleados';
+$titulo = 'Empleados';
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/administrador/instalaciones.php';
 

@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'rutas';
+$titulo = 'Rutas';
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';

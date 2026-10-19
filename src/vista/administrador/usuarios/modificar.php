@@ -8,7 +8,8 @@ $origen = !$idUsuario ? 'empleados' : (in_array($desde, ['empleados', 'administr
 $rolSugerido = in_array($_GET['rol'] ?? '', ['cuadrillero', 'operario', 'administrador'], true) ? $_GET['rol'] : '';
 
 $perfil = 'administrador';
-$vista = $origen;
+$titulo = $idUsuario ? "Modificar usuario $idUsuario" : 'Registrar usuario empleado';
+$menuActivo = $origen;
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">

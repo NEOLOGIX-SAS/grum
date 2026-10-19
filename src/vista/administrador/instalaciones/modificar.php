@@ -3,7 +3,7 @@
 $idInstalacion = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
 
 $perfil = 'administrador';
-$vista = 'instalaciones';
+$titulo = $idInstalacion ? "Modificar instalación $idInstalacion" : 'Nueva instalación';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
@@ -14,7 +14,7 @@ $ubicacionBloqueada = $idInstalacion !== null;
 <!-- RF-INS-01: alta de instalaciones; RF-INS-02: modificación -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $idInstalacion ? "Modificar instalación $idInstalacion" : 'Nueva instalación' ?></h2>
+    <h2><?= $titulo ?></h2>
     <a href="index.php" class="btn btn-ghost">Volver a instalaciones</a>
   </div>
 

@@ -5,7 +5,8 @@ $desde = $_GET['desde'] ?? '';
 $origen = in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'usuarios';
 
 $perfil = 'administrador';
-$vista = $origen;
+$titulo = $idUsuario ? "Usuario $idUsuario" : 'Usuario';
+$menuActivo = $origen;
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active" id="detalleUsuario" data-id="<?= $idUsuario ?>" data-origen="<?= $origen ?>">

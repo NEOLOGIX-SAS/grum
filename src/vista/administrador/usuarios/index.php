@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'usuarios';
+$titulo = 'Usuarios';
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">

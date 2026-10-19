@@ -7,16 +7,16 @@ if (!$idRuta) {
 }
 
 $perfil = 'administrador';
-$vista = 'rutas';
+require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
+$titulo = 'Modificar ruta #' . Ruta::codigo($idRuta);
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
-require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 ?>
 <!-- RF-RUT-02: modificación de rutas; RF-RUT-03: cuadrilla -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Modificar ruta <?= Ruta::codigo($idRuta) ?></h2>
+    <h2><?= $titulo ?></h2>
     <a href="ver.php?id=<?= $idRuta ?>" class="btn btn-ghost">Volver a la ruta</a>
   </div>
 

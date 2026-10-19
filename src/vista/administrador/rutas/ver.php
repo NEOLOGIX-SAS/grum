@@ -2,7 +2,8 @@
 $idRuta = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
 
 $perfil = 'administrador';
-$vista = 'rutas';
+require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
+$titulo = $idRuta ? 'Ruta ' . Ruta::codigo($idRuta) : 'Ruta';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 ?>

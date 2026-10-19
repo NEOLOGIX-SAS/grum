@@ -2,7 +2,7 @@
 $matricula = htmlspecialchars(strtoupper(trim($_GET['matricula'] ?? '')));
 
 $perfil = 'administrador';
-$vista = 'camiones';
+$titulo = trim("Camión $matricula");
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-CAM-02: consulta de un camión -->

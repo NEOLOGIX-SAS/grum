@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'contenedores';
+$titulo = 'Contenedores';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';

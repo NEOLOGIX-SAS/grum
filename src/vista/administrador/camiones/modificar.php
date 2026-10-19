@@ -3,7 +3,7 @@
 $matricula = isset($_GET['matricula']) ? htmlspecialchars(strtoupper(trim($_GET['matricula']))) : null;
 
 $perfil = 'administrador';
-$vista = 'camiones';
+$titulo = $matricula !== null ? "Modificar camión $matricula" : 'Nuevo camión';
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 // RF-CAM-02: en la modificación, la matrícula y los demás datos necesarios se muestran pero no se cambian
@@ -12,7 +12,7 @@ $bloqueado = $matricula !== null ? 'disabled' : 'required';
 <!-- RF-CAM-01: alta de camiones; RF-CAM-02: modificación -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $matricula !== null ? "Modificar camión $matricula" : 'Nuevo camión' ?></h2>
+    <h2><?= $titulo ?></h2>
     <a href="index.php" class="btn btn-ghost">Volver a camiones</a>
   </div>
 

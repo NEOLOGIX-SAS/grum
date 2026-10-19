@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'camiones';
+$titulo = 'Camiones';
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 ?>

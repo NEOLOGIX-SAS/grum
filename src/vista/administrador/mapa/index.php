@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'mapa';
+$titulo = 'Mapa';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 ?>

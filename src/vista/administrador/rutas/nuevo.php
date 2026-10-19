@@ -1,6 +1,6 @@
 <?php
 $perfil = 'administrador';
-$vista = 'rutas';
+$titulo = 'Nueva ruta';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 <!-- RF-RUT-01: alta de rutas; RF-RUT-03: cuadrilla -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Nueva ruta</h2>
+    <h2>Datos de la ruta</h2>
     <a href="index.php" class="btn btn-ghost">Volver a rutas</a>
   </div>
 
@@ -21,7 +21,6 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
     <form class="card-form form-usuario" id="formRuta"
       data-min-contenedores="<?= Ruta::MIN_CONTENEDORES ?>" data-max-contenedores="<?= Ruta::MAX_CONTENEDORES ?>"
       data-max-cuadrilleros="<?= Ruta::MAX_CUADRILLEROS ?>">
-      <h3>Ruta</h3>
       <div class="form-row">
         <div class="field">
           <label for="rutaTipo">Tipo de ruta</label>

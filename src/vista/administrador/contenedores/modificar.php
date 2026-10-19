@@ -3,7 +3,7 @@
 $idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
 
 $perfil = 'administrador';
-$vista = 'contenedores';
+$titulo = $idContenedor ? "Modificar contenedor $idContenedor" : 'Nuevo contenedor';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
@@ -11,7 +11,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 <!-- RF-CON-01: alta de contenedores; RF-CON-02: modificación -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $idContenedor ? "Modificar contenedor $idContenedor" : 'Nuevo contenedor' ?></h2>
+    <h2><?= $titulo ?></h2>
     <a href="index.php" class="btn btn-ghost">Volver a contenedores</a>
   </div>
 

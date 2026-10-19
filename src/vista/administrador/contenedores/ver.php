@@ -2,7 +2,7 @@
 $idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
 
 $perfil = 'administrador';
-$vista = 'contenedores';
+$titulo = $idContenedor ? "Contenedor #$idContenedor" : 'Contenedor';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 ?>
