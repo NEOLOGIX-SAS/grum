@@ -29,11 +29,13 @@ require __DIR__ . '/../../templates/panel.php';
 
   <div class="bloque-titulo">
     <h2>Ubicación</h2>
-    <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
   </div>
   <div class="card-form ubicacion-detalle">
     <div class="mapa" id="mapaInstalacion"></div>
-    <dl class="datos" id="datosUbicacion"></dl>
+    <div class="ubicacion-detalle-datos">
+      <dl class="datos" id="datosUbicacion"></dl>
+      <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
+    </div>
   </div>
 
   <div class="bloque-titulo">

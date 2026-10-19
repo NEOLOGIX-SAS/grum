@@ -50,11 +50,13 @@ require __DIR__ . '/../../templates/panel.php';
 
   <div class="bloque-titulo">
     <h2>Recorrido</h2>
-    <div class="bloque-titulo-acciones" id="accionesRecorrido"></div>
   </div>
   <div class="card-form ubicacion-detalle">
     <div class="mapa" id="mapaRuta"></div>
-    <dl class="datos" id="datosRecorrido"></dl>
+    <div class="ubicacion-detalle-datos">
+      <dl class="datos" id="datosRecorrido"></dl>
+      <div class="bloque-titulo-acciones" id="accionesRecorrido"></div>
+    </div>
   </div>
 
   <div class="bloque-titulo">
