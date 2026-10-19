@@ -1,14 +1,18 @@
 <?php
-// sin id es el alta de un contenedor nuevo; con id, la modificación de ese contenedor
-$idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+$idContenedor = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+// sin id no hay contenedor que modificar: el alta está en nuevo.php
+if (!$idContenedor) {
+  header('Location: nuevo.php');
+  exit;
+}
 
 $perfil = 'administrador';
-$titulo = $idContenedor ? "Modificar contenedor $idContenedor" : 'Nuevo contenedor';
+$titulo = "Modificar contenedor $idContenedor";
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 ?>
-<!-- RF-CON-01: alta de contenedores; RF-CON-02: modificación -->
+<!-- RF-CON-02: modificación de contenedores -->
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2><?= $titulo ?></h2>
@@ -18,7 +22,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
   <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="contCarga"></p>
 
-  <form class="card-form" id="formContenedor" data-id="<?= $idContenedor ?? '' ?>">
+  <form class="card-form" id="formContenedor" data-id="<?= $idContenedor ?>">
     <div class="form-row">
       <div class="field">
         <label for="contTipo">Tipo de residuo</label>
@@ -41,7 +45,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       <div class="field">
         <label for="contCapacidad">Capacidad total (litros)</label>
         <!-- RF-CON-02: la capacidad se elige en el alta y no se modifica -->
-        <input type="number" id="contCapacidad" step="0.01" min="0.01" <?= $idContenedor ? 'disabled' : 'required' ?> />
+        <input type="number" id="contCapacidad" step="0.01" min="0.01" disabled />
       </div>
       <div class="field">
         <label for="contRepuesto">Uso</label>
@@ -53,7 +57,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
     </div>
 
     <?php require __DIR__ . '/../../templates/selector-ubicacion.php'; ?>
-    <button type="submit" class="btn btn-accent"><?= $idContenedor ? 'Guardar cambios' : 'Dar de alta contenedor' ?></button>
+    <button type="submit" class="btn btn-accent">Guardar cambios</button>
   </form>
 </div>
 

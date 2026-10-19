@@ -7,7 +7,7 @@
 
   const elegir = (id) => document.getElementById(id);
   const form = elegir('formContenedor');
-  const idContenedor = Number(form.dataset.id) || null;
+  const idContenedor = Number(form.dataset.id);
 
   // mapa de la ubicación (templates/selector-ubicacion.php)
   let selector = null;
@@ -53,18 +53,11 @@
         esRepuesto: elegir('contRepuesto').checked,
       };
       try {
-        if (idContenedor) {
-          await enviarJson(`${API_CONTENEDORES}?accion=modificar`, 'POST', { ...datos, idContenedor });
-          guardado = { ...guardado, ...datos };
-          mostrarAvisoExito(`Contenedor ${idContenedor} modificado.`);
-          return;
-        }
-        const resultado = await enviarJson(API_CONTENEDORES, 'POST', { ...datos, capacidad: elegir('contCapacidad').value });
-        mostrarAvisoExito(`Contenedor creado con ID ${resultado.id}.`);
-        form.reset();
-        selector.mostrarUbicacion('', '');
+        await enviarJson(`${API_CONTENEDORES}?accion=modificar`, 'POST', { ...datos, idContenedor });
+        guardado = { ...guardado, ...datos };
+        mostrarAvisoExito(`Contenedor ${idContenedor} modificado.`);
       } catch (error) {
-        alert(`No se pudo ${idContenedor ? 'modificar' : 'crear'} el contenedor: ${error.message}`);
+        alert(`No se pudo modificar el contenedor: ${error.message}`);
       }
     });
   }
@@ -72,6 +65,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     selector = iniciarSelectorUbicacion();
     iniciarFormulario();
-    if (idContenedor) cargarContenedor();
+    cargarContenedor();
   });
 })();
