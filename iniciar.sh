@@ -7,4 +7,5 @@ echo "> Cuando inicie, tenés que abrir en el navegador: http://localhost:8000/v
 echo "   - Para detenerlo, CTRL+C en esta ventana."
 echo ""
 
+sudo /opt/lampp/lampp startmysql
 /opt/lampp/bin/php -S localhost:8000 -t "$PWD/src"
