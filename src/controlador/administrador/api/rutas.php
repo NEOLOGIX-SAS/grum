@@ -34,7 +34,23 @@ switch ($accion) {
 
     case 'opciones':
         exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => obtenerOpcionesRuta($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+        responderJson(['success' => true, 'data' => obtenerOpcionesRuta($bd, $idUsuario)]);
+
+    // tablas del formulario de una ruta: se buscan en la base de a tramos; con el ID de una ruta, incluyen lo que ya tiene asignado
+    case 'cuadrilleros':
+        exigirMetodo('GET');
+        $filtros = ['texto' => trim($_GET['texto'] ?? '')] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarCuadrillerosRuta($bd, $idUsuario, $filtros, (int) ($_GET['id'] ?? 0))]);
+
+    case 'camiones':
+        exigirMetodo('GET');
+        $filtros = ['texto' => trim($_GET['texto'] ?? '')] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarCamionesRuta($bd, $idUsuario, $filtros, (int) ($_GET['id'] ?? 0))]);
+
+    case 'incidencias':
+        exigirMetodo('GET');
+        $filtros = ['texto' => trim($_GET['texto'] ?? '')] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarIncidenciasRuta($bd, $idUsuario, $filtros, (int) ($_GET['id'] ?? 0))]);
 
     case 'modificar':
         exigirMetodo('POST');

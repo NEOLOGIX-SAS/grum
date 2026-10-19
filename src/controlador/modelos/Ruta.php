@@ -23,6 +23,10 @@ class Ruta
         'inicio' => 'inicio',
         'paradas' => 'paradas',
     ];
+    // columnas por las que se ordenan las tablas de cuadrilleros, incidencias y camiones del formulario de una ruta
+    public const ORDEN_CUADRILLEROS = ['id' => 'u.id_usuario', 'nombre' => 'u.nombre', 'ci' => 'e.ci'];
+    public const ORDEN_INCIDENCIAS = ['id' => 'inc.id_incidencia', 'motivo' => 'inc.motivo', 'residuo' => 'c.tipo_residuo'];
+    public const ORDEN_CAMIONES = ['matricula' => 'c.matricula', 'estado' => 'c.estado'];
 
     // en curso si está iniciada, finalizada si terminó y no tiene frecuencia, programada en los demás casos (el mismo criterio que calcularEstadoRuta)
     private const SQL_ESTADO = "CASE WHEN r.iniciada THEN 'En curso'
@@ -30,6 +34,9 @@ class Ruta
         ELSE 'Finalizada' END";
     // una ruta activa (programada o en curso) reserva su camión, su cuadrilla y su incidencia (CU-08 7d y 7e)
     private const SQL_ACTIVA = '(' . self::SQL_ESTADO . ") <> 'Finalizada'";
+    // CU-08 7d: el camión se puede elegir si es el que ya tiene la ruta, o si está disponible y no tiene otra ruta activa
+    private const SQL_CAMION_ELEGIBLE = "(EXISTS (SELECT 1 FROM ruta r WHERE r.matricula = c.matricula AND r.id_ruta = ?)
+        OR (c.estado = 'Disponible' AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.matricula = c.matricula AND r.id_ruta <> ? AND " . self::SQL_ACTIVA . ')))';
 
     // el día de la última finalización a la hora de inicio programada, o el siguiente si esa hora ya había pasado (como $candidato en proximoInicio)
     private const SQL_CANDIDATO = 'TIMESTAMP(DATE(r.ultima_finalizacion), TIME(r.fecha_hora_inicio))
@@ -73,47 +80,97 @@ class Ruta
     // CU-08 7e: cuadrilleros activos, con el carné vigente y sin otra ruta activa; en una modificación, también los que ya están en la ruta
     public static function cuadrillerosElegibles(PDO $bd, int $idRuta = 0): array
     {
+        return self::consultarCuadrilleros($bd, $idRuta, '', [], ' ORDER BY u.nombre');
+    }
+
+    // RF-RUT-03: los cuadrilleros que se pueden elegir, buscados por ID, nombre o CI, de a tramos para la tabla del formulario
+    public static function listarCuadrilleros(PDO $bd, array $filtros, int $idRuta = 0): array
+    {
+        $condicion = '';
+        $valores = [];
+        if ($filtros['texto'] !== '') {
+            $condicion = ' AND (u.id_usuario = ? OR u.nombre LIKE ? OR e.ci LIKE ?)';
+            $valores = [ctype_digit($filtros['texto']) ? (int) $filtros['texto'] : 0, "%{$filtros['texto']}%", "%{$filtros['texto']}%"];
+        }
+        return self::consultarCuadrilleros($bd, $idRuta, $condicion, $valores, formatearOrdenTramo(self::ORDEN_CUADRILLEROS, $filtros, 'u.id_usuario'));
+    }
+
+    private static function consultarCuadrilleros(PDO $bd, int $idRuta, string $condicion, array $valores, string $orden): array
+    {
         $consulta = $bd->prepare(
             "SELECT u.id_usuario AS id, u.nombre, e.ci
              FROM cuadrillero c JOIN usuario u USING (id_usuario) JOIN empleado e USING (id_usuario)
-             WHERE (c.fecha_baja IS NULL AND u.estado = 'Activo' AND e.vencimiento_carne_salud >= CURDATE()
-                    AND NOT EXISTS (SELECT 1 FROM ruta_cuadrillero rc JOIN ruta r ON r.id_ruta = rc.id_ruta
-                                    WHERE rc.id_cuadrillero = c.id_usuario AND r.id_ruta <> ? AND " . self::SQL_ACTIVA . "))
-                OR EXISTS (SELECT 1 FROM ruta_cuadrillero rc WHERE rc.id_cuadrillero = c.id_usuario AND rc.id_ruta = ?)
-             ORDER BY u.nombre"
+             WHERE ((c.fecha_baja IS NULL AND u.estado = 'Activo' AND e.vencimiento_carne_salud >= CURDATE()
+                     AND NOT EXISTS (SELECT 1 FROM ruta_cuadrillero rc JOIN ruta r ON r.id_ruta = rc.id_ruta
+                                     WHERE rc.id_cuadrillero = c.id_usuario AND r.id_ruta <> ? AND " . self::SQL_ACTIVA . "))
+                 OR EXISTS (SELECT 1 FROM ruta_cuadrillero rc WHERE rc.id_cuadrillero = c.id_usuario AND rc.id_ruta = ?))" . $condicion . $orden
         );
-        $consulta->execute([$idRuta, $idRuta]);
+        $consulta->execute([$idRuta, $idRuta, ...$valores]);
         return array_map(fn($c) => [...$c, 'id' => (int) $c['id']], $consulta->fetchAll());
     }
 
     // CU-08 7d: camiones disponibles sin otra ruta activa; en una modificación, también el que ya tiene la ruta
     public static function camionesElegibles(PDO $bd, int $idRuta = 0): array
     {
+        $consulta = $bd->prepare('SELECT c.matricula, c.estado, c.tipo_carga AS tipoCarga FROM camion c WHERE ' . self::SQL_CAMION_ELEGIBLE . ' ORDER BY c.matricula');
+        $consulta->execute([$idRuta, $idRuta]);
+        return $consulta->fetchAll();
+    }
+
+    // CU-08 7d: los camiones que se pueden elegir, buscados por matrícula, de a tramos para la tabla del formulario
+    public static function listarCamiones(PDO $bd, array $filtros, int $idRuta = 0): array
+    {
+        $condicion = '';
+        $valores = [$idRuta, $idRuta];
+        if ($filtros['texto'] !== '') {
+            $condicion = ' AND c.matricula LIKE ?';
+            $valores[] = '%' . strtoupper($filtros['texto']) . '%';
+        }
         $consulta = $bd->prepare(
             "SELECT c.matricula, c.estado, c.tipo_carga AS tipoCarga
              FROM camion c
-             WHERE (c.estado = 'Disponible'
-                    AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.matricula = c.matricula AND r.id_ruta <> ? AND " . self::SQL_ACTIVA . "))
-                OR EXISTS (SELECT 1 FROM ruta r WHERE r.matricula = c.matricula AND r.id_ruta = ?)
-             ORDER BY c.matricula"
+             WHERE c.estado <> 'Dado de baja' AND " . self::SQL_CAMION_ELEGIBLE . $condicion . formatearOrdenTramo(self::ORDEN_CAMIONES, $filtros, 'c.matricula')
         );
-        $consulta->execute([$idRuta, $idRuta]);
+        $consulta->execute($valores);
         return $consulta->fetchAll();
     }
 
     // RF-INC-03, CU-07: incidencias abiertas que no tienen otra ruta activa que las resuelva; en una modificación, también la que ya tiene la ruta
     public static function incidenciasElegibles(PDO $bd, int $idRuta = 0): array
     {
+        return self::consultarIncidencias($bd, $idRuta, '', [], ' ORDER BY inc.id_incidencia');
+    }
+
+    // RF-INC-03: las incidencias que puede resolver la ruta, buscadas por su ID, su motivo o el ID de su contenedor, de a tramos para la tabla del formulario
+    public static function listarIncidencias(PDO $bd, array $filtros, int $idRuta = 0): array
+    {
+        $condicion = '';
+        $valores = [];
+        if ($filtros['texto'] !== '') {
+            $numero = ltrim($filtros['texto'], '#');
+            $numero = ctype_digit($numero) ? (int) $numero : 0;
+            $condicion .= ' AND (inc.id_incidencia = ? OR inc.motivo LIKE ? OR c.id_contenedor = ?)';
+            array_push($valores, $numero, "%{$filtros['texto']}%", $numero);
+        }
+        // CU-07 5c': al modificar una ruta, la incidencia nueva tiene que ser de su mismo residuo
+        if ($idRuta) {
+            $condicion .= ' AND c.tipo_residuo = (SELECT tipo_residuo FROM ruta WHERE id_ruta = ?)';
+            $valores[] = $idRuta;
+        }
+        return self::consultarIncidencias($bd, $idRuta, $condicion, $valores, formatearOrdenTramo(self::ORDEN_INCIDENCIAS, $filtros, 'inc.id_incidencia'));
+    }
+
+    private static function consultarIncidencias(PDO $bd, int $idRuta, string $condicion, array $valores, string $orden): array
+    {
         $consulta = $bd->prepare(
             "SELECT inc.id_incidencia AS id, inc.motivo, inc.estado, DATE_FORMAT(inc.fecha_hora_creacion, '%d/%m/%Y %H:%i') AS fecha,
                     c.id_contenedor AS idContenedor, c.tipo_residuo AS tipoResiduo, c.estado_operativo AS estadoContenedor, c.latitud, c.longitud
              FROM incidencia inc JOIN contenedor c ON c.id_contenedor = inc.id_contenedor
-             WHERE (inc.estado = 'Abierta'
-                    AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.id_incidencia = inc.id_incidencia AND r.id_ruta <> ? AND " . self::SQL_ACTIVA . "))
-                OR EXISTS (SELECT 1 FROM ruta r WHERE r.id_incidencia = inc.id_incidencia AND r.id_ruta = ?)
-             ORDER BY inc.id_incidencia"
+             WHERE ((inc.estado = 'Abierta'
+                     AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.id_incidencia = inc.id_incidencia AND r.id_ruta <> ? AND " . self::SQL_ACTIVA . "))
+                 OR EXISTS (SELECT 1 FROM ruta r WHERE r.id_incidencia = inc.id_incidencia AND r.id_ruta = ?))" . $condicion . $orden
         );
-        $consulta->execute([$idRuta, $idRuta]);
+        $consulta->execute([$idRuta, $idRuta, ...$valores]);
         return array_map(fn($i) => [...$i, 'id' => (int) $i['id'], 'idContenedor' => (int) $i['idContenedor']], $consulta->fetchAll());
     }
 

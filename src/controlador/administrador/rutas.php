@@ -152,17 +152,32 @@ function modificarRuta(PDO $bd, int $idAdmin, array $datos): array
     return ['id' => $actual['id'], 'codigo' => $actual['codigo']];
 }
 
-// RF-RUT-01, RF-RUT-02: lo que se puede elegir en el alta o la modificación; con el ID de una ruta, también lo que ya tiene asignado
-function obtenerOpcionesRuta(PDO $bd, int $idAdmin, int $idRuta): array
+// RF-RUT-01, RF-RUT-02: los contenedores que se pueden elegir como paradas en el mapa del formulario
+function obtenerOpcionesRuta(PDO $bd, int $idAdmin): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return [
-        'cuadrilleros' => Ruta::cuadrillerosElegibles($bd, $idRuta),
-        'camiones' => Ruta::camionesElegibles($bd, $idRuta),
-        'destinos' => Instalacion::buscar($bd, ['estado' => 'Activa']),
-        'incidencias' => Ruta::incidenciasElegibles($bd, $idRuta),
-        'contenedores' => Ruta::contenedoresElegibles($bd),
-    ];
+    return ['contenedores' => Ruta::contenedoresElegibles($bd)];
+}
+
+// CU-08 7d: los camiones para la tabla del formulario, con si se pueden elegir; con el ID de una ruta, su camión también se puede elegir
+function listarCamionesRuta(PDO $bd, int $idAdmin, array $filtros, int $idRuta): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return Ruta::listarCamiones($bd, validarPedidoTabla($filtros, Ruta::ORDEN_CAMIONES), $idRuta);
+}
+
+// RF-RUT-03: los cuadrilleros que se pueden elegir para la ruta, buscados en la base para la tabla del formulario
+function listarCuadrillerosRuta(PDO $bd, int $idAdmin, array $filtros, int $idRuta): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return Ruta::listarCuadrilleros($bd, validarPedidoTabla($filtros, Ruta::ORDEN_CUADRILLEROS), $idRuta);
+}
+
+// RF-INC-03: las incidencias que puede resolver la ruta, buscadas en la base para la tabla del formulario
+function listarIncidenciasRuta(PDO $bd, int $idAdmin, array $filtros, int $idRuta): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return Ruta::listarIncidencias($bd, validarPedidoTabla($filtros, Ruta::ORDEN_INCIDENCIAS), $idRuta);
 }
 
 // RF-RUT-02, RF-RUT-03, RF-INS-03: el administrador consulta las rutas con su estado, si se atrasaron y el estado de su destino

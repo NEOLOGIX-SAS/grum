@@ -84,7 +84,7 @@ class Instalacion
         }
 
         $consulta = $bd->prepare(
-            "SELECT i.id_instalacion AS id, i.nombre, i.tipo, i.estado_operativo AS estado,
+            "SELECT i.id_instalacion AS id, i.nombre, i.tipo, i.estado_operativo AS estado, i.latitud, i.longitud,
                     i.capacidad_total AS capacidadTotal, i.capacidad_ocupada AS capacidadOcupada,
                     (SELECT IF(COUNT(*) = " . count(self::TIPOS_RESIDUO) . ", 'Todos', GROUP_CONCAT(r.tipo_residuo ORDER BY r.tipo_residuo SEPARATOR ', '))
                        FROM instalacion_tipo_residuo r WHERE r.id_instalacion = i.id_instalacion) AS tiposResiduo,

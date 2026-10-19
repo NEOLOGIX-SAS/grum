@@ -1,0 +1,190 @@
+<?php
+$perfil = 'administrador';
+$vista = 'rutas';
+$estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
+require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
+require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
+?>
+<!-- RF-RUT-01: alta de rutas; RF-RUT-03: cuadrilla -->
+<div class="view is-active">
+  <div class="bloque-titulo">
+    <h2>Nueva ruta</h2>
+    <a href="index.php" class="btn btn-ghost">Volver a rutas</a>
+  </div>
+
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
+  <p class="form-usuario-aviso" id="rutaAviso"></p>
+
+  <div id="contenidoRuta">
+    <!-- los límites de las paradas y de la cuadrilla son los mismos que valida el servidor; el destino, el camión, la cuadrilla y las paradas van fuera del formulario porque sus tablas tienen su propio buscador -->
+    <form class="card-form form-usuario" id="formRuta"
+      data-min-contenedores="<?= Ruta::MIN_CONTENEDORES ?>" data-max-contenedores="<?= Ruta::MAX_CONTENEDORES ?>"
+      data-max-cuadrilleros="<?= Ruta::MAX_CUADRILLEROS ?>">
+      <h3>Ruta</h3>
+      <div class="form-row">
+        <div class="field">
+          <label for="rutaTipo">Tipo de ruta</label>
+          <select id="rutaTipo" required>
+            <?php foreach (Ruta::TIPOS as $tipo): ?>
+              <option value="<?= $tipo ?>"><?= $tipo ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rutaResiduo">Tipo de residuo</label>
+          <select id="rutaResiduo" required>
+            <?php foreach (Contenedor::TIPOS as $residuo): ?>
+              <option value="<?= $residuo ?>"><?= $residuo ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      </div>
+      <div class="fila-inicio">
+        <div class="field campo-fecha">
+          <label for="rutaInicio">Fecha y hora de inicio</label>
+          <input type="datetime-local" id="rutaInicio" required />
+        </div>
+        <fieldset class="field campo-grupo">
+          <legend>Frecuencia (opcional)</legend>
+          <div class="filtro-tabla">
+            <?php foreach (Ruta::DIAS as $dia): ?>
+              <label><input type="checkbox" name="rutaDia" value="<?= $dia ?>" /><?= $dia ?></label>
+            <?php endforeach; ?>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+
+    <!-- destino y camión, cada uno con su tabla, que muestra solo lo que se puede elegir; lo elegido se muestra debajo porque una búsqueda puede sacarlo de la tabla -->
+    <div class="tablas-seleccion">
+      <div>
+        <div class="bloque-titulo">
+          <h2>Instalación de destino</h2>
+          <span class="status-chip status-chip-recibido" title="Solo aparecen las instalaciones activas que reciben el residuo de la ruta." aria-label="Solo aparecen las instalaciones activas que reciben el residuo de la ruta.">i</span>
+        </div>
+        <div class="card-form tabla-seleccion">
+          <?php
+          $tabla = [
+            'id' => 'tablaDestinos',
+            'buscador' => 'ID o nombre',
+            'ordenInicial' => 'Nombre',
+            'columnas' => [
+              'Nombre' => ['ancho' => 40, 'clave' => 'nombre'],
+              'Estado' => ['ancho' => 30, 'clave' => 'estado'],
+              'Gestión' => 30,
+            ],
+          ];
+          require __DIR__ . '/../../templates/tabla.php';
+          ?>
+          <p class="mapa-ruta-resumen" id="rutaDestinoElegido"></p>
+        </div>
+      </div>
+      <div>
+        <div class="bloque-titulo">
+          <h2>Camión</h2>
+          <span class="status-chip status-chip-recibido" title="Solo aparecen los camiones disponibles que no tienen otra ruta programada o en curso." aria-label="Solo aparecen los camiones disponibles que no tienen otra ruta programada o en curso.">i</span>
+        </div>
+        <div class="card-form tabla-seleccion">
+          <?php
+          $tabla = [
+            'id' => 'tablaCamiones',
+            'buscador' => 'Matrícula',
+            'ordenInicial' => 'Matrícula',
+            'columnas' => [
+              'Matrícula' => ['ancho' => 40, 'clave' => 'matricula'],
+              'Estado' => ['ancho' => 30, 'clave' => 'estado'],
+              'Gestión' => 30,
+            ],
+          ];
+          require __DIR__ . '/../../templates/tabla.php';
+          ?>
+          <p class="mapa-ruta-resumen" id="rutaCamionElegido"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloque-titulo">
+      <h2>Cuadrilla</h2>
+    </div>
+    <div class="card-form tabla-seleccion">
+      <p class="mapa-ruta-ayuda">
+        Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador.
+        Solo aparecen los que están activos, tienen el carné vigente y no tienen otra ruta programada o en curso.
+      </p>
+      <?php
+      $tabla = [
+        'id' => 'tablaCuadrilleros',
+        'buscador' => 'ID, nombre o CI',
+        'ordenInicial' => 'Nombre',
+        'columnas' => [
+          'ID' => ['ancho' => 10, 'clave' => 'id'],
+          'Nombre' => ['ancho' => 38, 'clave' => 'nombre'],
+          'CI' => ['ancho' => 17, 'clave' => 'ci'],
+          'Coordinador' => 15,
+          'Gestión' => 20,
+        ],
+      ];
+      require __DIR__ . '/../../templates/tabla.php';
+      ?>
+      <p class="mapa-ruta-resumen" id="rutaCuadrillaElegida"></p>
+    </div>
+
+    <div class="bloque-titulo">
+      <h2>Paradas</h2>
+    </div>
+    <div class="card-form">
+      <div id="accionesParadas">
+        <p class="mapa-ruta-ayuda">
+          Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo. Solo aparecen los funcionales en la calle del residuo de la ruta.
+        </p>
+        <div class="mapa-ruta-acciones">
+          <button type="button" class="btn btn-ghost" id="btnOrdenar">Ordenar por cercanía</button>
+          <button type="button" class="btn btn-ghost" id="btnAgregarTodos">Agregar todos los del residuo</button>
+          <button type="button" class="btn btn-ghost" id="btnQuitarTodas">Quitar todas</button>
+        </div>
+      </div>
+      <p class="mapa-ruta-resumen" id="rutaResumen"></p>
+      <div class="paradas-ruta">
+        <div class="mapa" id="mapaParadas"></div>
+        <!-- recolección: los contenedores elegidos, en orden de visita -->
+        <div class="paradas-ruta-lista tabla-seleccion" id="panelParadas">
+          <?php
+          $tabla = [
+            'id' => 'tablaParadas',
+            'columnas' => [
+              'Orden' => ['ancho' => 22, 'orden' => false],
+              'Contenedor' => ['ancho' => 38, 'orden' => false],
+              'Gestión' => ['ancho' => 40, 'orden' => false],
+            ],
+          ];
+          require __DIR__ . '/../../templates/tabla.php';
+          ?>
+        </div>
+        <!-- RF-INC-03: resolución: la incidencia que resuelve la ruta, cuyo contenedor es la única parada -->
+        <div class="paradas-ruta-lista tabla-seleccion" id="panelIncidencias" hidden>
+          <?php
+          $tabla = [
+            'id' => 'tablaIncidencias',
+            'buscador' => 'ID, motivo o contenedor',
+            'columnas' => [
+              'ID' => ['ancho' => 14, 'clave' => 'id'],
+              'Motivo' => ['ancho' => 30, 'clave' => 'motivo'],
+              'Residuo' => ['ancho' => 24, 'clave' => 'residuo'],
+              'Gestión' => 32,
+            ],
+          ];
+          require __DIR__ . '/../../templates/tabla.php';
+          ?>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" form="formRuta" class="btn btn-accent">Dar de alta ruta</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="formulario-ruta.js"></script>
+<script src="nuevo.js"></script>
+<?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

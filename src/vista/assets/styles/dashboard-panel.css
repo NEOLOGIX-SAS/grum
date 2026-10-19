@@ -523,12 +523,54 @@ body.panel-gestion .dash-nav-item {
   overflow-y: auto;
 }
 
-/* los títulos de la lista quedan a la vista mientras se desplaza */
-.paradas-ruta-lista thead th {
+/* la barra de desplazamiento fina le deja a la tabla casi todo el ancho */
+.tabla-seleccion .data-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* tablas para elegir datos de un formulario (destino, camión, cuadrilla, paradas, incidencias): el encabezado lleva la franja de color de las tablas de consulta
+   y queda fijo arriba al desplazarse; la franja va sobre el color de la tarjeta, así las filas que pasan por debajo no se ven a través */
+.tabla-seleccion .data-table th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--paper);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(color-mix(in srgb, var(--line) 50%, transparent), color-mix(in srgb, var(--line) 50%, transparent)), var(--paper);
+}
+
+/* destino y camión de una ruta: dos tarjetas lado a lado, cada una con su título y una tabla de alto fijo que se desplaza */
+.tablas-seleccion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-3);
+  align-items: start;
+}
+
+.tablas-seleccion .data-table-wrap {
+  height: 320px;
+  overflow-y: auto;
+}
+
+@media (max-width: 860px) {
+  .tablas-seleccion { grid-template-columns: 1fr; }
+}
+
+/* fecha y hora de inicio con la frecuencia al lado: los días, como píldoras, toman su ancho y la fecha se estira en el resto; los días quedan a la altura del campo */
+.fila-inicio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 var(--space-3);
+}
+
+.fila-inicio .campo-fecha { flex: 1 1 12rem; }
+
+.fila-inicio .campo-grupo { flex: 0 1 auto; }
+
+.fila-inicio .filtro-tabla {
+  min-height: 44px;
+  align-items: center;
 }
 
 @media (max-width: 860px) {
@@ -731,6 +773,9 @@ body.panel-gestion .dash-nav-item {
   color: var(--chip-rojo-texto);
 }
 
+/* el chip que tiene un tooltip lo avisa con el cursor */
+.status-chip[title] { cursor: help; }
+
 /* tarjeta de consulta: la barra de búsqueda arriba y la tabla de borde a borde debajo, hasta el fondo de la tarjeta */
 .tarjeta-consulta {
   overflow: hidden;
@@ -754,15 +799,15 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   border-top: 1px solid var(--line);
 }
 
-/* la primera y la última columna se alinean con el contenido de la barra de búsqueda; la última (gestión) va a la derecha */
+/* la primera y la última columna se alinean con el contenido de la barra de búsqueda */
 .tarjeta-consulta .data-table :is(th, td):first-child { padding-left: var(--space-4); }
 
-.tarjeta-consulta .data-table :is(th, td):last-child {
-  padding-right: var(--space-4);
-  text-align: right;
-}
+.tarjeta-consulta .data-table :is(th, td):last-child { padding-right: var(--space-4); }
 
-.tarjeta-consulta .acciones-tabla { justify-content: flex-end; }
+/* la última columna (gestión) va a la derecha, también en las tablas para elegir datos de un formulario */
+:is(.tarjeta-consulta, .tabla-seleccion) .data-table :is(th, td):last-child { text-align: right; }
+
+:is(.tarjeta-consulta, .tabla-seleccion) .acciones-tabla { justify-content: flex-end; }
 
 /* botón alineado a la izquierda, como el texto de las demás columnas; por ejemplo "Ver en mapa" en la ubicación de un contenedor */
 .tarjeta-consulta .acciones-izquierda { justify-content: flex-start; }
@@ -812,7 +857,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 }
 
 /* el mensaje de tabla vacía o de error ocupa toda la fila y va a la izquierda */
-.tarjeta-consulta .data-table td[colspan] { text-align: left; }
+:is(.tarjeta-consulta, .tabla-seleccion) .data-table td[colspan] { text-align: left; }
 
 /* buscador con la lupa dentro del campo */
 .buscador { position: relative; }
