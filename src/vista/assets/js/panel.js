@@ -33,6 +33,17 @@ function escaparHtml(texto) {
   return elemento.innerHTML;
 }
 
+// RF-USR-02: CI de 8 dígitos sin puntos ni guion; devuelve el problema, o '' si es válida
+function validarCi(ci) {
+  if (!/^[0-9]{8}$/.test(ci)) {
+    return `La cédula tiene ${ci.length} dígitos y debe tener 8 (incluido el dígito verificador).`;
+  }
+  // dígito verificador uruguayo: pesos 2,9,8,7,6,3,4 sobre los primeros 7 dígitos
+  const suma = [2, 9, 8, 7, 6, 3, 4].reduce((total, peso, i) => total + peso * Number(ci[i]), 0);
+  const digito = (10 - (suma % 10)) % 10;
+  return digito === Number(ci[7]) ? '' : `El dígito verificador de la cédula no es correcto: con esos primeros 7 números, el último debería ser ${digito}.`;
+}
+
 // filas que pide de una vez una tabla con buscador; el servidor no entrega más que esto por pedido
 const FILAS_POR_PEDIDO = 100;
 

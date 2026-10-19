@@ -1,25 +1,29 @@
 <?php
-// sin id es el alta de un empleado nuevo; con id, la modificación de ese usuario
-$idUsuario = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
-// la página vuelve a la tabla desde la que se abrió: el alta siempre es de empleados
+$idUsuario = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+// sin id no hay usuario que modificar: el alta de un empleado nuevo está en nuevo.php
+if (!$idUsuario) {
+  header('Location: nuevo.php');
+  exit;
+}
+// la página vuelve a la tabla desde la que se abrió
 $desde = $_GET['desde'] ?? '';
-$origen = !$idUsuario ? 'empleados' : (in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'usuarios');
+$origen = in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'usuarios';
 // rol de gestión ya elegido al llegar, por ejemplo desde el alta de administradores
 $rolSugerido = in_array($_GET['rol'] ?? '', ['cuadrillero', 'operario', 'administrador'], true) ? $_GET['rol'] : '';
 
 $perfil = 'administrador';
-$titulo = $idUsuario ? "Modificar usuario $idUsuario" : 'Registrar usuario empleado';
+$titulo = "Modificar usuario $idUsuario";
 $menuActivo = $origen;
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $idUsuario ? 'Modificación' : 'Alta' ?></h2>
+    <h2>Modificar usuario</h2>
     <a href="../<?= $origen ?>/index.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
   </div>
   <p class="form-usuario-aviso" id="usrResumen"></p>
 
-  <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?? '' ?>"
+  <form class="card-form form-usuario" id="formUsuario" data-id="<?= $idUsuario ?>"
     data-volver="../<?= $origen ?>/index.php" data-rol="<?= $rolSugerido ?>">
     <h3>Datos personales</h3>
     <div class="form-row">
@@ -62,9 +66,7 @@ require __DIR__ . '/../../templates/panel.php';
     <p class="form-usuario-aviso" id="usrAvisoRol" hidden>Para cambiar el rol, primero revocalo desde la tabla de
       usuarios.</p>
 
-    <button type="submit" class="btn btn-accent"
-      id="usrGuardar"><?= $idUsuario ? 'Guardar cambios' : 'Crear empleado' ?></button>
-    <div class="form-success" id="usrExito"></div>
+    <button type="submit" class="btn btn-accent" id="usrGuardar">Guardar cambios</button>
   </form>
 </div>
 

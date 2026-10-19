@@ -552,6 +552,13 @@ body.panel-gestion .dash-nav-item {
   overflow-y: auto;
 }
 
+/* en las tarjetas para elegir datos (destino, camión, cuadrilla) la tabla ocupa todo el ancho, como en las tarjetas de consulta, y la primera y la última columna se alinean con el buscador */
+.card-form.tabla-seleccion .data-table-wrap { margin-inline: calc(-1 * var(--space-3)); }
+
+.card-form.tabla-seleccion .data-table :is(th, td):first-child { padding-left: var(--space-3); }
+
+.card-form.tabla-seleccion .data-table :is(th, td):last-child { padding-right: var(--space-3); }
+
 @media (max-width: 860px) {
   .tablas-seleccion { grid-template-columns: 1fr; }
 }

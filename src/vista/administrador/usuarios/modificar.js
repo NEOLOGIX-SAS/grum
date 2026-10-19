@@ -8,29 +8,20 @@
 
   const elegir = (id) => document.getElementById(id);
   const form = elegir('formUsuario');
-  const idUsuario = Number(form.dataset.id) || null;
-  // datos actuales del usuario que se modifica; queda en null en el alta
+  const idUsuario = Number(form.dataset.id);
+  // datos actuales del usuario que se modifica
   let usuario = null;
-
-  // dígito verificador uruguayo: pesos 2,9,8,7,6,3,4 sobre los primeros 7 dígitos
-  function calcularDigitoCi(ci) {
-    const suma = [2, 9, 8, 7, 6, 3, 4].reduce((total, peso, i) => total + peso * Number(ci[i]), 0);
-    return (10 - (suma % 10)) % 10;
-  }
-
-  const esCiValida = (ci) => /^[0-9]{8}$/.test(ci) && calcularDigitoCi(ci) === Number(ci[7]);
 
   function bloquear(mensaje) {
     elegir('usrResumen').textContent = mensaje;
     form.querySelectorAll('input, select, button').forEach((elemento) => (elemento.disabled = true));
   }
 
-  // alta: cuadrillero u operario; sin rol: ninguno, cuadrillero, operario o, solo para el raíz, administrador (RF-ADM-02);
+  // sin rol: ninguno, cuadrillero, operario o, solo para el raíz, administrador (RF-ADM-02);
   // con rol: queda fijo, porque se tiene uno solo además de vecino (RF-USR-05)
   function llenarRoles() {
     const actual = usuario?.rolGestion;
     let roles = ['', 'cuadrillero', 'operario', ...(esRaiz ? ['administrador'] : [])];
-    if (!idUsuario) roles = ['cuadrillero', 'operario'];
     if (actual) roles = [actual];
 
     const select = elegir('usrRol');
@@ -43,10 +34,10 @@
     if (roles.includes(form.dataset.rol)) select.value = form.dataset.rol;
   }
 
-  // los datos de empleado se piden en el alta, si ya es empleado o si se le asigna un rol
+  // los datos de empleado se piden si ya es empleado o si se le asigna un rol
   function actualizarCampos() {
     const rol = elegir('usrRol').value;
-    const pideEmpleado = !idUsuario || Boolean(usuario?.esEmpleado) || rol !== '';
+    const pideEmpleado = Boolean(usuario?.esEmpleado) || rol !== '';
     elegir('bloqueEmpleado').hidden = !pideEmpleado;
     elegir('usrCi').required = pideEmpleado;
     elegir('usrCarne').required = pideEmpleado;
@@ -84,13 +75,11 @@
   }
 
   async function iniciar() {
-    if (idUsuario) {
-      try {
-        await cargarUsuario();
-      } catch (error) {
-        bloquear(error.message);
-        return;
-      }
+    try {
+      await cargarUsuario();
+    } catch (error) {
+      bloquear(error.message);
+      return;
     }
     llenarRoles();
     actualizarCampos();
@@ -117,35 +106,17 @@
       idInstalacion: elegir('usrInstalacion').value,
     };
 
-    if (!elegir('bloqueEmpleado').hidden) {
-      if (datos.ci.length !== 8) {
-        alert(`La cédula tiene ${datos.ci.length} dígitos y debe tener 8 (incluido el dígito verificador).`);
-        return;
-      }
-      if (!esCiValida(datos.ci)) {
-        alert(`El dígito verificador de la cédula no es correcto: con esos primeros 7 números, el último debería ser ${calcularDigitoCi(datos.ci)}.`);
-        return;
-      }
+    const errorCi = elegir('bloqueEmpleado').hidden ? '' : validarCi(datos.ci);
+    if (errorCi) {
+      alert(errorCi);
+      return;
     }
 
-    const exito = elegir('usrExito');
     try {
-      // al guardar una modificación se vuelve a la tabla desde la que se abrió la página
-      if (idUsuario) {
-        await enviarJson(`${API_USUARIOS}?accion=usuario`, 'POST', { ...datos, idUsuario });
-        window.location.href = form.dataset.volver;
-        return;
-      }
-      const resultado = await enviarJson(`${API_USUARIOS}?accion=rol-gestion`, 'POST', datos);
-      // RF-USR-02: la contraseña generada se le muestra al administrador, y el aviso queda fijo para poder copiarla
-      exito.textContent =
-        `✓ Empleado creado con ID ${resultado.idUsuario}. Contraseña temporal: ${resultado.claveGenerada} ` +
-        '(se le pide cambiarla al iniciar sesión).';
-      exito.classList.add('is-visible');
-      form.reset();
-      actualizarCampos();
+      await enviarJson(`${API_USUARIOS}?accion=usuario`, 'POST', { ...datos, idUsuario });
+      // al guardar se vuelve a la tabla desde la que se abrió la página
+      window.location.href = form.dataset.volver;
     } catch (error) {
-      exito.classList.remove('is-visible');
       alert('No se pudieron guardar los datos: ' + error.message);
     }
   }
