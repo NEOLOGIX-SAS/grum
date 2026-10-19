@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Buscar instalaciones</h2>
-    <a href="modificar.php" class="btn btn-accent">Nueva instalación</a>
+    <a href="nuevo.php" class="btn btn-accent">Nueva instalación</a>
   </div>
 
   <div class="card-form tarjeta-consulta">

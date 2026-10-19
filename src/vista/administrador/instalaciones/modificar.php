@@ -1,17 +1,20 @@
 <?php
-// sin id es el alta de una instalación nueva; con id, la modificación de esa instalación
-$idInstalacion = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+$idInstalacion = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+// sin id no hay instalación que modificar: el alta está en nuevo.php
+if (!$idInstalacion) {
+  header('Location: nuevo.php');
+  exit;
+}
 
 $perfil = 'administrador';
-$titulo = $idInstalacion ? "Modificar instalación $idInstalacion" : 'Nueva instalación';
+$titulo = "Modificar instalación $idInstalacion";
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
-// RF-INS-02: en la modificación, el tipo, la ubicación y los tipos de residuo se muestran pero no se cambian
-$bloqueado = $idInstalacion ? 'disabled' : 'required';
-$ubicacionBloqueada = $idInstalacion !== null;
+// RF-INS-02: el tipo, la ubicación y los tipos de residuo se muestran pero no se cambian
+$ubicacionBloqueada = true;
 ?>
-<!-- RF-INS-01: alta de instalaciones; RF-INS-02: modificación -->
+<!-- RF-INS-02: modificación de instalaciones -->
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2><?= $titulo ?></h2>
@@ -21,12 +24,12 @@ $ubicacionBloqueada = $idInstalacion !== null;
   <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="insAviso"></p>
 
-  <form class="card-form form-usuario" id="formInstalacion" data-id="<?= $idInstalacion ?? '' ?>">
+  <form class="card-form form-usuario" id="formInstalacion" data-id="<?= $idInstalacion ?>">
     <h3>Instalación</h3>
     <div class="form-row">
       <div class="field">
         <label for="insTipo">Tipo de instalación</label>
-        <select id="insTipo" <?= $bloqueado ?>>
+        <select id="insTipo" disabled>
           <?php foreach (Instalacion::TIPOS as $tipo): ?>
             <option value="<?= $tipo ?>"><?= $tipo ?></option>
           <?php endforeach; ?>
@@ -41,7 +44,7 @@ $ubicacionBloqueada = $idInstalacion !== null;
       <legend>Tipos de residuo</legend>
       <div class="mapa-capas">
         <?php foreach (Instalacion::TIPOS_RESIDUO as $residuo): ?>
-          <label class="campo-casilla"><input type="checkbox" name="insResiduo" value="<?= $residuo ?>" <?= $idInstalacion ? 'disabled' : '' ?> /> <?= $residuo ?></label>
+          <label class="campo-casilla"><input type="checkbox" name="insResiduo" value="<?= $residuo ?>" disabled /> <?= $residuo ?></label>
         <?php endforeach; ?>
       </div>
     </fieldset>
@@ -67,20 +70,18 @@ $ubicacionBloqueada = $idInstalacion !== null;
       </div>
     </div>
 
-    <?php if ($idInstalacion): ?>
-      <h3>Estado</h3>
-      <div class="form-row">
-        <div class="field">
-          <label for="insEstado">Estado operativo</label>
-          <select id="insEstado" required>
-            <?php foreach (Instalacion::ESTADOS_MODIFICABLES as $estado): ?>
-              <option value="<?= $estado ?>"><?= $estado ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
+    <h3>Estado</h3>
+    <div class="form-row">
+      <div class="field">
+        <label for="insEstado">Estado operativo</label>
+        <select id="insEstado" required>
+          <?php foreach (Instalacion::ESTADOS_MODIFICABLES as $estado): ?>
+            <option value="<?= $estado ?>"><?= $estado ?></option>
+          <?php endforeach; ?>
+        </select>
       </div>
-      <p class="form-usuario-aviso" id="insNotaEstado"></p>
-    <?php endif; ?>
+    </div>
+    <p class="form-usuario-aviso" id="insNotaEstado"></p>
 
     <h3>Datos opcionales</h3>
     <div class="form-row">
@@ -93,17 +94,13 @@ $ubicacionBloqueada = $idInstalacion !== null;
         <input type="text" id="insRut" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" title="12 dígitos, según la DGI" placeholder="12 dígitos" />
       </div>
     </div>
-    <?php if ($idInstalacion): ?>
-      <p class="form-usuario-aviso">El RUT y la razón social de la organización no se cambian: si faltaban se pueden cargar, pero una vez guardados quedan fijos.</p>
-    <?php endif; ?>
+    <p class="form-usuario-aviso">El RUT y la razón social de la organización no se cambian: si faltaban se pueden cargar, pero una vez guardados quedan fijos.</p>
 
-    <?php if ($idInstalacion): ?>
-      <!-- RF-INS-05, RF-INS-06: una cantidad por cada tipo del catálogo; los campos los arma modificar.js -->
-      <h3>Maquinaria</h3>
-      <div class="grilla-campos" id="insMaquinaria"></div>
-    <?php endif; ?>
+    <!-- RF-INS-05, RF-INS-06: una cantidad por cada tipo del catálogo; los campos los arma modificar.js -->
+    <h3>Maquinaria</h3>
+    <div class="grilla-campos" id="insMaquinaria"></div>
 
-    <button type="submit" class="btn btn-accent"><?= $idInstalacion ? 'Guardar cambios' : 'Dar de alta instalación' ?></button>
+    <button type="submit" class="btn btn-accent">Guardar cambios</button>
   </form>
 </div>
 

@@ -7,7 +7,7 @@
 
   const elegir = (id) => document.getElementById(id);
   const form = elegir('formInstalacion');
-  const idInstalacion = Number(form.dataset.id) || null;
+  const idInstalacion = Number(form.dataset.id);
   // mapa de la ubicación (templates/selector-ubicacion.php)
   let selector = null;
 
@@ -61,54 +61,31 @@
     mostrarMaquinaria(instalacion.maquinaria);
   }
 
-  function iniciarFormulario() {
-    form.addEventListener('submit', async (evento) => {
-      evento.preventDefault();
-      const datos = {
-        nombre: elegir('insNombre').value,
-        capacidadTotal: elegir('insTotal').value,
-        capacidadOcupada: elegir('insOcupada').value,
-        tolerancia: elegir('insTolerancia').value,
-        razonSocial: elegir('insRazon').value,
-        rut: elegir('insRut').value,
-      };
-      try {
-        if (idInstalacion) {
-          const maquinaria = Object.fromEntries([...elegir('insMaquinaria').querySelectorAll('input')].map((input) => [input.dataset.tipo, input.value]));
-          const resultado = await enviarJson(`${API_INSTALACIONES}?accion=modificar`, 'POST', {
-            ...datos,
-            idInstalacion,
-            estado: elegir('insEstado').value,
-            maquinaria,
-          });
-          mostrarNotaEstado(resultado.estado);
-          mostrarAvisoExito(`Instalación ${idInstalacion} modificada. Estado: ${resultado.estado}.`);
-          return;
-        }
-        const tiposResiduo = listarResiduos().filter((casilla) => casilla.checked).map((casilla) => casilla.value);
-        if (!tiposResiduo.length) {
-          alert('Elegí al menos un tipo de residuo.');
-          return;
-        }
-        const resultado = await enviarJson(API_INSTALACIONES, 'POST', {
-          ...datos,
-          tipo: elegir('insTipo').value,
-          latitud: elegir('ubicacionLatitud').value,
-          longitud: elegir('ubicacionLongitud').value,
-          tiposResiduo,
-        });
-        mostrarAvisoExito(`Instalación creada con ID ${resultado.id}. Estado: ${resultado.estado}.`);
-        form.reset();
-        selector.mostrarUbicacion('', '');
-      } catch (error) {
-        alert(`No se pudo ${idInstalacion ? 'modificar' : 'registrar'} la instalación: ${error.message}`);
-      }
-    });
+  async function guardar(evento) {
+    evento.preventDefault();
+    const datos = {
+      idInstalacion,
+      nombre: elegir('insNombre').value,
+      capacidadTotal: elegir('insTotal').value,
+      capacidadOcupada: elegir('insOcupada').value,
+      tolerancia: elegir('insTolerancia').value,
+      razonSocial: elegir('insRazon').value,
+      rut: elegir('insRut').value,
+      estado: elegir('insEstado').value,
+      maquinaria: Object.fromEntries([...elegir('insMaquinaria').querySelectorAll('input')].map((input) => [input.dataset.tipo, input.value])),
+    };
+    try {
+      const resultado = await enviarJson(`${API_INSTALACIONES}?accion=modificar`, 'POST', datos);
+      mostrarNotaEstado(resultado.estado);
+      mostrarAvisoExito(`Instalación ${idInstalacion} modificada. Estado: ${resultado.estado}.`);
+    } catch (error) {
+      alert(`No se pudo modificar la instalación: ${error.message}`);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     selector = iniciarSelectorUbicacion();
-    iniciarFormulario();
-    if (idInstalacion) cargarInstalacion();
+    form.addEventListener('submit', guardar);
+    cargarInstalacion();
   });
 })();
