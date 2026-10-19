@@ -3,13 +3,9 @@
 
   const API_RUTAS = `${URL_APIS}rutas.php`;
 
-  const AVISO_ATRASADA = 'Programación atrasada: la ruta no se inició a su hora';
-
-  // RF-RUT-03, RF-INS-03: la ruta programada que pasó su hora sin iniciarse o que tiene un destino que no está activo lleva un "!" que muestra sus avisos al pasar el mouse, uno por línea
+  // RF-RUT-03, RF-INS-03: la ruta con avisos lleva un "!" que los muestra al pasar el mouse, uno por línea
   function generarCeldaEstado(r) {
-    const avisos = [];
-    if (r.atrasada) avisos.push(AVISO_ATRASADA);
-    if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
+    const avisos = listarAvisosRuta(r);
     const chipEstado = `<span class="status-chip status-chip-${CHIP_ESTADO_RUTA[r.estado]}">${r.estado}</span>`;
     if (!avisos.length) return chipEstado;
     const texto = avisos.join('\n');

@@ -6,58 +6,6 @@ require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Alta de ruta</h2>
-  </div>
-
-  <form class="card-form mapa-ruta" id="formRuta">
-    <div class="form-row">
-      <div class="field">
-        <label for="rutaInstalacion">Instalación de partida y destino</label>
-        <select id="rutaInstalacion" required></select>
-      </div>
-      <div class="field">
-        <label for="rutaResiduo">Tipo de residuo</label>
-        <select id="rutaResiduo" required>
-          <option value="Orgánico">Orgánico</option>
-          <option value="Reciclable">Reciclable</option>
-          <option value="Mezclado">Mezclado</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="field">
-        <label for="rutaCamion">Camión</label>
-        <select id="rutaCamion" required></select>
-      </div>
-      <div class="field">
-        <label for="rutaInicio">Fecha y hora de inicio</label>
-        <input type="datetime-local" id="rutaInicio" required />
-      </div>
-    </div>
-    <div class="field">
-      <span>Frecuencia (opcional)</span>
-      <div class="mapa-capas" id="rutaDias">
-        <label><input type="checkbox" value="Lunes" /> Lunes</label>
-        <label><input type="checkbox" value="Martes" /> Martes</label>
-        <label><input type="checkbox" value="Miércoles" /> Miércoles</label>
-        <label><input type="checkbox" value="Jueves" /> Jueves</label>
-        <label><input type="checkbox" value="Viernes" /> Viernes</label>
-        <label><input type="checkbox" value="Sábado" /> Sábado</label>
-        <label><input type="checkbox" value="Domingo" /> Domingo</label>
-      </div>
-    </div>
-    <label class="mapa-ruta-modo"><input type="checkbox" id="rutaModo" checked /> Modo selección: el clic en un contenedor lo agrega o lo quita de la ruta</label>
-    <p class="mapa-ruta-ayuda" id="rutaSeleccion">Activá el modo selección y hacé clic en los contenedores del mapa para agregarlos o quitarlos de la ruta.</p>
-    <div class="mapa-ruta-acciones">
-      <button type="button" class="btn btn-ghost" id="rutaTodos">Seleccionar todos los del tipo</button>
-      <button type="button" class="btn btn-ghost" id="rutaLimpiar">Limpiar selección</button>
-      <button type="submit" class="btn btn-accent" id="rutaGuardar" disabled>Guardar ruta</button>
-    </div>
-    <p class="mapa-ruta-resumen" id="rutaResumen" hidden></p>
-    <div class="form-success" id="rutaExito"></div>
-  </form>
-
-  <div class="bloque-titulo">
     <h2>Consulta</h2>
   </div>
   <div class="mapa-capas" id="mapaCapas">

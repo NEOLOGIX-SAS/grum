@@ -32,6 +32,18 @@ switch ($accion) {
         exigirMetodo('POST');
         responderJson(['success' => true, 'data' => finalizarRuta($bd, $idUsuario, $datos)]);
 
+    case 'opciones':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => obtenerOpcionesRuta($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+
+    case 'modificar':
+        exigirMetodo('POST');
+        responderJson(['success' => true, 'data' => modificarRuta($bd, $idUsuario, $datos)]);
+
+    case 'detalle':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => obtenerDetalleRuta($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+
     // la tabla de rutas pide de a tramos; el mapa las pide a todas con un GET sin acción
     case 'listar':
         exigirMetodo('GET');

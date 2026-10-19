@@ -475,21 +475,10 @@ body.panel-gestion .dash-nav-item {
 
 .mapa-marca-contenedor { border-radius: 50%; }
 
-/* contenedor elegido para la ruta que se está armando */
+/* contenedor elegido como parada de la ruta que se está armando */
 .mapa-marca-contenedor.is-seleccionado {
   border-color: #ffd400;
   box-shadow: 0 0 0 3px #2c3930, 0 1px 6px rgba(0, 0, 0, 0.5);
-}
-
-.mapa-ruta { margin-bottom: var(--space-3); }
-
-.mapa-ruta-modo {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: var(--space-1);
-  font-size: 0.92rem;
-  cursor: pointer;
 }
 
 .mapa-ruta-ayuda {
@@ -511,6 +500,39 @@ body.panel-gestion .dash-nav-item {
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
   line-height: 1.5;
+}
+
+/* paradas de una ruta: el mapa para elegirlas y, al lado, la lista en orden de visita, que se desplaza si es larga */
+.paradas-ruta {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--space-3);
+  align-items: start;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.paradas-ruta .mapa {
+  height: 480px;
+  margin-bottom: 0;
+}
+
+/* el que se desplaza es el contenedor de la tabla, que ya tiene su propio desplazamiento horizontal; así los títulos fijos funcionan */
+.paradas-ruta-lista .data-table-wrap {
+  max-height: 480px;
+  margin-top: 0;
+  overflow-y: auto;
+}
+
+/* los títulos de la lista quedan a la vista mientras se desplaza */
+.paradas-ruta-lista thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+
+@media (max-width: 860px) {
+  .paradas-ruta { grid-template-columns: 1fr; }
 }
 
 .mapa-leyenda-linea {
@@ -931,6 +953,19 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 }
 
 .datos dd { font-weight: 500; }
+
+/* un chip largo, como un aviso, corta su texto dentro de la columna en lugar de salirse, y si dos chips no entran juntos el segundo baja de renglón;
+   el radio deja redondo el chip de un renglón y apenas redondeado el de dos */
+.datos dd .status-chip {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.15rem 0;
+  border-radius: 0.9rem;
+  white-space: normal;
+}
+
+/* un dato que ocupa dos filas de su columna, como el estado de una ruta con sus avisos: usa el lugar de abajo sin estirar la fila de los demás */
+.datos-fila-doble { grid-row: span 2; }
 
 /* varios botones a la derecha del título de un bloque */
 .bloque-titulo-acciones {

@@ -160,10 +160,76 @@ const mostrarUbicacionContenedor = (idMapa, c) =>
   );
 
 // RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y V o CA según su tipo
-function mostrarUbicacionInstalacion(idMapa, i) {
+function generarMarcaInstalacion(i) {
   const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
   const sigla = i.tipo === 'Vertedero' ? 'V' : 'CA';
-  mostrarUbicacionFija(idMapa, i.latitud, i.longitud, `<span class="mapa-marca mapa-marca-instalacion mapa-marca-destacada" style="background:${color}">${sigla}</span>`, 40);
+  return `<span class="mapa-marca mapa-marca-instalacion mapa-marca-destacada" style="background:${color}">${sigla}</span>`;
+}
+
+const mostrarUbicacionInstalacion = (idMapa, i) => mostrarUbicacionFija(idMapa, i.latitud, i.longitud, generarMarcaInstalacion(i), 40);
+
+// RF-MAP-04: recorrido de una ruta trazado por las calles con el servicio público de OSRM, que acepta hasta 25 puntos por pedido
+const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+const MAX_PUNTOS_OSRM = 25;
+// los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
+const trazados = new Map();
+
+const obtenerPosicion = (fila) => [Number(fila.latitud), Number(fila.longitud)];
+
+// cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
+const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
+
+// el recorrido sale de la primera parada, sigue el orden de visita y termina en la instalación de destino
+const obtenerPuntosRuta = (paradas, destino) => [...paradas.map(obtenerPosicion), obtenerPosicion(destino)];
+
+// distancia en metros entre dos puntos [lat, lng] sobre la superficie terrestre
+function calcularDistancia([lat1, lng1], [lat2, lng2]) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + calcularDistancia(puntos[i], p), 0);
+
+const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
+
+// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta
+async function trazarRecorrido(puntos) {
+  const clave = puntos.map((p) => p.join(',')).join(';');
+  if (trazados.has(clave)) return trazados.get(clave);
+
+  let resultado;
+  try {
+    const linea = [];
+    let metros = 0;
+    for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
+      const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
+      const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
+      const control = new AbortController();
+      const temporizador = setTimeout(() => control.abort(), 8000);
+      const respuesta = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
+      clearTimeout(temporizador);
+      const cuerpo = await respuesta.json();
+      if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
+      linea.push(...cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]));
+      metros += cuerpo.routes[0].distance;
+    }
+    resultado = { linea, metros, porCalles: true };
+  } catch {
+    resultado = { linea: puntos, metros: calcularDistanciaRecta(puntos), porCalles: false };
+  }
+  trazados.set(clave, resultado);
+  return resultado;
+}
+
+// RF-RUT-03, RF-INS-03: avisos de una ruta programada que pasó su hora sin iniciarse o que tiene un destino que no está activo
+function listarAvisosRuta(r) {
+  const avisos = [];
+  if (r.atrasada) avisos.push('Programación atrasada: la ruta no se inició a su hora');
+  if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
+  return avisos;
 }
 
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
@@ -183,6 +249,8 @@ const ICONOS_ACCION = {
   reactivar: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />',
   revocar: '<circle cx="9" cy="8" r="3.2" /><path d="M3 20c1.2-3.2 3.6-4.8 6-4.8s4.8 1.6 6 4.8" /><path d="M16 11h6" />',
   eliminar: '<path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" />',
+  subir: '<path d="M12 19V5" /><path d="m5 12 7-7 7 7" />',
+  bajar: '<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />',
 };
 
 const generarIconoAccion = (accion) =>
@@ -194,8 +262,11 @@ const generarBotonAccion = (accion, id, titulo, clase = '') =>
 const SIN_DATOS = 'Sin datos';
 
 // páginas de consulta: cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
+// un tercer elemento opcional es la clase del dato, por ejemplo datos-fila-doble
 function llenarDatos(id, pares) {
-  document.getElementById(id).innerHTML = pares.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`).join('');
+  document.getElementById(id).innerHTML = pares
+    .map(([titulo, valor, clase]) => `<div${clase ? ` class="${clase}"` : ''}><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`)
+    .join('');
 }
 
 // estados de la incidencia: clase del chip y paso de la barra de avance

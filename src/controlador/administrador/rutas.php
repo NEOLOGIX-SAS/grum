@@ -6,66 +6,163 @@ require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
 
-// RF-RUT-01: el administrador crea la ruta de recolección; los contenedores llegan en el orden de visita calculado
+// RF-RUT-01, RF-RUT-03, CU-07, CU-08: datos del alta o de la modificación de una ruta; $ruta es la que se modifica, con su detalle
+function validarDatosRuta(PDO $bd, array $datos, ?array $ruta): array
+{
+    $idRuta = $ruta['id'] ?? 0;
+    $error = fn(string $mensaje) => responderJson(['success' => false, 'message' => $mensaje], 400);
+
+    // RF-RUT-02: en la modificación, el tipo y el residuo no cambian
+    $tipo = $ruta['tipo'] ?? ($datos['tipo'] ?? '');
+    if (!in_array($tipo, Ruta::TIPOS, true)) {
+        $error('Elegí un tipo de ruta válido.');
+    }
+
+    $idIncidencia = null;
+    $contenedores = [];
+    if ($tipo === 'Recolección') {
+        $tipoResiduo = $ruta['tipoResiduo'] ?? ($datos['tipoResiduo'] ?? '');
+        if (!in_array($tipoResiduo, Contenedor::TIPOS, true)) {
+            $error('Elegí un tipo de residuo válido.');
+        }
+        // los contenedores llegan en orden de visita
+        $contenedores = array_map('intval', (array) ($datos['contenedores'] ?? []));
+        $cantidad = count($contenedores);
+        if (count(array_unique($contenedores)) !== $cantidad) {
+            $error('Hay contenedores repetidos en la ruta.');
+        }
+        if ($cantidad < Ruta::MIN_CONTENEDORES || $cantidad > Ruta::MAX_CONTENEDORES) {
+            $error(sprintf('La ruta debe tener entre %d y %d contenedores (tiene %d).', Ruta::MIN_CONTENEDORES, Ruta::MAX_CONTENEDORES, $cantidad));
+        }
+        $invalidos = array_diff($contenedores, Ruta::contenedoresValidos($bd, $contenedores, $tipoResiduo));
+        if ($invalidos) {
+            $lista = implode(', ', array_map(fn($id) => "#$id", $invalidos));
+            $error(count($invalidos) === 1
+                ? "El contenedor $lista no está funcional en la calle o no es de residuo $tipoResiduo: quitalo de la ruta."
+                : "Los contenedores $lista no están funcionales en la calle o no son de residuo $tipoResiduo: quitalos de la ruta.");
+        }
+    } else {
+        // RF-INC-03: la ruta de resolución tiene una única incidencia, y su residuo es el del contenedor denunciado
+        $idIncidencia = (int) ($datos['idIncidencia'] ?? 0);
+        $incidencia = array_values(array_filter(Ruta::incidenciasElegibles($bd, $idRuta), fn($i) => $i['id'] === $idIncidencia))[0] ?? null;
+        if (!$incidencia || $incidencia['estado'] !== 'Abierta') {
+            $error('Elegí una incidencia abierta que no tenga otra ruta de resolución.');
+        }
+        if ($ruta && $idIncidencia !== $ruta['idIncidencia']) {
+            // CU-07 5a, 5c' y 5d': la incidencia se cambia solo antes de la hora de inicio y por otra del mismo residuo
+            if (!$ruta['antesDelInicio']) {
+                $error('La ruta ya pasó su hora de inicio: la incidencia no se puede cambiar.');
+            }
+            if ($incidencia['tipoResiduo'] !== $ruta['tipoResiduo']) {
+                $error("La incidencia #$idIncidencia es de residuo {$incidencia['tipoResiduo']}: para resolverla hay que crear otra ruta de resolución.");
+            }
+        }
+        $tipoResiduo = $incidencia['tipoResiduo'];
+    }
+
+    // CU-08 7c: el destino tiene que estar activo y recibir el residuo de la ruta
+    $idInstalacion = (int) ($datos['idInstalacion'] ?? 0);
+    $instalacion = $idInstalacion ? Instalacion::buscar($bd, ['id' => $idInstalacion])[0] ?? null : null;
+    if (!$instalacion || $instalacion['estado'] !== 'Activa') {
+        $error('Elegí una instalación de destino activa.');
+    }
+    if (!in_array($tipoResiduo, explode(', ', $instalacion['tiposResiduo'] ?? ''), true)) {
+        $error("La instalación de destino no recibe residuo $tipoResiduo.");
+    }
+
+    // CU-08 7d
+    $matricula = strtoupper(trim((string) ($datos['matricula'] ?? '')));
+    if (!in_array($matricula, array_column(Ruta::camionesElegibles($bd, $idRuta), 'matricula'), true)) {
+        $error('El camión no está disponible o ya tiene otra ruta programada o en curso: elegí otro.');
+    }
+
+    // RF-RUT-01, RF-RUT-03, CU-08 7b y 7e
+    $cuadrilla = array_values(array_unique(array_map('intval', (array) ($datos['cuadrilla'] ?? []))));
+    if (count($cuadrilla) < Ruta::MIN_CUADRILLEROS || count($cuadrilla) > Ruta::MAX_CUADRILLEROS) {
+        $error(sprintf('La cuadrilla tiene que tener entre %d y %d cuadrilleros.', Ruta::MIN_CUADRILLEROS, Ruta::MAX_CUADRILLEROS));
+    }
+    $coordinador = (int) ($datos['coordinador'] ?? 0);
+    if (!in_array($coordinador, $cuadrilla, true)) {
+        $error('Elegí al coordinador entre los cuadrilleros de la ruta.');
+    }
+    $ocupados = array_diff($cuadrilla, array_column(Ruta::cuadrillerosElegibles($bd, $idRuta), 'id'));
+    if ($ocupados) {
+        $nombres = implode(', ', array_map(fn($id) => Usuario::porId($bd, $id)['nombre'] ?? "#$id", $ocupados));
+        $error(count($ocupados) === 1
+            ? "$nombres no está disponible (otra ruta programada o en curso, cuenta suspendida o carné vencido)."
+            : "$nombres no están disponibles (otra ruta programada o en curso, cuenta suspendida o carné vencido).");
+    }
+
+    // la fecha de inicio no puede ser pasada, salvo que quede la que ya tenía la ruta
+    $inicio = (string) ($datos['fechaInicio'] ?? '');
+    $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $inicio);
+    if (!$fecha || $fecha->format('Y-m-d\TH:i') !== $inicio) {
+        $error('Indicá una fecha y hora de inicio válida.');
+    }
+    if ($inicio !== ($ruta['inicioFormulario'] ?? null) && $fecha <= obtenerFechaHoraBase($bd)) {
+        $error('La fecha y hora de inicio tiene que ser posterior a este momento.');
+    }
+    $dias = array_values(array_unique((array) ($datos['dias'] ?? [])));
+    if (!esListaPermitida($dias, Ruta::DIAS)) {
+        $error('Hay un día de la semana que no es válido.');
+    }
+
+    return [
+        'tipo' => $tipo, 'tipoResiduo' => $tipoResiduo, 'fechaInicio' => $fecha->format('Y-m-d H:i:00'), 'dias' => $dias,
+        'idInstalacion' => $idInstalacion, 'matricula' => $matricula, 'cuadrilla' => $cuadrilla, 'coordinador' => $coordinador,
+        'contenedores' => $contenedores, 'idIncidencia' => $idIncidencia,
+    ];
+}
+
+// RF-RUT-01: el administrador crea la ruta de recolección o de resolución de una incidencia
 function crearRuta(PDO $bd, int $idAdmin, array $datos): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-
-    $tipoResiduo = $datos['tipoResiduo'] ?? '';
-    $idInstalacion = filter_var($datos['idInstalacion'] ?? null, FILTER_VALIDATE_INT);
-    $matricula = strtoupper(trim($datos['matricula'] ?? ''));
-    $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $datos['fechaInicio'] ?? '');
-    $contenedores = array_map('intval', (array) ($datos['contenedores'] ?? []));
-    $dias = array_values(array_unique((array) ($datos['dias'] ?? [])));
-
-    if (!in_array($tipoResiduo, Contenedor::TIPOS, true)) {
-        responderJson(['success' => false, 'message' => 'Elegí un tipo de residuo válido.'], 400);
-    }
-
-    $instalacion = $idInstalacion ? Instalacion::buscar($bd, ['id' => $idInstalacion])[0] ?? null : null;
-    if (!$instalacion) {
-        responderJson(['success' => false, 'message' => 'Elegí una instalación de destino.'], 400);
-    }
-    if ($instalacion['estado'] !== 'Activa') {
-        responderJson(['success' => false, 'message' => 'La instalación de destino no está activa.'], 400);
-    }
-    if (!in_array($tipoResiduo, explode(', ', $instalacion['tiposResiduo'] ?? ''), true)) {
-        responderJson(['success' => false, 'message' => 'La instalación de destino no recibe ese tipo de residuo.'], 400);
-    }
-
-    $estadoCamion = Camion::estado($bd, $matricula);
-    if ($estadoCamion === null || $estadoCamion === 'Dado de baja') {
-        responderJson(['success' => false, 'message' => 'Elegí un camión registrado.'], 400);
-    }
-    if (!$fecha || $fecha->format('Y-m-d\TH:i') !== $datos['fechaInicio']) {
-        responderJson(['success' => false, 'message' => 'Indicá una fecha y hora de inicio válida.'], 400);
-    }
-    if (array_diff($dias, Ruta::DIAS)) {
-        responderJson(['success' => false, 'message' => 'Hay un día de la semana que no es válido.'], 400);
-    }
-
-    $cantidad = count($contenedores);
-    if (count(array_unique($contenedores)) !== $cantidad) {
-        responderJson(['success' => false, 'message' => 'Hay contenedores repetidos en la ruta.'], 400);
-    }
-    if ($cantidad < Ruta::MIN_CONTENEDORES || $cantidad > Ruta::MAX_CONTENEDORES) {
-        $mensaje = sprintf('La ruta debe tener entre %d y %d contenedores.', Ruta::MIN_CONTENEDORES, Ruta::MAX_CONTENEDORES);
-        responderJson(['success' => false, 'message' => $mensaje], 400);
-    }
-    if (count(Ruta::contenedoresValidos($bd, $contenedores, $tipoResiduo)) !== $cantidad) {
-        responderJson(['success' => false, 'message' => 'Todos los contenedores deben existir y ser del tipo de residuo de la ruta.'], 400);
-    }
-
+    $ruta = validarDatosRuta($bd, $datos, null);
     try {
-        $id = Ruta::crear($bd, [
-            'tipoResiduo' => $tipoResiduo, 'idInstalacion' => $idInstalacion, 'matricula' => $matricula,
-            'fechaInicio' => $fecha->format('Y-m-d H:i:00'), 'contenedores' => $contenedores, 'dias' => $dias,
-        ], $idAdmin);
+        $id = Ruta::crear($bd, $ruta, $idAdmin);
     } catch (PDOException $e) {
         error_log($e->getMessage());
         responderJson(['success' => false, 'message' => 'No se pudo crear la ruta.'], 500);
     }
     return ['id' => $id, 'codigo' => Ruta::codigo($id)];
+}
+
+// RF-RUT-02: el administrador modifica una ruta programada: sin iniciar, o finalizada pero con frecuencia
+function modificarRuta(PDO $bd, int $idAdmin, array $datos): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $actual = Ruta::detalle($bd, (int) ($datos['idRuta'] ?? 0));
+    if (!$actual) {
+        responderJson(['success' => false, 'message' => 'Ruta no encontrada.'], 404);
+    }
+    if ($actual['estado'] !== 'Programada') {
+        responderJson(['success' => false, 'message' => 'Solo se modifica una ruta programada: sin iniciar, o finalizada pero con frecuencia.'], 409);
+    }
+    $ruta = validarDatosRuta($bd, $datos, $actual);
+    try {
+        $modificada = Ruta::modificar($bd, $actual['id'], $ruta, $idAdmin);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo modificar la ruta.'], 500);
+    }
+    if (!$modificada) {
+        responderJson(['success' => false, 'message' => 'La ruta se inició mientras se guardaban los cambios.'], 409);
+    }
+    return ['id' => $actual['id'], 'codigo' => $actual['codigo']];
+}
+
+// RF-RUT-01, RF-RUT-02: lo que se puede elegir en el alta o la modificación; con el ID de una ruta, también lo que ya tiene asignado
+function obtenerOpcionesRuta(PDO $bd, int $idAdmin, int $idRuta): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return [
+        'cuadrilleros' => Ruta::cuadrillerosElegibles($bd, $idRuta),
+        'camiones' => Ruta::camionesElegibles($bd, $idRuta),
+        'destinos' => Instalacion::buscar($bd, ['estado' => 'Activa']),
+        'incidencias' => Ruta::incidenciasElegibles($bd, $idRuta),
+        'contenedores' => Ruta::contenedoresElegibles($bd),
+    ];
 }
 
 // RF-RUT-02, RF-RUT-03, RF-INS-03: el administrador consulta las rutas con su estado, si se atrasaron y el estado de su destino
@@ -79,6 +176,17 @@ function listarRutas(PDO $bd, int $idAdmin, array $filtros): array
         }
     }
     return Ruta::listar($bd, validarPedidoTabla($filtros, Ruta::ORDEN_LISTADO));
+}
+
+// RF-RUT-02: el administrador consulta todos los datos de una ruta
+function obtenerDetalleRuta(PDO $bd, int $idAdmin, int $idRuta): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $ruta = Ruta::detalle($bd, $idRuta);
+    if (!$ruta) {
+        responderJson(['success' => false, 'message' => 'Ruta no encontrada.'], 404);
+    }
+    return $ruta;
 }
 
 // RF-MAP-04: todas las rutas con su recorrido, para el mapa
