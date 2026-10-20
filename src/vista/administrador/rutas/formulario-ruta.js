@@ -22,7 +22,7 @@ function iniciarFormularioRuta(idRuta) {
   };
   const parametroRuta = idRuta ? `&id=${idRuta}` : '';
 
-  // contenedores que se pueden elegir como paradas, según el servidor
+  // contenedores del residuo de la ruta que se pueden elegir como paradas, según el servidor
   let opciones = { contenedores: [] };
   // instalación de destino y camión elegidos en sus tablas
   let destino = null;
@@ -164,21 +164,21 @@ function iniciarFormularioRuta(idRuta) {
       elegir('mapaParadas').textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
       return;
     }
-    mapa = L.map('mapaParadas').setView(CENTRO_MVD, 12);
+    // los contenedores son miles: se dibujan en un canvas, en un panel sobre el recorrido
+    mapa = L.map('mapaParadas', { preferCanvas: true }).setView(CENTRO_MVD, 12);
+    mapa.createPane('contenedores').style.zIndex = 450;
     // el mapa cambia de alto con la tarjeta que tiene al lado, por ejemplo cuando el resumen ocupa más líneas
     new ResizeObserver(() => mapa.invalidateSize()).observe(elegir('mapaParadas'));
     agregarMapaBase(mapa);
     capas = { recorrido: L.layerGroup().addTo(mapa), contenedores: L.layerGroup().addTo(mapa), destino: L.layerGroup().addTo(mapa) };
   }
 
-  // RF-MAP-01: el contenedor con su ID y el color de su residuo; el que ya es parada queda resaltado
-  const crearIconoContenedor = (c) =>
-    L.divIcon({
-      className: '',
-      html: `<span class="mapa-marca mapa-marca-contenedor${tieneParada(c.id) ? ' is-seleccionado' : ''}" style="background:${COLOR_RESIDUO[c.tipo]}">${c.id}</span>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-    });
+  // RF-MAP-01: el contenedor con el color de su residuo; RF-CON-03: con el centro blanco si ya está en otra ruta; con borde amarillo si ya es parada
+  function obtenerEstiloContenedor(c) {
+    const color = COLOR_RESIDUO[c.tipo];
+    if (tieneParada(c.id)) return { color: '#ffd400', weight: 3, fillColor: color };
+    return c.otraRuta ? { color, weight: 2, fillColor: '#fff' } : { ...ESTILO_CONTENEDOR, fillColor: color };
+  }
 
   // en la recolección, los contenedores que se pueden elegir y las paradas que ya tiene la ruta; en la resolución, solo el de la incidencia
   function mostrarContenedores() {
@@ -190,8 +190,10 @@ function iniciarFormularioRuta(idRuta) {
       ? [...opciones.contenedores.filter((c) => c.tipo === residuo), ...paradas.filter((p) => !opciones.contenedores.some((c) => c.id === p.id))]
       : paradas;
     candidatos.forEach((c) => {
-      const marca = L.marker(obtenerPosicion(c), { icon: crearIconoContenedor(c), title: `Contenedor ${c.id}`, interactive: esRecoleccion() });
-      marca.on('click', () => alternarParada(c)).addTo(capas.contenedores);
+      const marca = L.circleMarker(obtenerPosicion(c), { pane: 'contenedores', interactive: esRecoleccion(), ...ESTILO_CONTENEDOR, ...obtenerEstiloContenedor(c) })
+        .bindTooltip(`Contenedor #${c.id}${c.otraRuta ? ' · ya está en otra ruta' : ''}`)
+        .on('click', () => alternarParada(c))
+        .addTo(capas.contenedores);
       marcasContenedor.set(c.id, marca);
     });
   }
@@ -232,8 +234,72 @@ function iniciarFormularioRuta(idRuta) {
 
   function alternarParada(c) {
     paradas = tieneParada(c.id) ? paradas.filter((p) => p.id !== c.id) : [...paradas, c];
-    marcasContenedor.get(c.id)?.setIcon(crearIconoContenedor(c));
+    marcasContenedor.get(c.id)?.setStyle(obtenerEstiloContenedor(c));
     mostrarParadas();
+  }
+
+  // RF-RUT-01: los contenedores de la zona que todavía no son paradas van al final del recorrido; si con ellos se pasa el máximo, no se agrega ninguno
+  function agregarZona(zona) {
+    const residuo = elegir('rutaResiduo').value;
+    const nuevos = opciones.contenedores.filter((c) => c.tipo === residuo && !tieneParada(c.id) && zona.contains(obtenerPosicion(c)));
+    if (!nuevos.length) return;
+    if (paradas.length + nuevos.length > limites.maxContenedores) {
+      alert(
+        `En la zona hay ${formatearContenedores(nuevos.length)} sin elegir y la ruta ya tiene ${paradas.length}: lleva hasta ${limites.maxContenedores}. Elegí una zona más chica.`
+      );
+      return;
+    }
+    paradas = [...paradas, ...nuevos];
+    nuevos.forEach((c) => marcasContenedor.get(c.id)?.setStyle(obtenerEstiloContenedor(c)));
+    mostrarParadas();
+  }
+
+  // eligiendo una zona, arrastrar sobre el mapa dibuja un rectángulo en vez de moverlo
+  const estaEligiendoZona = () => elegir('btnElegirZona').getAttribute('aria-pressed') === 'true';
+
+  function activarZona(activa) {
+    const boton = elegir('btnElegirZona');
+    boton.setAttribute('aria-pressed', activa);
+    boton.classList.toggle('btn-accent', activa);
+    boton.classList.toggle('btn-ghost', !activa);
+    elegir('mapaParadas').classList.toggle('is-eligiendo-zona', activa);
+    if (!mapa) return;
+    if (activa) mapa.dragging.disable();
+    else mapa.dragging.enable();
+  }
+
+  function iniciarZona() {
+    const elementoMapa = elegir('mapaParadas');
+    let inicio = null;
+    let rectangulo = null;
+    let recienSoltada = false;
+    elegir('btnElegirZona').addEventListener('click', () => activarZona(!estaEligiendoZona()));
+    // la captura sigue el puntero aunque se suelte fuera del mapa
+    elementoMapa.addEventListener('pointerdown', (evento) => {
+      if (!mapa || !estaEligiendoZona() || evento.button !== 0) return;
+      elementoMapa.setPointerCapture(evento.pointerId);
+      inicio = mapa.mouseEventToLatLng(evento);
+      rectangulo = L.rectangle(L.latLngBounds(inicio, inicio), { color: COLOR_BORRADOR, weight: 2, dashArray: '6 6', interactive: false }).addTo(mapa);
+    });
+    elementoMapa.addEventListener('pointermove', (evento) => rectangulo?.setBounds(L.latLngBounds(inicio, mapa.mouseEventToLatLng(evento))));
+    elementoMapa.addEventListener('pointerup', () => {
+      if (!rectangulo) return;
+      const zona = rectangulo.getBounds();
+      rectangulo.remove();
+      rectangulo = null;
+      recienSoltada = true;
+      setTimeout(() => (recienSoltada = false));
+      activarZona(false);
+      agregarZona(zona);
+    });
+    // el clic con el que se suelta el rectángulo no elige ni quita el contenedor que quedó debajo
+    elementoMapa.addEventListener(
+      'click',
+      (evento) => {
+        if (recienSoltada) evento.stopPropagation();
+      },
+      true
+    );
   }
 
   function moverParada(id, salto) {
@@ -339,6 +405,7 @@ function iniciarFormularioRuta(idRuta) {
     elegir('panelParadas').hidden = !recoleccion;
     elegir('panelIncidencias').hidden = recoleccion;
     elegir('accionesParadas').hidden = !recoleccion;
+    activarZona(false);
   }
 
   // las paradas y la incidencia elegidas dejan de servir, por ejemplo al cambiar el tipo o el residuo en el alta
@@ -368,12 +435,7 @@ function iniciarFormularioRuta(idRuta) {
       if (boton) elegirCamion(tablaCamiones.filas.find((c) => c.matricula === boton.dataset.camion));
     });
     elegir('btnOrdenar').addEventListener('click', ordenarPorCercania);
-    elegir('btnAgregarTodos').addEventListener('click', () => {
-      const residuo = elegir('rutaResiduo').value;
-      paradas = [...paradas, ...opciones.contenedores.filter((c) => c.tipo === residuo && !tieneParada(c.id))];
-      mostrarContenedores();
-      mostrarParadas();
-    });
+    iniciarZona();
     elegir('btnQuitarTodas').addEventListener('click', () => {
       paradas = [];
       mostrarContenedores();
@@ -411,8 +473,11 @@ function iniciarFormularioRuta(idRuta) {
   mostrarCuadrillaElegida();
 
   return {
+    // los contenedores del residuo elegido; si el residuo cambió mientras se esperaba la respuesta, se descarta
     async cargarOpciones() {
-      opciones = await llamarApi(`${API_RUTAS}?accion=opciones${parametroRuta}`);
+      const residuo = elegir('rutaResiduo').value;
+      const respuesta = await llamarApi(`${API_RUTAS}?accion=opciones&residuo=${encodeURIComponent(residuo)}${parametroRuta}`);
+      if (residuo === elegir('rutaResiduo').value) opciones = respuesta;
     },
     mostrarTipo,
     mostrarContenedores,

@@ -152,11 +152,14 @@ function modificarRuta(PDO $bd, int $idAdmin, array $datos): array
     return ['id' => $actual['id'], 'codigo' => $actual['codigo']];
 }
 
-// RF-RUT-01, RF-RUT-02: los contenedores que se pueden elegir como paradas en el mapa del formulario
-function obtenerOpcionesRuta(PDO $bd, int $idAdmin): array
+// RF-RUT-01, RF-RUT-02: los contenedores del residuo de la ruta que se pueden elegir como paradas en el mapa del formulario
+function obtenerOpcionesRuta(PDO $bd, int $idAdmin, string $tipoResiduo, int $idRuta): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return ['contenedores' => Ruta::contenedoresElegibles($bd)];
+    if (!in_array($tipoResiduo, Contenedor::TIPOS, true)) {
+        responderJson(['success' => false, 'message' => 'Elegí un tipo de residuo válido.'], 400);
+    }
+    return ['contenedores' => Ruta::contenedoresElegibles($bd, $tipoResiduo, $idRuta)];
 }
 
 // CU-08 7d: los camiones para la tabla del formulario, con si se pueden elegir; con el ID de una ruta, su camión también se puede elegir

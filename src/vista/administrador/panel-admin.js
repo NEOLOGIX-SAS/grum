@@ -97,9 +97,9 @@ const agregarMapaBase = (mapa) =>
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(mapa);
 
-// mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo;
-// devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita) y centrar el mapa
-function iniciarSelectorUbicacion() {
+// mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo; crearMarca arma
+// la marca de la ubicación (por defecto, el pin de Leaflet); devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita), centrar el mapa y redibujar la marca
+function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion)) {
   const elementoMapa = document.getElementById('ubicacionMapa');
   const inputLatitud = document.getElementById('ubicacionLatitud');
   const inputLongitud = document.getElementById('ubicacionLongitud');
@@ -117,9 +117,10 @@ function iniciarSelectorUbicacion() {
     aviso.hidden = !texto;
   }
 
+  // la marca se vuelve a crear en cada cambio, así toma el estilo del momento, como el color del residuo de un contenedor
   function mostrarMarca(posicion) {
-    if (marca) marca.setLatLng(posicion);
-    else marca = L.marker(posicion).addTo(mapa);
+    marca?.remove();
+    marca = crearMarca(posicion).addTo(mapa);
   }
 
   function mostrarUbicacion(latitud, longitud) {
@@ -152,11 +153,18 @@ function iniciarSelectorUbicacion() {
     );
   }
 
-  return { mostrarAviso, mostrarUbicacion, centrar: (latitud, longitud, zoom) => mapa.setView([Number(latitud), Number(longitud)], zoom) };
+  return {
+    mostrarAviso,
+    mostrarUbicacion,
+    centrar: (latitud, longitud, zoom) => mapa.setView([Number(latitud), Number(longitud)], zoom),
+    actualizarMarca() {
+      if (marca) mostrarMarca(marca.getLatLng());
+    },
+  };
 }
 
-// mapa fijo centrado en una ubicación, con su marca destacada; el mapa se crea la primera vez y después se reutiliza
-function mostrarUbicacionFija(idMapa, latitud, longitud, htmlMarca, tamanio) {
+// mapa fijo centrado en la ubicación de la fila, con la marca que arma crearMarca; el mapa se crea la primera vez y después se reutiliza
+function mostrarUbicacionFija(idMapa, fila, crearMarca) {
   const elemento = document.getElementById(idMapa);
   if (typeof L === 'undefined') {
     elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
@@ -166,24 +174,18 @@ function mostrarUbicacionFija(idMapa, latitud, longitud, htmlMarca, tamanio) {
     elemento.mapa = L.map(elemento, OPCIONES_MAPA_FIJO);
     agregarMapaBase(elemento.mapa);
   }
-  const posicion = [Number(latitud), Number(longitud)];
+  const posicion = obtenerPosicion(fila);
   elemento.mapa.setView(posicion, ZOOM_UBICACION);
   elemento.marca?.remove();
-  elemento.marca = L.marker(posicion, {
-    interactive: false,
-    icon: L.divIcon({ className: '', html: htmlMarca, iconSize: [tamanio, tamanio], iconAnchor: [tamanio / 2, tamanio / 2] }),
-  }).addTo(elemento.mapa);
+  elemento.marca = crearMarca(posicion).addTo(elemento.mapa);
 }
 
-// RF-MAP-01: el contenedor se identifica con su ID y el color de su tipo de residuo
-const mostrarUbicacionContenedor = (idMapa, c) =>
-  mostrarUbicacionFija(
-    idMapa,
-    c.latitud,
-    c.longitud,
-    `<span class="mapa-marca mapa-marca-contenedor mapa-marca-destacada" style="background:${COLOR_RESIDUO[c.tipo]}">${c.id}</span>`,
-    36
-  );
+// RF-MAP-01: en todos los mapas, el contenedor es un punto chico con el color de su tipo de residuo; su ID aparece al pasar el mouse
+const ESTILO_CONTENEDOR = { radius: 6, color: '#fff', weight: 1, fillOpacity: 1 };
+
+const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...ESTILO_CONTENEDOR, fillColor: COLOR_RESIDUO[tipo] });
+
+const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
 
 // RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y V o CA según su tipo
 function generarMarcaInstalacion(i) {
@@ -192,7 +194,10 @@ function generarMarcaInstalacion(i) {
   return `<span class="mapa-marca mapa-marca-instalacion mapa-marca-destacada" style="background:${color}">${sigla}</span>`;
 }
 
-const mostrarUbicacionInstalacion = (idMapa, i) => mostrarUbicacionFija(idMapa, i.latitud, i.longitud, generarMarcaInstalacion(i), 40);
+const mostrarUbicacionInstalacion = (idMapa, i) =>
+  mostrarUbicacionFija(idMapa, i, (posicion) =>
+    L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
+  );
 
 // RF-MAP-04: recorrido de una ruta trazado por las calles con el servicio público de OSRM, que acepta hasta 25 puntos por pedido
 const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';

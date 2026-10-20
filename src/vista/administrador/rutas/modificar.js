@@ -23,6 +23,8 @@
     }
     elegir('rutaTipo').value = ruta.tipo;
     elegir('rutaResiduo').value = ruta.tipoResiduo;
+    // los contenedores que se pueden elegir dependen del residuo de la ruta
+    await formulario.cargarOpciones();
     elegir('rutaInicio').value = ruta.inicioFormulario;
     const dias = ruta.dias ? ruta.dias.split(', ') : [];
     form.querySelectorAll('[name="rutaDia"]').forEach((casilla) => (casilla.checked = dias.includes(casilla.value)));
@@ -75,7 +77,6 @@
     try {
       const resultado = await enviarJson(`${API_RUTAS}?accion=modificar`, 'POST', { ...formulario.obtenerDatos(), idRuta });
       mostrarAvisoExito(`Ruta ${resultado.codigo} modificada.`);
-      await formulario.cargarOpciones();
       await cargarRuta();
     } catch (error) {
       alert(`No se pudo modificar la ruta: ${error.message}`);
@@ -86,7 +87,6 @@
     formulario = iniciarFormularioRuta(idRuta);
     form.addEventListener('submit', guardar);
     try {
-      await formulario.cargarOpciones();
       await cargarRuta();
     } catch (error) {
       bloquear(error.message);

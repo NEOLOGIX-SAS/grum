@@ -67,14 +67,17 @@ class Ruta
         return array_map('intval', $consulta->fetchAll(PDO::FETCH_COLUMN));
     }
 
-    // contenedores que se pueden elegir como paradas, de todos los residuos: el formulario muestra los del residuo de la ruta
-    public static function contenedoresElegibles(PDO $bd): array
+    // contenedores del residuo que se pueden elegir como paradas; RF-CON-03: con si ya están en otra ruta que no sea $idRuta
+    public static function contenedoresElegibles(PDO $bd, string $tipoResiduo, int $idRuta = 0): array
     {
-        $contenedores = $bd->query(
-            "SELECT id_contenedor AS id, tipo_residuo AS tipo, latitud, longitud FROM contenedor
-             WHERE estado_operativo = 'Funcional' AND NOT es_repuesto ORDER BY id_contenedor"
-        )->fetchAll();
-        return array_map(fn($c) => [...$c, 'id' => (int) $c['id']], $contenedores);
+        $consulta = $bd->prepare(
+            "SELECT c.id_contenedor AS id, c.tipo_residuo AS tipo, c.latitud, c.longitud,
+                    EXISTS (SELECT 1 FROM ruta_contenedor rc WHERE rc.id_contenedor = c.id_contenedor AND rc.id_ruta <> ?) AS otraRuta
+             FROM contenedor c
+             WHERE c.estado_operativo = 'Funcional' AND NOT c.es_repuesto AND c.tipo_residuo = ? ORDER BY c.id_contenedor"
+        );
+        $consulta->execute([$idRuta, $tipoResiduo]);
+        return array_map(fn($c) => [...$c, 'id' => (int) $c['id'], 'otraRuta' => (bool) $c['otraRuta']], $consulta->fetchAll());
     }
 
     // CU-08 7e: cuadrilleros activos, con el carné vigente y sin otra ruta activa; en una modificación, también los que ya están en la ruta

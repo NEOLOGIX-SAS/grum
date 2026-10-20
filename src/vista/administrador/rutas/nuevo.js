@@ -15,18 +15,26 @@
     return new Date(inicio.getTime() - inicio.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
 
+  // los contenedores que se pueden elegir son los del residuo, así que se vuelven a pedir al cambiarlo
+  async function cambiarResiduo() {
+    await formulario.cargarOpciones();
+    formulario.reiniciarParadas();
+  }
+
   // RF-RUT-01: el residuo se elige solo en la recolección; en la resolución lo define la incidencia
   function cambiarTipo() {
     elegir('rutaResiduo').disabled = elegir('rutaTipo').value !== 'Recolección';
-    formulario.reiniciarParadas();
+    return cambiarResiduo();
   }
 
   function prepararAlta() {
     form.reset();
     elegir('rutaInicio').value = obtenerProximaHora();
     formulario.vaciar();
-    cambiarTipo();
+    return cambiarTipo();
   }
+
+  const avisarFalloContenedores = (error) => alert(`No se pudieron cargar los contenedores: ${error.message}`);
 
   async function guardar(evento) {
     evento.preventDefault();
@@ -39,8 +47,7 @@
       const resultado = await enviarJson(API_RUTAS, 'POST', formulario.obtenerDatos());
       mostrarAvisoExito(`Ruta ${resultado.codigo} creada.`);
       // el camión, la cuadrilla y la incidencia elegidos ya no están disponibles para otra ruta
-      await formulario.cargarOpciones();
-      prepararAlta();
+      await prepararAlta();
     } catch (error) {
       alert(`No se pudo dar de alta la ruta: ${error.message}`);
     }
@@ -48,12 +55,11 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     formulario = iniciarFormularioRuta(null);
-    elegir('rutaTipo').addEventListener('change', cambiarTipo);
-    elegir('rutaResiduo').addEventListener('change', formulario.reiniciarParadas);
+    elegir('rutaTipo').addEventListener('change', () => cambiarTipo().catch(avisarFalloContenedores));
+    elegir('rutaResiduo').addEventListener('change', () => cambiarResiduo().catch(avisarFalloContenedores));
     form.addEventListener('submit', guardar);
     try {
-      await formulario.cargarOpciones();
-      prepararAlta();
+      await prepararAlta();
     } catch (error) {
       elegir('rutaAviso').textContent = error.message;
       elegir('contenidoRuta').hidden = true;

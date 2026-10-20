@@ -28,7 +28,6 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
     <form class="card-form form-usuario" id="formRuta" data-id="<?= $idRuta ?>"
       data-min-contenedores="<?= Ruta::MIN_CONTENEDORES ?>" data-max-contenedores="<?= Ruta::MAX_CONTENEDORES ?>"
       data-max-cuadrilleros="<?= Ruta::MAX_CUADRILLEROS ?>">
-      <h3>Ruta</h3>
       <!-- RF-RUT-02: el tipo de ruta y el residuo se muestran pero no se cambian -->
       <div class="form-row">
         <div class="field">
@@ -145,11 +144,11 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
         <div class="card-form tabla-seleccion">
           <div id="accionesParadas">
             <p class="mapa-ruta-ayuda">
-              Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo. Solo aparecen los funcionales en la calle del residuo de la ruta.
+              Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo, o tocá "Elegir zona" y arrastrá un rectángulo para agregar los que quedan adentro. Solo aparecen los funcionales en la calle del residuo de la ruta; los de centro blanco ya están en otra ruta.
             </p>
             <div class="mapa-ruta-acciones">
+              <button type="button" class="btn btn-ghost" id="btnElegirZona" aria-pressed="false">Elegir zona</button>
               <button type="button" class="btn btn-ghost" id="btnOrdenar">Ordenar por cercanía</button>
-              <button type="button" class="btn btn-ghost" id="btnAgregarTodos">Agregar todos los del residuo</button>
               <button type="button" class="btn btn-ghost" id="btnQuitarTodas">Quitar todas</button>
             </div>
           </div>

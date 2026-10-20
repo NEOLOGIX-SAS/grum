@@ -3,7 +3,7 @@ $idRuta = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min
 
 $perfil = 'administrador';
 require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
-$titulo = $idRuta ? 'Ruta ' . Ruta::codigo($idRuta) : 'Ruta';
+$titulo = $idRuta ? 'Ruta #' . Ruta::codigo($idRuta) : 'Ruta';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 ?>

@@ -57,7 +57,7 @@
     });
   }
 
-  // RF-MAP-01: cada contenedor con su ID y un color según el tipo de residuo
+  // RF-MAP-01: el detalle del contenedor que se toca en el mapa
   function generarPopupContenedor(c) {
     return `<div class="mapa-info">
        <h3>Contenedor #${c.id}</h3>
@@ -102,14 +102,7 @@
     marcasContenedor = new Map();
     // círculos dibujados en un canvas: miles de marcas HTML trancan el navegador
     datos.contenedores.forEach((c) => {
-      const marca = L.circleMarker(obtenerPosicion(c), {
-        pane: 'contenedores',
-        radius: 6,
-        color: '#fff',
-        weight: 1,
-        fillColor: COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS,
-        fillOpacity: 1,
-      })
+      const marca = L.circleMarker(obtenerPosicion(c), { pane: 'contenedores', ...ESTILO_CONTENEDOR, fillColor: COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS })
         .bindTooltip(`Contenedor #${c.id}`)
         .addTo(capas.contenedores);
       marca.on('click', () => mostrarDetalleContenedor(marca, c));

@@ -30,7 +30,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    selector = iniciarSelectorUbicacion();
+    // el contenedor se marca con un punto del color del residuo elegido
+    selector = iniciarSelectorUbicacion((posicion) => crearPuntoContenedor(posicion, elegir('contTipo').value));
+    elegir('contTipo').addEventListener('change', selector.actualizarMarca);
     form.addEventListener('submit', crear);
   });
 })();
