@@ -1,8 +1,6 @@
 <?php
 $perfil = 'administrador';
 $titulo = 'Registrar usuario empleado';
-// el alta de un empleado se abre desde empleados y vuelve ahí
-$menuActivo = 'empleados';
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/administrador/instalaciones.php';
 
@@ -13,7 +11,7 @@ $instalaciones = array_filter(buscarInstalaciones($bd, $usuarioPanel['id_usuario
 <div class="view is-active">
   <div class="bloque-titulo">
     <h2>Registrar empleado</h2>
-    <a href="../empleados/index.php" class="btn btn-ghost">Volver a empleados</a>
+    <a href="index.php" class="btn btn-ghost">Volver a empleados</a>
   </div>
 
   <form class="card-form form-usuario" id="formUsuario">
@@ -69,5 +67,5 @@ $instalaciones = array_filter(buscarInstalaciones($bd, $usuarioPanel['id_usuario
   </form>
 </div>
 
-<script src="nuevo.js"></script>
+<script src="registrar.js"></script>
 <?php require __DIR__ . '/../../templates/panel-pie.php'; ?>

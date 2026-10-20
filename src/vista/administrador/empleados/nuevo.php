@@ -14,7 +14,7 @@ $instalaciones = array_filter(buscarInstalaciones($bd, $usuarioPanel['id_usuario
     <div class="bloque-titulo-acciones">
       <a href="index.php" class="btn btn-ghost">Volver a empleados</a>
       <!-- RF-USR-02: si la persona no tiene cuenta, se crea el usuario junto con su rol -->
-      <a href="../usuarios/nuevo.php" class="btn btn-accent">Registrar usuario empleado</a>
+      <a href="registrar.php" class="btn btn-accent">Registrar usuario empleado</a>
     </div>
   </div>
 

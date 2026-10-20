@@ -1,8 +1,8 @@
 <?php
 $idUsuario = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-// sin id no hay usuario que modificar: el alta de un empleado nuevo está en nuevo.php
+// sin id no hay usuario que modificar: el alta de un empleado nuevo está en empleados/registrar.php
 if (!$idUsuario) {
-  header('Location: nuevo.php');
+  header('Location: ../empleados/registrar.php');
   exit;
 }
 // la página vuelve a la tabla desde la que se abrió
