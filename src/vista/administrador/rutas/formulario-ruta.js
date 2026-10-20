@@ -165,6 +165,8 @@ function iniciarFormularioRuta(idRuta) {
       return;
     }
     mapa = L.map('mapaParadas').setView(CENTRO_MVD, 12);
+    // el mapa cambia de alto con la tarjeta que tiene al lado, por ejemplo cuando el resumen ocupa más líneas
+    new ResizeObserver(() => mapa.invalidateSize()).observe(elegir('mapaParadas'));
     agregarMapaBase(mapa);
     capas = { recorrido: L.layerGroup().addTo(mapa), contenedores: L.layerGroup().addTo(mapa), destino: L.layerGroup().addTo(mapa) };
   }

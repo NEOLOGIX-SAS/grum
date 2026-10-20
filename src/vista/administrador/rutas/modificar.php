@@ -136,52 +136,62 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       <p class="mapa-ruta-resumen" id="rutaCuadrillaElegida"></p>
     </div>
 
-    <div class="bloque-titulo">
-      <h2>Paradas</h2>
-    </div>
-    <div class="card-form">
-      <div id="accionesParadas">
-        <p class="mapa-ruta-ayuda">
-          Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo. Solo aparecen los funcionales en la calle del residuo de la ruta.
-        </p>
-        <div class="mapa-ruta-acciones">
-          <button type="button" class="btn btn-ghost" id="btnOrdenar">Ordenar por cercanía</button>
-          <button type="button" class="btn btn-ghost" id="btnAgregarTodos">Agregar todos los del residuo</button>
-          <button type="button" class="btn btn-ghost" id="btnQuitarTodas">Quitar todas</button>
+    <!-- paradas: a la izquierda la tabla en orden de visita con sus acciones y, a la derecha, el mapa para elegirlas -->
+    <div class="tablas-seleccion">
+      <div>
+        <div class="bloque-titulo">
+          <h2>Paradas</h2>
+        </div>
+        <div class="card-form tabla-seleccion">
+          <div id="accionesParadas">
+            <p class="mapa-ruta-ayuda">
+              Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo. Solo aparecen los funcionales en la calle del residuo de la ruta.
+            </p>
+            <div class="mapa-ruta-acciones">
+              <button type="button" class="btn btn-ghost" id="btnOrdenar">Ordenar por cercanía</button>
+              <button type="button" class="btn btn-ghost" id="btnAgregarTodos">Agregar todos los del residuo</button>
+              <button type="button" class="btn btn-ghost" id="btnQuitarTodas">Quitar todas</button>
+            </div>
+          </div>
+          <!-- recolección: los contenedores elegidos, en orden de visita -->
+          <div id="panelParadas">
+            <?php
+            $tabla = [
+              'id' => 'tablaParadas',
+              'columnas' => [
+                'Orden' => ['ancho' => 22, 'orden' => false],
+                'Contenedor' => ['ancho' => 38, 'orden' => false],
+                'Gestión' => ['ancho' => 40, 'orden' => false],
+              ],
+            ];
+            require __DIR__ . '/../../templates/tabla.php';
+            ?>
+          </div>
+          <!-- RF-INC-03, CU-07: resolución: la incidencia que resuelve la ruta, cambiable por otra del mismo residuo antes de la hora de inicio -->
+          <div id="panelIncidencias" hidden>
+            <?php
+            $tabla = [
+              'id' => 'tablaIncidencias',
+              'buscador' => 'ID, motivo o contenedor',
+              'columnas' => [
+                'ID' => ['ancho' => 14, 'clave' => 'id'],
+                'Motivo' => ['ancho' => 30, 'clave' => 'motivo'],
+                'Residuo' => ['ancho' => 24, 'clave' => 'residuo'],
+                'Gestión' => 32,
+              ],
+            ];
+            require __DIR__ . '/../../templates/tabla.php';
+            ?>
+          </div>
+          <p class="mapa-ruta-resumen" id="rutaResumen"></p>
         </div>
       </div>
-      <p class="mapa-ruta-resumen" id="rutaResumen"></p>
-      <div class="paradas-ruta">
-        <div class="mapa" id="mapaParadas"></div>
-        <!-- recolección: los contenedores elegidos, en orden de visita -->
-        <div class="paradas-ruta-lista tabla-seleccion" id="panelParadas">
-          <?php
-          $tabla = [
-            'id' => 'tablaParadas',
-            'columnas' => [
-              'Orden' => ['ancho' => 22, 'orden' => false],
-              'Contenedor' => ['ancho' => 38, 'orden' => false],
-              'Gestión' => ['ancho' => 40, 'orden' => false],
-            ],
-          ];
-          require __DIR__ . '/../../templates/tabla.php';
-          ?>
+      <div class="columna-mapa">
+        <div class="bloque-titulo">
+          <h2>Mapa</h2>
         </div>
-        <!-- RF-INC-03, CU-07: resolución: la incidencia que resuelve la ruta, cambiable por otra del mismo residuo antes de la hora de inicio -->
-        <div class="paradas-ruta-lista tabla-seleccion" id="panelIncidencias" hidden>
-          <?php
-          $tabla = [
-            'id' => 'tablaIncidencias',
-            'buscador' => 'ID, motivo o contenedor',
-            'columnas' => [
-              'ID' => ['ancho' => 14, 'clave' => 'id'],
-              'Motivo' => ['ancho' => 30, 'clave' => 'motivo'],
-              'Residuo' => ['ancho' => 24, 'clave' => 'residuo'],
-              'Gestión' => 32,
-            ],
-          ];
-          require __DIR__ . '/../../templates/tabla.php';
-          ?>
+        <div class="card-form">
+          <div class="mapa" id="mapaParadas"></div>
         </div>
       </div>
     </div>

@@ -539,7 +539,7 @@ body.panel-gestion .dash-nav-item {
   background: linear-gradient(color-mix(in srgb, var(--line) 50%, transparent), color-mix(in srgb, var(--line) 50%, transparent)), var(--paper);
 }
 
-/* destino y camión de una ruta: dos tarjetas lado a lado, cada una con su título y una tabla de alto fijo que se desplaza */
+/* destino y camión de una ruta, o sus paradas y el mapa: dos tarjetas lado a lado, cada una con su título y una tabla de alto fijo que se desplaza */
 .tablas-seleccion {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -550,6 +550,25 @@ body.panel-gestion .dash-nav-item {
 .tablas-seleccion .data-table-wrap {
   height: 320px;
   overflow-y: auto;
+}
+
+/* el mapa al lado de una tabla para elegir, como el de las paradas de una ruta, se estira hasta el alto de la tarjeta de la tabla */
+.columna-mapa {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.columna-mapa .card-form {
+  display: flex;
+  flex: 1;
+}
+
+.columna-mapa .mapa {
+  flex: 1;
+  height: auto;
+  min-height: 320px;
+  margin-bottom: 0;
 }
 
 /* en las tarjetas para elegir datos (destino, camión, cuadrilla) y en las que empiezan con una tabla (como las rutas asociadas de un contenedor),
