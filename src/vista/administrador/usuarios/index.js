@@ -5,30 +5,6 @@
   // estado de la tabla: sus filas cargadas sirven para las acciones de gestión
   let tabla;
 
-  // textos del pop-up de confirmación de cada acción
-  const CONFIRMACIONES = {
-    suspender: {
-      titulo: 'Suspender usuario',
-      boton: 'Suspender',
-      peligro: true,
-      mensaje: (u) => `${u.nombre} no podrá iniciar sesión hasta que lo reactives.`,
-    },
-    reactivar: {
-      titulo: 'Reactivar usuario',
-      boton: 'Reactivar',
-      peligro: false,
-      mensaje: (u) => `${u.nombre} podrá volver a iniciar sesión.`,
-    },
-    eliminar: {
-      titulo: 'Eliminar usuario',
-      boton: 'Eliminar',
-      peligro: true,
-      mensaje: (u) =>
-        `${u.nombre} pasa a estado Eliminado${u.rolGestion ? ` y pierde su rol de ${u.rolGestion}` : ''}. ` +
-        'Sus datos se conservan, pero la cuenta no se puede reactivar.',
-    },
-  };
-
   // botones de la columna gestión según el estado y el rol de cada usuario
   function generarBotonesGestion(u) {
     // el administrador raíz no se gestiona desde la tabla: no se modifica, suspende, elimina ni pierde su rol (RF-ADM-01)
@@ -60,7 +36,7 @@
   ];
 
   async function ejecutarAccion(accion, u) {
-    if (!(await confirmar(CONFIRMACIONES[accion], CONFIRMACIONES[accion].mensaje(u)))) return;
+    if (!(await confirmarBajaUsuario(accion, u))) return;
     try {
       await enviarJson(`${API_USUARIOS}?accion=baja`, 'POST', { idUsuario: u.id_usuario, accionBaja: accion });
       recargarTabla('tablaUsuarios');

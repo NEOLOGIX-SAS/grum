@@ -47,6 +47,32 @@ const confirmarBajaCamion = (matricula) =>
     `El camión ${matricula} pasa a estado "Dado de baja". Para volver a usarlo, se da de alta otra vez con la misma matrícula.`
   );
 
+// RF-USR-07: textos del pop-up de cada acción de baja de un usuario, los mismos desde la tabla y desde su consulta
+const CONFIRMACIONES_BAJA_USUARIO = {
+  suspender: {
+    titulo: 'Suspender usuario',
+    boton: 'Suspender',
+    peligro: true,
+    mensaje: (u) => `${u.nombre} no podrá iniciar sesión hasta que lo reactives.`,
+  },
+  reactivar: {
+    titulo: 'Reactivar usuario',
+    boton: 'Reactivar',
+    peligro: false,
+    mensaje: (u) => `${u.nombre} podrá volver a iniciar sesión.`,
+  },
+  eliminar: {
+    titulo: 'Eliminar usuario',
+    boton: 'Eliminar',
+    peligro: true,
+    mensaje: (u) =>
+      `${u.nombre} pasa a estado Eliminado${u.rolGestion ? ` y pierde su rol de ${u.rolGestion}` : ''}. ` +
+      'Sus datos se conservan, pero la cuenta no se puede reactivar.',
+  },
+};
+
+const confirmarBajaUsuario = (accion, u) => confirmar(CONFIRMACIONES_BAJA_USUARIO[accion], CONFIRMACIONES_BAJA_USUARIO[accion].mensaje(u));
+
 // un punto en Google Maps: se completa con "latitud,longitud"
 const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
 
