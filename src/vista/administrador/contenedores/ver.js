@@ -12,7 +12,7 @@
   }
 
   const CELDAS_RUTAS = [
-    (r) => `<strong>${r.codigo}</strong>`,
+    (r) => `<a href="../rutas/ver.php?id=${r.id}" class="enlace-detalle"><strong>${r.codigo}</strong></a>`,
     (r) => escaparHtml(r.tipo),
     (r) => escaparHtml(r.tipoResiduo),
     (r) => r.orden,
@@ -24,10 +24,11 @@
       ['ID', c.id],
       ['Tipo de residuo', escaparHtml(c.tipo)],
       ['Estado operativo', `<span class="status-chip status-chip-${CHIP_ESTADO_CONTENEDOR[c.estado]}">${escaparHtml(c.estado)}</span>`],
+      // cuarto en la lista para quedar en la columna de la derecha, ocupando las dos filas
+      ['Última recogida', generarDetalleRecogida(c), 'datos-fila-doble'],
       ['Uso', c.esRepuesto ? 'Repuesto' : 'Desplegado'],
       ['Capacidad total', `${Number(c.capacidad).toLocaleString('es-UY')} litros`],
       ['Fecha de alta', c.fechaAlta],
-      ['Última recogida', generarDetalleRecogida(c)],
     ]);
 
     llenarDatos('datosUbicacion', [
