@@ -118,13 +118,12 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
       </svg>
     </button>
-    <a href="<?= $raiz ?>../controlador/inicio/api/logout.php" class="panel-encabezado-btn">
+    <a href="<?= $raiz ?>../controlador/inicio/api/logout.php" class="panel-encabezado-btn" title="Cerrar sesión">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
         <path d="m16 17 5-5-5-5" />
         <path d="M21 12H9" />
       </svg>
-      Cerrar sesión
     </a>
   </header>
 
