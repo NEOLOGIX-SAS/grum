@@ -79,9 +79,9 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
             'buscador' => 'ID o nombre',
             'ordenInicial' => 'Nombre',
             'columnas' => [
-              'Nombre' => ['ancho' => 48, 'clave' => 'nombre'],
+              'Nombre' => ['ancho' => 45, 'clave' => 'nombre'],
               'Estado' => ['ancho' => 30, 'clave' => 'estado'],
-              'Gestión' => 22,
+              'Gestión' => 25,
             ],
           ];
           require __DIR__ . '/../../templates/tabla.php';
@@ -102,8 +102,8 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
             'ordenInicial' => 'Matrícula',
             'columnas' => [
               'Matrícula' => ['ancho' => 40, 'clave' => 'matricula'],
-              'Estado' => ['ancho' => 36, 'clave' => 'estado'],
-              'Gestión' => 24,
+              'Estado' => ['ancho' => 35, 'clave' => 'estado'],
+              'Gestión' => 25,
             ],
           ];
           require __DIR__ . '/../../templates/tabla.php';
