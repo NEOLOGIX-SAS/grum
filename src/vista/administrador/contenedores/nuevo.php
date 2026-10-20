@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 <!-- RF-CON-01: alta de contenedores -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Registrar contenedor</h2>
     <a href="index.php" class="btn btn-ghost">Volver a contenedores</a>
   </div>
 

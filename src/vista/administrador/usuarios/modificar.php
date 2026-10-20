@@ -12,7 +12,7 @@ $origen = in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'u
 $rolSugerido = in_array($_GET['rol'] ?? '', ['cuadrillero', 'operario', 'administrador'], true) ? $_GET['rol'] : '';
 
 $perfil = 'administrador';
-$titulo = "Modificar usuario $idUsuario";
+$titulo = "Modificar usuario #$idUsuario";
 $menuActivo = $origen;
 require __DIR__ . '/../../templates/panel.php';
 ?>

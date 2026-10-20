@@ -7,7 +7,7 @@ if (!$idInstalacion) {
 }
 
 $perfil = 'administrador';
-$titulo = "Modificar instalación $idInstalacion";
+$titulo = "Modificar instalación #$idInstalacion";
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
@@ -17,7 +17,7 @@ $ubicacionBloqueada = true;
 <!-- RF-INS-02: modificación de instalaciones -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Modificar instalación</h2>
     <a href="index.php" class="btn btn-ghost">Volver a instalaciones</a>
   </div>
 

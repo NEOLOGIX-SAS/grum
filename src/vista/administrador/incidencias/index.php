@@ -5,7 +5,7 @@ require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Consulta</h2>
+    <h2>Consultar incidencias</h2>
   </div>
 
   <div class="card-form">

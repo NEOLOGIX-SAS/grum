@@ -16,7 +16,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 <!-- RF-RUT-02: modificación de rutas; RF-RUT-03: cuadrilla -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Modificar ruta</h2>
     <a href="ver.php?id=<?= $idRuta ?>" class="btn btn-ghost">Volver a la ruta</a>
   </div>
 

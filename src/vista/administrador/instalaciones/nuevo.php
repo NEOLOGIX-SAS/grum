@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Instalacion.php';
 <!-- RF-INS-01: alta de instalaciones -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Registrar instalación</h2>
     <a href="index.php" class="btn btn-ghost">Volver a instalaciones</a>
   </div>
 

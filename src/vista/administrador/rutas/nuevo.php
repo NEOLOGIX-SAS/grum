@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 <!-- RF-RUT-01: alta de rutas; RF-RUT-03: cuadrilla -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Datos de la ruta</h2>
+    <h2>Registrar ruta</h2>
     <a href="index.php" class="btn btn-ghost">Volver a rutas</a>
   </div>
 

@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 <!-- RF-CAM-02: modificación de camiones; la matrícula y los demás datos necesarios se muestran pero no se cambian -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Modificar camión</h2>
     <a href="index.php" class="btn btn-ghost">Volver a camiones</a>
   </div>
 

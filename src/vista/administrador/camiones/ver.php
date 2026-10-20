@@ -7,9 +7,8 @@ require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-CAM-02: consulta de un camión -->
 <div class="view is-active" id="detalleCamion" data-matricula="<?= $matricula ?>">
-  <h1>Datos del camión</h1>
   <div class="bloque-titulo">
-    <h2>Camión</h2>
+    <h2>Datos del camión</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
       <a href="index.php" class="btn btn-ghost">Volver a camiones</a>
     </div>

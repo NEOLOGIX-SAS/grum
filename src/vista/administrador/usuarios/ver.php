@@ -5,17 +5,18 @@ $desde = $_GET['desde'] ?? '';
 $origen = in_array($desde, ['empleados', 'administradores'], true) ? $desde : 'usuarios';
 
 $perfil = 'administrador';
-$titulo = $idUsuario ? "Datos del usuario $idUsuario" : 'Usuario';
+$titulo = $idUsuario ? "Usuario #$idUsuario" : 'Usuario';
 $menuActivo = $origen;
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active" id="detalleUsuario" data-id="<?= $idUsuario ?>" data-origen="<?= $origen ?>">
   <div class="bloque-titulo">
-    <h2>Cuenta</h2>
+    <h2>Datos del usuario</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
       <a href="../<?= $origen ?>/index.php" class="btn btn-ghost">Volver a <?= $origen ?></a>
     </div>
   </div>
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
   <div class="card-form">
     <dl class="datos" id="datosCuenta"></dl>
@@ -31,21 +32,26 @@ require __DIR__ . '/../../templates/panel.php';
   </div>
 
   <div class="bloque-titulo">
-    <h2>Rol de gestión</h2>
+    <h2>Historial de roles</h2>
   </div>
   <div class="card-form">
-    <dl class="datos" id="datosRol"></dl>
     <?php
     $tabla = ['id' => 'tablaRoles', 'columnas' => ['Rol' => 30, 'Alta' => 25, 'Baja' => 25, 'Estado' => 20]];
     require __DIR__ . '/../../templates/tabla.php';
     ?>
   </div>
 
-  <div class="bloque-titulo">
-    <h2>Registro de cambios</h2>
-  </div>
-  <div class="card-form">
-    <dl class="datos" id="datosCambios"></dl>
+  <div class="bloques-lado-a-lado">
+    <div class="bloque-titulo">
+      <h2>Registro de cambios</h2>
+    </div>
+    <div class="card-form">
+      <dl class="datos" id="datosCambios"></dl>
+    </div>
+    <div class="bloque-titulo" id="tituloGestion">
+      <h2>Gestión</h2>
+    </div>
+    <div class="card-form card-acciones" id="accionesGestion"></div>
   </div>
 </div>
 

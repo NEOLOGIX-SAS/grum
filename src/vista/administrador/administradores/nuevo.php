@@ -6,7 +6,7 @@ require __DIR__ . '/../../templates/panel.php';
 <!-- RF-ADM-02: alta de administradores -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Elegir nuevo administrador</h2>
+    <h2>Elegir administrador</h2>
     <a href="index.php" class="btn btn-ghost">Volver a administradores</a>
   </div>
 

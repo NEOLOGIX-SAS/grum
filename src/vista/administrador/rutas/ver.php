@@ -9,9 +9,8 @@ require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-RUT-02, RF-RUT-03, RF-MAP-04: consulta de una ruta -->
 <div class="view is-active" id="detalleRuta" data-id="<?= $idRuta ?>">
-  <h1>Datos de la ruta</h1>
   <div class="bloque-titulo">
-    <h2>Ruta</h2>
+    <h2>Datos de la ruta</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
       <a href="index.php" class="btn btn-ghost">Volver a rutas</a>
     </div>

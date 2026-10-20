@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
 <!-- RF-CAM-01: alta de camiones -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Registrar camión</h2>
     <a href="index.php" class="btn btn-ghost">Volver a camiones</a>
   </div>
 

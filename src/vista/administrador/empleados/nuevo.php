@@ -10,11 +10,11 @@ $instalaciones = array_filter(buscarInstalaciones($bd, $usuarioPanel['id_usuario
 <!-- RF-USR-02, RF-CUA-01, RF-OPE-01: alta de empleados a partir de un usuario que ya existe -->
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2><?= $titulo ?></h2>
+    <h2>Elegir empleado</h2>
     <div class="bloque-titulo-acciones">
       <a href="index.php" class="btn btn-ghost">Volver a empleados</a>
       <!-- RF-USR-02: si la persona no tiene cuenta, se crea el usuario junto con su rol -->
-      <a href="../usuarios/modificar.php" class="btn btn-accent">Registrar usuario empleado</a>
+      <a href="../usuarios/nuevo.php" class="btn btn-accent">Registrar usuario empleado</a>
     </div>
   </div>
 

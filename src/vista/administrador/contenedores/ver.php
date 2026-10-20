@@ -8,9 +8,8 @@ require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-CON-02, RF-CON-03, RF-CON-04: consulta de un contenedor -->
 <div class="view is-active" id="detalleContenedor" data-id="<?= $idContenedor ?>">
-  <h1>Datos del contenedor</h1>
   <div class="bloque-titulo">
-    <h2>Contenedor</h2>
+    <h2>Datos del contenedor</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
       <a href="index.php" class="btn btn-ghost">Volver a contenedores</a>
     </div>
@@ -26,11 +25,13 @@ require __DIR__ . '/../../templates/panel.php';
 
     <div class="bloque-titulo">
       <h2>Ubicación</h2>
-      <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
     </div>
     <div class="card-form ubicacion-detalle">
       <div class="mapa" id="mapaContenedor"></div>
-      <dl class="datos" id="datosUbicacion"></dl>
+      <div class="ubicacion-detalle-datos">
+        <dl class="datos" id="datosUbicacion"></dl>
+        <div class="bloque-titulo-acciones" id="accionesUbicacion"></div>
+      </div>
     </div>
 
     <div class="bloque-titulo">

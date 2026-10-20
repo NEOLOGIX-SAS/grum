@@ -6,7 +6,7 @@ require __DIR__ . '/../../templates/panel.php';
 ?>
 <div class="view is-active">
   <div class="bloque-titulo">
-    <h2>Consulta</h2>
+    <h2>Consultar mapa</h2>
   </div>
   <div class="mapa-capas" id="mapaCapas">
     <label><input type="checkbox" value="contenedores" checked /> Contenedores</label>
