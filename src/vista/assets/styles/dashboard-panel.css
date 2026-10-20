@@ -552,12 +552,16 @@ body.panel-gestion .dash-nav-item {
   overflow-y: auto;
 }
 
-/* en las tarjetas para elegir datos (destino, camión, cuadrilla) la tabla ocupa todo el ancho, como en las tarjetas de consulta, y la primera y la última columna se alinean con el buscador */
-.card-form.tabla-seleccion .data-table-wrap { margin-inline: calc(-1 * var(--space-3)); }
+/* en las tarjetas para elegir datos (destino, camión, cuadrilla) y en las que empiezan con una tabla (como las rutas asociadas de un contenedor),
+   la tabla ocupa todo el ancho, como en las tarjetas de consulta, y la primera y la última columna se alinean con el relleno de la tarjeta */
+.card-form.tabla-seleccion .data-table-wrap,
+.card-form > .data-table-wrap:first-child { margin-inline: calc(-1 * var(--space-3)); }
 
-.card-form.tabla-seleccion .data-table :is(th, td):first-child { padding-left: var(--space-3); }
+.card-form.tabla-seleccion .data-table :is(th, td):first-child,
+.card-form > .data-table-wrap:first-child :is(th, td):first-child { padding-left: var(--space-3); }
 
-.card-form.tabla-seleccion .data-table :is(th, td):last-child { padding-right: var(--space-3); }
+.card-form.tabla-seleccion .data-table :is(th, td):last-child,
+.card-form > .data-table-wrap:first-child :is(th, td):last-child { padding-right: var(--space-3); }
 
 @media (max-width: 860px) {
   .tablas-seleccion { grid-template-columns: 1fr; }
@@ -647,6 +651,9 @@ body.panel-gestion .dash-nav-item {
 /* la tabla va justo debajo de su etiqueta */
 .bloque-titulo + .data-table-wrap { margin-top: 0; }
 
+/* una tabla que es lo primero de su tarjeta, como las rutas asociadas de un contenedor, arranca en el borde del relleno de la tarjeta */
+.card-form > .data-table-wrap:first-child { margin-top: 0; }
+
 /* botones de la columna gestión de una tabla */
 .acciones-tabla {
   display: flex;
@@ -696,7 +703,7 @@ body.panel-gestion .dash-nav-item {
 
 .dialogo .dialogo-coordenadas { margin: var(--space-2) 0; }
 
-/* consulta de un contenedor: el mapa fijo ocupa la mayor parte y las coordenadas van al lado */
+/* consulta de un contenedor, una instalación o una ruta: el mapa fijo ocupa la mayor parte y sus datos van al lado */
 .ubicacion-detalle {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -709,8 +716,41 @@ body.panel-gestion .dash-nav-item {
   margin-bottom: 0;
 }
 
+/* al lado del mapa: las coordenadas arriba y los botones para abrir la ubicación al fondo, a la altura del pie del mapa */
+.ubicacion-detalle-datos {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-self: stretch;
+}
+
 @media (max-width: 860px) {
   .ubicacion-detalle { grid-template-columns: 1fr; }
+}
+
+/* dos bloques pegados, como el registro de cambios y la gestión de un usuario: cada título sobre su tarjeta y las dos tarjetas con la misma altura */
+.bloques-lado-a-lado {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  column-gap: var(--space-3);
+}
+
+@media (max-width: 860px) {
+  .bloques-lado-a-lado { grid-auto-flow: row; }
+}
+
+/* tarjeta con solo botones, como la gestión de un usuario: los botones van centrados en los dos sentidos, con espacio entre medio */
+.card-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  text-align: center;
 }
 
 /* el contenedor que se está mirando resalta sobre el mapa */
@@ -800,8 +840,9 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 /* la tabla ocupa todo el ancho de la tarjeta y deja debajo de la última fila el mismo espacio que hay fuera de la tarjeta */
 .tarjeta-consulta .data-table-wrap { margin: var(--space-3) calc(-1 * var(--space-4)) calc(var(--space-3) - var(--space-4)); }
 
-/* el encabezado es una franja de un tono más oscuro que la tarjeta, con una línea arriba y otra abajo */
-.tarjeta-consulta .data-table th {
+/* el encabezado es una franja de un tono más oscuro que la tarjeta, con una línea arriba y otra abajo; también en la tabla que empieza su tarjeta */
+.tarjeta-consulta .data-table th,
+.card-form > .data-table-wrap:first-child th {
   background: color-mix(in srgb, var(--line) 50%, transparent);
   border-top: 1px solid var(--line);
 }
@@ -1016,7 +1057,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   white-space: normal;
 }
 
-/* un dato que ocupa dos filas de su columna, como el estado de una ruta con sus avisos: usa el lugar de abajo sin estirar la fila de los demás */
+/* un dato que ocupa dos filas de su columna, como el estado de una ruta con sus avisos o la última recogida de un contenedor: usa el lugar de abajo sin estirar la fila de los demás */
 .datos-fila-doble { grid-row: span 2; }
 
 /* varios botones a la derecha del título de un bloque */
