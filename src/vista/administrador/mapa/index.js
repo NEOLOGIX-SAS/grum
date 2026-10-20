@@ -73,7 +73,7 @@
   }
 
   function mostrarDetalleContenedor(marca, c) {
-    L.popup({ offset: [0, -14] }).setLatLng(marca.getLatLng()).setContent(generarPopupContenedor(c)).openOn(mapa);
+    L.popup().setLatLng(marca.getLatLng()).setContent(generarPopupContenedor(c)).openOn(mapa);
   }
 
   // las consultas abren esta página con ?contenedor=ID, ?instalacion=ID o ?ruta=ID: el mapa se centra en ese lugar o recorrido y muestra su detalle
@@ -100,12 +100,18 @@
   function dibujarContenedores() {
     capas.contenedores.clearLayers();
     marcasContenedor = new Map();
+    // círculos dibujados en un canvas: miles de marcas HTML trancan el navegador
     datos.contenedores.forEach((c) => {
-      const marca = L.marker(obtenerPosicion(c), {
-        icon: crearIcono('mapa-marca-contenedor', COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS, c.id, 28),
-        title: `Contenedor ${c.id}`,
-        zIndexOffset: 0,
-      }).addTo(capas.contenedores);
+      const marca = L.circleMarker(obtenerPosicion(c), {
+        pane: 'contenedores',
+        radius: 6,
+        color: '#fff',
+        weight: 1,
+        fillColor: COLOR_RESIDUO[c.tipo] ?? COLOR_VARIOS,
+        fillOpacity: 1,
+      })
+        .bindTooltip(`Contenedor #${c.id}`)
+        .addTo(capas.contenedores);
       marca.on('click', () => mostrarDetalleContenedor(marca, c));
       marcasContenedor.set(Number(c.id), { marca, contenedor: c });
     });
@@ -226,13 +232,12 @@
 
   async function cargarCapas() {
     try {
-      const [contenedores, incidencias, instalaciones, rutas] = await Promise.all([
+      const [contenedores, abiertas, instalaciones, rutas] = await Promise.all([
         llamarApi(API_CONTENEDORES),
-        llamarApi(`${API_INCIDENCIAS}?accion=todas`),
+        llamarApi(`${API_INCIDENCIAS}?accion=abiertas`),
         llamarApi(API_INSTALACIONES),
         llamarApi(API_RUTAS),
       ]);
-      const abiertas = incidencias.filter((i) => i.estado === 'Abierta');
       abiertasPorContenedor = new Map();
       abiertas.forEach((i) => abiertasPorContenedor.set(i.idContenedor, (abiertasPorContenedor.get(i.idContenedor) ?? 0) + 1));
       datos = { contenedores, instalaciones, rutas };
@@ -253,7 +258,10 @@
       minZoom: 11,
       maxBounds: LIMITES_MVD,
       maxBoundsViscosity: 0.8,
+      preferCanvas: true,
     });
+    // los contenedores quedan sobre las rutas y debajo de las incidencias e instalaciones
+    mapa.createPane('contenedores').style.zIndex = 450;
 
     // OpenStreetMap exige mostrar la atribución de sus datos
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

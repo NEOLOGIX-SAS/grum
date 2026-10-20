@@ -46,6 +46,13 @@ function listarIncidencias(PDO $bd, int $idAdmin, string $orden): array
     return Incidencia::todas($bd, $orden);
 }
 
+// RF-MAP-02: el administrador ve en el mapa las incidencias abiertas
+function listarIncidenciasAbiertas(PDO $bd, int $idAdmin): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return Incidencia::abiertas($bd);
+}
+
 // RF-INC-02: el administrador solo puede pasar una incidencia abierta o en curso a cancelada
 function cancelarIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): void
 {

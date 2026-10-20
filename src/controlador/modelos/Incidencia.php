@@ -43,6 +43,13 @@ class Incidencia
         return array_map([self::class, 'formatear'], $consulta->fetchAll());
     }
 
+    // RF-MAP-02: el mapa solo muestra las abiertas, que son una parte chica del total
+    public static function abiertas(PDO $bd): array
+    {
+        $consulta = $bd->query(self::SQL_BASE . "WHERE estado = 'Abierta'");
+        return array_map([self::class, 'formatear'], $consulta->fetchAll());
+    }
+
     // solo pasa a cancelada si está abierta o en curso; devuelve si se modificó
     public static function cancelar(PDO $bd, int $id, int $idAdmin): bool
     {

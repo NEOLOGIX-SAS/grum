@@ -45,7 +45,7 @@
       agregarMapaBase(mapa);
       r.paradas.forEach((p) =>
         L.circleMarker(obtenerPosicion(p), { radius: 5, color, fillColor: color, fillOpacity: 1, weight: 1 })
-          .bindTooltip(`Parada ${p.orden} · contenedor #${p.id}`)
+          .bindTooltip(`Parada ${p.orden} - contenedor #${p.id}`)
           .addTo(mapa)
       );
       L.marker(obtenerPosicion(r), {
@@ -72,7 +72,7 @@
     ]);
 
     llenarDatos('datosDestino', [
-      ['Camión', `<a href="../camiones/ver.php?matricula=${r.matricula}" class="enlace-detalle">${r.matricula}</a> ${generarChip(CHIP_ESTADO_CAMION[r.estadoCamion], r.estadoCamion)}`],
+      ['Camión', `<a href="../camiones/ver.php?matricula=${r.matricula}" class="enlace-detalle"><strong>${r.matricula}</strong></a> ${generarChip(CHIP_ESTADO_CAMION[r.estadoCamion], r.estadoCamion)}`],
       ['Instalación de destino', `<a href="../instalaciones/ver.php?id=${r.idInstalacion}" class="enlace-detalle">${escaparHtml(r.instalacion)}</a>`],
       ['Tipo de instalación', escaparHtml(r.tipoInstalacion)],
       ['Estado del destino', generarChip(CHIP_ESTADO_INSTALACION[r.estadoInstalacion], r.estadoInstalacion)],

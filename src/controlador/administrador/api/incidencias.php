@@ -12,6 +12,10 @@ if ($accion === 'todas') {
     exigirMetodo('GET');
     responderJson(['success' => true, 'data' => listarIncidencias($bd, $idUsuario, $_GET['orden'] ?? 'id')]);
 }
+if ($accion === 'abiertas') {
+    exigirMetodo('GET');
+    responderJson(['success' => true, 'data' => listarIncidenciasAbiertas($bd, $idUsuario)]);
+}
 if ($accion === 'cancelar') {
     exigirMetodo('POST');
     $datos = json_decode(file_get_contents('php://input'), true) ?? [];
