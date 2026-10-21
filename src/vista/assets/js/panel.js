@@ -3,10 +3,17 @@
 // la ruta se resuelve desde este archivo, así sirve igual para cualquier página del panel, esté en la carpeta que esté
 const URL_APIS = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
 
+// valor de una variable de css de :root, como los colores de los mapas definidos en global.css
+const obtenerVariableCss = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+
 // color de cada tipo de residuo en los mapas (RF-MAP-01)
-const COLOR_RESIDUO = { Orgánico: '#8a5a2b', Reciclable: '#2f6fd6', Mezclado: '#5f6b63' };
+const COLOR_RESIDUO = {
+  Orgánico: obtenerVariableCss('--residuo-organico'),
+  Reciclable: obtenerVariableCss('--residuo-reciclable'),
+  Mezclado: obtenerVariableCss('--residuo-mezclado'),
+};
 // color de una instalación que acepta más de un tipo de residuo (RF-MAP-03)
-const COLOR_VARIOS = '#7b3fa0';
+const COLOR_VARIOS = obtenerVariableCss('--residuo-varios');
 
 // utilidades
 function mostrarExito(elemento) {

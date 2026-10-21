@@ -181,7 +181,7 @@ function mostrarUbicacionFija(idMapa, fila, crearMarca) {
 }
 
 // RF-MAP-01: en todos los mapas, el contenedor es un punto chico con el color de su tipo de residuo; su ID aparece al pasar el mouse
-const ESTILO_CONTENEDOR = { radius: 6, color: '#fff', weight: 1, fillOpacity: 1 };
+const ESTILO_CONTENEDOR = { radius: 6, color: obtenerVariableCss('--contenedor-borde'), weight: 1, fillOpacity: 1 };
 
 const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...ESTILO_CONTENEDOR, fillColor: COLOR_RESIDUO[tipo] });
 

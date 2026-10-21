@@ -8,6 +8,9 @@ function iniciarFormularioRuta(idRuta) {
   const CENTRO_MVD = [-34.8836, -56.1819];
   // el recorrido que se está armando va punteado
   const COLOR_BORRADOR = '#2c3930';
+  // los contenedores que ya son paradas y los que ya están en otra ruta (variables de global.css)
+  const COLOR_PARADA = obtenerVariableCss('--contenedor-parada');
+  const COLOR_OTRA_RUTA = obtenerVariableCss('--contenedor-otra-ruta');
   const MENSAJE_SIN_DESTINOS = 'No se encontraron instalaciones.';
   const MENSAJE_SIN_CAMIONES = 'No se encontraron camiones.';
   const MENSAJE_SIN_CUADRILLEROS = 'No se encontraron cuadrilleros disponibles.';
@@ -176,8 +179,8 @@ function iniciarFormularioRuta(idRuta) {
   // RF-MAP-01: el contenedor con el color de su residuo; RF-CON-03: con el centro blanco si ya está en otra ruta; con borde amarillo si ya es parada
   function obtenerEstiloContenedor(c) {
     const color = COLOR_RESIDUO[c.tipo];
-    if (tieneParada(c.id)) return { color: '#ffd400', weight: 3, fillColor: color };
-    return c.otraRuta ? { color, weight: 2, fillColor: '#fff' } : { ...ESTILO_CONTENEDOR, fillColor: color };
+    if (tieneParada(c.id)) return { color: COLOR_PARADA, weight: 3, fillColor: color };
+    return c.otraRuta ? { color, weight: 2, fillColor: COLOR_OTRA_RUTA } : { ...ESTILO_CONTENEDOR, fillColor: color };
   }
 
   // en la recolección, los contenedores que se pueden elegir y las paradas que ya tiene la ruta; en la resolución, solo el de la incidencia
