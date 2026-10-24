@@ -352,9 +352,9 @@
 
 - El sistema debe permitir que el administrador cree las rutas de recolección de residuos.
 - Datos necesarios: cuadrilleros, un camión, si es una ruta de recolección de contenedores o una ruta de solución de una incidencia, el tipo de residuo que se recoge en la ruta, los contenedores o una incidencia, un vertedero o centro de acopio de destino, una hora de inicio y, si la ruta no tiene frecuencia, una fecha de inicio.
-- Datos opcionales: frecuencia de recolección (solo en las rutas de recolección)..
+- Datos opcionales: frecuencia de recolección (solo en las rutas de recolección).
 - Datos generados por el sistema: ID, fecha y hora de creación, si la ruta fue iniciada, última fecha y hora de finalización, ID del operario quien finalizó la ruta.
-- El sistema debe asignar entre 2 cuadrilleros como mínimo y 4 cuadrilleros como máximo por ruta..
+- El sistema debe asignar entre 2 cuadrilleros como mínimo y 4 cuadrilleros como máximo por ruta.
 - El sistema debe permitir asignar y revocar 60 contenedores como mínimo y 120 contenedores como máximo por ruta.
 - El sistema debe permitir que una ruta se cree con uno de dos propósitos: recolección de contenedores, o resolución de una incidencia específica.
     - Si la ruta es de recolección, debe asociarse a un conjunto de contenedores (entre su mínimo y máximo permitido).
@@ -363,7 +363,7 @@
     - Si la ruta se trata de una ruta de recolección de contenedores, se debe especificar el tipo de residuo de la ruta y filtrar los contenedores por ese tipo de residuo.
     - En cambio, si es una ruta de solución de una incidencia, el tipo de residuo será el tipo de residuo del contenedor denunciado.
 - El sistema debe permitir definir una frecuencia de recolección, definida por elección de días de la semana.
-- Con frecuencia, la ruta de recolección sale el próximo día elegido a su hora de inicio, y el sistema registra esa fecha como fecha de inicio para los días de la frecuencia.
+- Con frecuencia, la ruta de recolección sale el próximo día elegido a su hora de inicio, y el sistema registra esa fecha como fecha de inicio.
 - La ruta de resolución de incidencia no debe tener frecuencia.
 - El sistema identificará las rutas por un número incremental.
 - Un cuadrillero o un camión no puede asignarse a dos rutas programadas o en curso cuyos horarios se superpongan. La ruta de recolección los ocupa el día entero, cada día que sale. La de resolución ocupa 2 horas a la cuadrilla y 3 horas al camión desde su inicio.
