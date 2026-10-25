@@ -19,7 +19,7 @@ const DATOS_PRUEBA = {
   ],
 };
 
-// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación o una ruta y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación, una ruta o una incidencia y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
@@ -32,6 +32,11 @@ const CHIP_ESTADO_CAMION = {
 };
 const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
 const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
+const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
+
+// RF-CON-05: el contenedor eliminado ya no se consulta, así que su ID queda sin enlace
+const generarEnlaceContenedor = (id, estado) =>
+  estado === 'Eliminado' ? `<strong>#${id}</strong>` : `<a href="../contenedores/ver.php?id=${id}" class="enlace-detalle"><strong>#${id}</strong></a>`;
 
 // RF-CON-05: confirmación de la eliminación de un contenedor, la misma desde la tabla y desde su consulta
 const confirmarEliminarContenedor = (id) =>
@@ -327,10 +332,8 @@ function llenarDatos(id, pares) {
     .join('');
 }
 
-// estados de la incidencia: clase del chip y paso de la barra de avance
-const CLASE_ESTADO = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: '' };
+// paso de la barra de avance de cada estado de la incidencia
 const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
-const estaPendiente = (inc) => inc.estado === 'Abierta' || inc.estado === 'En curso';
 
 function formatearTiempo(minutos) {
   if (minutos === null) return '';
@@ -339,26 +342,20 @@ function formatearTiempo(minutos) {
   return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
 }
 
-function generarTarjetaIncidencia(inc, conAccionesAdmin) {
+// tarjeta de una de las últimas incidencias del dashboard; desde su ID se abre su consulta
+function generarTarjetaIncidencia(inc) {
   const paso = PASO_ESTADO[inc.estado] || 0;
   const tiempo = inc.minutos === null ? '' : ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${formatearTiempo(inc.minutos)}`;
   const resolucion = inc.fechaResolucion ? ` · resuelta el ${escaparHtml(inc.fechaResolucion)}` : '';
-  // el administrador solo puede cancelar incidencias abiertas o en curso (RF-INC-02)
-  const acciones =
-    conAccionesAdmin && estaPendiente(inc)
-      ? `<div class="incident-card-admin-actions">
-           <button type="button" class="btn btn-ghost" data-cancelar="${inc.id}">Cancelar incidencia</button>
-         </div>`
-      : '';
 
   return `
     <article class="incident-card">
       <div class="incident-card-top">
         <div>
           <div class="incident-card-type">${escaparHtml(inc.motivo)}</div>
-          <div class="incident-card-meta">#${inc.id} · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}</div>
+          <div class="incident-card-meta"><a href="../incidencias/ver.php?id=${inc.id}" class="enlace-detalle">#${inc.id}</a> · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}</div>
         </div>
-        <span class="status-chip status-chip-${CLASE_ESTADO[inc.estado] ?? ''}">${escaparHtml(inc.estado)}</span>
+        <span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[inc.estado]}">${escaparHtml(inc.estado)}</span>
       </div>
       <p class="incident-card-desc">${escaparHtml(inc.descripcion)}</p>
       <div class="status-track" aria-hidden="true">
@@ -366,6 +363,5 @@ function generarTarjetaIncidencia(inc, conAccionesAdmin) {
         <span class="status-track-step ${paso >= 2 ? 'is-done' : ''}"></span>
         <span class="status-track-step ${paso >= 3 ? 'is-done' : ''}"></span>
       </div>
-      ${acciones}
     </article>`;
 }

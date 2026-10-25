@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+  // incidencias de la vista previa
+  const CANTIDAD_ULTIMAS = 3;
+
   // si una consulta falla, el resumen se muestra igual con la lista vacía
   const pedir = (url) =>
     llamarApi(url).catch((error) => {
@@ -8,12 +11,12 @@
       return [];
     });
 
-  function mostrarDashboard(totalEmpleados, camiones, incidencias) {
+  function mostrarDashboard(totalEmpleados, camiones, resumen, ultimas) {
     const cuadrillasActivas = DATOS_PRUEBA.cuadrillas.filter((c) => c.activo).length;
     const camionesActivos = camiones.filter((c) => c.estado !== 'Dado de baja').length;
     const rutasActivas = DATOS_PRUEBA.rutas.filter((r) => r.activo).length;
-    const incidenciasPendientes = incidencias.filter(estaPendiente).length;
-    const incidenciasResueltas = incidencias.filter((i) => i.estado === 'Resuelta').length;
+    const incidenciasPendientes = resumen.pendientes ?? 0;
+    const incidenciasResueltas = resumen.resueltas ?? 0;
 
     const tarjetas = [
       { etiqueta: 'Empleados', valor: totalEmpleados },
@@ -35,20 +38,21 @@
       .join('');
 
     const vistaPrevia = document.getElementById('dashboardIncidentPreview');
-    const ultimas = incidencias.slice().sort((a, b) => b.id - a.id).slice(0, 3);
     vistaPrevia.innerHTML = ultimas.length
-      ? ultimas.map((inc) => generarTarjetaIncidencia(inc, false)).join('')
+      ? ultimas.slice(0, CANTIDAD_ULTIMAS).map(generarTarjetaIncidencia).join('')
       : '<p>No hay incidencias reportadas.</p>';
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
     // los empleados son la suma de los usuarios con cada rol de gestión
-    const [listasEmpleados, camiones, incidencias] = await Promise.all([
+    // las últimas incidencias son las de ID más alto; la api devuelve una de más cuando quedan otras
+    const [listasEmpleados, camiones, resumen, ultimas] = await Promise.all([
       Promise.all(['administrador', 'cuadrillero', 'operario'].map((rol) => pedir(`${URL_APIS}usuarios.php?accion=rol-gestion&rol=${rol}`))),
       pedir(`${URL_APIS}camiones.php`),
-      pedir(`${URL_APIS}incidencias.php?accion=todas`),
+      pedir(`${URL_APIS}incidencias.php?accion=resumen`),
+      pedir(`${URL_APIS}incidencias.php?accion=listar&orden=id&sentido=desc&cantidad=${CANTIDAD_ULTIMAS}`),
     ]);
     const totalEmpleados = listasEmpleados.reduce((suma, lista) => suma + lista.length, 0);
-    mostrarDashboard(totalEmpleados, camiones, incidencias);
+    mostrarDashboard(totalEmpleados, camiones, resumen, ultimas);
   });
 })();

@@ -110,7 +110,7 @@
     });
   }
 
-  // RF-MAP-02: incidencias abiertas, ubicadas en su contenedor y con color según el motivo
+  // RF-MAP-02: incidencias abiertas, ubicadas en su contenedor y con color según el motivo; desde su título se abre su consulta
   function dibujarIncidencias(incidencias) {
     capas.incidencias.clearLayers();
     incidencias.forEach((inc) => {
@@ -121,7 +121,7 @@
       })
         .bindPopup(
           `<div class="mapa-info">
-             <h3>Incidencia #${inc.id}</h3>
+             <h3><a href="../incidencias/ver.php?id=${inc.id}" class="enlace-detalle">Incidencia #${inc.id}</a></h3>
              <p><b>Motivo:</b> ${escaparHtml(inc.motivo)}</p>
              <p><b>Estado:</b> ${escaparHtml(inc.estado)}</p>
              <p><b>Contenedor:</b> #${inc.idContenedor}</p>

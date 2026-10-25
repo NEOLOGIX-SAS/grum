@@ -1,5 +1,5 @@
 <?php
-// la página define $tabla = ['id' => id del <tbody>, 'buscador' => texto de ayuda si la tabla se busca, filtra y ordena en la base, 'columnas' => [título => ancho en % u opciones]]; arranca ordenada por la columna 'ordenInicial' (por defecto, ID)
+// la página define $tabla = ['id' => id del <tbody>, 'buscador' => texto de ayuda si la tabla se busca, filtra y ordena en la base, 'columnas' => [título => ancho en % u opciones]]; arranca ordenada por la columna 'ordenInicial' (por defecto, ID), de menor a mayor o con 'sentidoInicial' => 'descending'
 // opciones de una columna: 'ancho' en %, 'clave' con la que la api la ordena y filtra (con buscador, solo se ordenan las que la tienen), 'opciones' => [valor => texto] para sus checkbox, 'orden' => false si no se ordena
 // con 'selector' => [clave, valor], las opciones van en un desplegable que aparece mientras está marcado ese checkbox de la barra; la opción '' es la que no filtra
 // con 'selector' => true, la columna tiene una sola píldora con su título, que no filtra por sí misma: al marcarla aparece el desplegable con sus opciones
@@ -51,7 +51,7 @@ $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['an
       <tr>
         <?php foreach ($columnasTabla as $titulo => $columna): ?>
           <?php if ($columna['orden']): ?>
-            <th aria-sort="<?= $titulo === ($tabla['ordenInicial'] ?? 'ID') ? 'ascending' : 'none' ?>" data-clave="<?= $columna['clave'] ?>"><button type="button" class="tabla-orden"><?= $titulo ?></button></th>
+            <th aria-sort="<?= $titulo === ($tabla['ordenInicial'] ?? 'ID') ? ($tabla['sentidoInicial'] ?? 'ascending') : 'none' ?>" data-clave="<?= $columna['clave'] ?>"><button type="button" class="tabla-orden"><?= $titulo ?></button></th>
           <?php else: ?>
             <th><?= $titulo ?></th>
           <?php endif; ?>

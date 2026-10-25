@@ -385,13 +385,28 @@ function iniciarRuta(PDO $bd, int $idCuadrillero, int $idRuta): void
     }
 }
 
-// RF-RUT-04: el coordinador cambia el estado del camión a "disponible" al dejar de usarlo
-function liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta): void
+// RF-RUT-04: el coordinador cambia el estado del camión a "disponible" al dejar de usarlo; $resuelta dice si se resolvió la incidencia que sigue en curso
+function liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta, mixed $resuelta): void
 {
     exigirRol($bd, $idCuadrillero, 'cuadrillero');
     $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
-    if (!$ruta || !$ruta['puedeLiberarCamion'] || !Camion::liberar($bd, $ruta['matricula'], $idCuadrillero)) {
-        responderJson(['success' => false, 'message' => 'Solo el coordinador puede liberar el camión de una ruta finalizada.'], 409);
+    $mensaje = 'Solo el coordinador puede liberar el camión de una ruta finalizada.';
+    if (!$ruta || !$ruta['puedeLiberarCamion']) {
+        responderJson(['success' => false, 'message' => $mensaje], 409);
+    }
+    // RF-INC-02: la incidencia que nadie marcó como resuelta durante la ruta no queda en curso sin ruta: el coordinador indica si se resolvió
+    $pendiente = $ruta['estadoIncidencia'] === 'En curso';
+    if ($pendiente && !is_bool($resuelta)) {
+        responderJson(['success' => false, 'message' => "Indicá si se resolvió la incidencia #{$ruta['idIncidencia']} antes de liberar el camión."], 400);
+    }
+    try {
+        $liberado = Ruta::liberarCamion($bd, $ruta, $idCuadrillero, $pendiente ? $resuelta : null);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo liberar el camión.'], 500);
+    }
+    if (!$liberado) {
+        responderJson(['success' => false, 'message' => $mensaje], 409);
     }
 }
 

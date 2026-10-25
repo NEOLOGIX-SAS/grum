@@ -39,6 +39,19 @@
     return cambiarTipo();
   }
 
+  // RF-INC-03: la consulta de una incidencia abierta abre el alta con ?incidencia=ID para planificar su resolución; al guardar, el servidor
+  // controla que siga abierta y sin otra ruta
+  async function elegirIncidenciaPedida(id) {
+    elegir('rutaTipo').value = 'Resolución de incidencia';
+    formulario.cambiarHorario();
+    await cambiarTipo();
+    try {
+      formulario.elegirIncidencia(await llamarApi(`${URL_APIS}incidencias.php?accion=detalle&id=${id}`));
+    } catch (error) {
+      alert(`No se pudo cargar la incidencia #${id}: ${error.message}`);
+    }
+  }
+
   const avisarFalloContenedores = (error) => alert(`No se pudieron cargar los contenedores: ${error.message}`);
 
   async function guardar(evento) {
@@ -67,6 +80,8 @@
     form.addEventListener('submit', guardar);
     try {
       await prepararAlta();
+      const idIncidencia = Number(new URLSearchParams(window.location.search).get('incidencia'));
+      if (idIncidencia) await elegirIncidenciaPedida(idIncidencia);
     } catch (error) {
       elegir('rutaAviso').textContent = error.message;
       elegir('contenidoRuta').hidden = true;

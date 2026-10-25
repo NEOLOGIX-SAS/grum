@@ -5,8 +5,9 @@ $perfil = 'administrador';
 $titulo = $idContenedor ? "Contenedor #$idContenedor" : 'Contenedor';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
+require_once __DIR__ . '/../../../controlador/modelos/Incidencia.php';
 ?>
-<!-- RF-CON-02, RF-CON-03, RF-CON-04: consulta de un contenedor -->
+<!-- RF-CON-02, RF-CON-03, RF-CON-04, RF-INC-04: consulta de un contenedor -->
 <div class="view is-active" id="detalleContenedor" data-id="<?= $idContenedor ?>">
   <div class="bloque-titulo">
     <h2>Datos del contenedor</h2>
@@ -40,6 +41,29 @@ require __DIR__ . '/../../templates/panel.php';
     <div class="card-form">
       <?php
       $tabla = ['id' => 'tablaRutas', 'columnas' => ['Ruta' => 18, 'Tipo' => 26, 'Tipo de residuo' => 18, 'Parada' => 14, 'Inicio' => 24]];
+      require __DIR__ . '/../../templates/tabla.php';
+      ?>
+    </div>
+
+    <div class="bloque-titulo">
+      <h2>Historial de incidencias</h2>
+    </div>
+    <div class="card-form tabla-seleccion">
+      <?php
+      $tabla = [
+        'id' => 'tablaIncidencias',
+        'buscador' => 'ID',
+        'sentidoInicial' => 'descending',
+        'columnas' => [
+          'ID' => ['ancho' => 10, 'clave' => 'id'],
+          'Motivo' => ['ancho' => 20, 'clave' => 'motivo', 'opciones' => array_combine(Incidencia::MOTIVOS, Incidencia::MOTIVOS), 'selector' => true],
+          'Estado' => ['ancho' => 13, 'clave' => 'estado', 'opciones' => array_combine(Incidencia::ESTADOS, Incidencia::ESTADOS)],
+          'Creación' => ['ancho' => 16, 'clave' => 'creacion'],
+          'Resolución' => ['ancho' => 16, 'clave' => 'resolucion'],
+          'Tiempo' => 13,
+          'Ruta' => 12,
+        ],
+      ];
       require __DIR__ . '/../../templates/tabla.php';
       ?>
     </div>

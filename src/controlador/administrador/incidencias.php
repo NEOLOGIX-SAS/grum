@@ -39,11 +39,55 @@ function reportarIncidencia(PDO $bd, int $idUsuario, array $datos): array
     }
 }
 
-// RF-INC-02: el administrador consulta todas las incidencias, ordenadas por la columna elegida
-function listarIncidencias(PDO $bd, int $idAdmin, string $orden): array
+// RF-INC-02, RF-INC-04: el administrador consulta las incidencias de a tramos, o el historial de un contenedor
+function listarIncidencias(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return Incidencia::todas($bd, $orden);
+    if (!esListaPermitida($filtros['motivos'], Incidencia::MOTIVOS) || !esListaPermitida($filtros['estados'], Incidencia::ESTADOS)) {
+        responderJson(['success' => false, 'message' => 'Algún filtro no es válido.'], 400);
+    }
+    return Incidencia::listar($bd, validarPedidoTabla($filtros, Incidencia::ORDEN_LISTADO));
+}
+
+// RF-INC-02, RF-INC-04: el administrador consulta todos los datos de una incidencia
+function obtenerDetalleIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    $incidencia = Incidencia::detalle($bd, $idIncidencia);
+    if (!$incidencia) {
+        responderJson(['success' => false, 'message' => 'Incidencia no encontrada.'], 404);
+    }
+    return $incidencia;
+}
+
+// RF-INC-02: la foto la ven el administrador, el vecino que la reportó y el cuadrillero que tiene asignada la incidencia; responde con la imagen,
+// y sin permiso igual que sin foto, así no revela cuáles tienen
+function enviarFotoIncidencia(PDO $bd, int $idUsuario, int $idIncidencia): void
+{
+    $incidencia = Incidencia::foto($bd, $idIncidencia);
+    $rol = Usuario::rolGestion($bd, $idUsuario);
+    $puedeVer = $incidencia && ($rol === 'administrador' || $incidencia['idVecino'] === $idUsuario
+        || ($rol === 'cuadrillero' && in_array($idIncidencia, array_column(Incidencia::deCuadrillero($bd, $idUsuario), 'id'), true)));
+    // el nombre guardado no puede salir de la carpeta de fotos
+    $archivo = $puedeVer ? Incidencia::CARPETA_FOTOS . basename($incidencia['foto']) : '';
+    $tipo = is_file($archivo) ? mime_content_type($archivo) : '';
+    if (!in_array($tipo, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        responderJson(['success' => false, 'message' => 'Foto no encontrada.'], 404);
+    }
+    header("Content-Type: $tipo");
+    header('Content-Length: ' . filesize($archivo));
+    header('X-Content-Type-Options: nosniff');
+    // la foto de una incidencia no cambia: el navegador la guarda, pero solo para este usuario
+    header('Cache-Control: private, max-age=86400');
+    readfile($archivo);
+    exit();
+}
+
+// los totales del dashboard del administrador
+function obtenerResumenIncidencias(PDO $bd, int $idAdmin): array
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    return Incidencia::resumen($bd);
 }
 
 // RF-MAP-02: el administrador ve en el mapa las incidencias abiertas

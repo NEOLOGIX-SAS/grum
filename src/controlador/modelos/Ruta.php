@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/Camion.php';
 
 class Ruta
 {
@@ -293,11 +294,16 @@ class Ruta
         }
     }
 
-    // RF-RUT-02, RF-RUT-03, RF-INS-03: rutas por ID, matrícula o destino, tipos, residuos y estados, con su próximo inicio, si se atrasaron, el estado de su destino y cuántas paradas tienen
+    // RF-RUT-02, RF-RUT-03, RF-INS-03: rutas por ID, matrícula o destino, tipos, residuos y estados, con su próximo inicio, si se atrasaron, el estado de su destino y cuántas paradas tienen;
+    // con 'incidencia', solo las que la resuelven (RF-INC-03)
     public static function listar(PDO $bd, array $filtros): array
     {
         $condiciones = [];
         $valores = [];
+        if (!empty($filtros['incidencia'])) {
+            $condiciones[] = 'r.id_incidencia = ?';
+            $valores[] = $filtros['incidencia'];
+        }
         if ($filtros['texto'] !== '') {
             $condiciones[] = '(r.id_ruta = ? OR r.matricula LIKE ? OR i.nombre LIKE ?)';
             // el ID se busca como se muestra en la tabla (RUTA-03) o solo con el número
@@ -665,6 +671,31 @@ class Ruta
 
     // RF-RUT-04: la ruta en curso termina, la cuadrilla deja de trabajar y el camión queda no disponible hasta que el coordinador lo libere;
     // sin operario, la finaliza el sistema; devuelve false si la ruta no estaba en curso
+    // RF-RUT-04: el coordinador libera el camión de la ruta finalizada; RF-INC-02: con $resuelta, la incidencia que sigue en curso queda resuelta
+    // o el sistema la vuelve a abrir para planificar otra ruta. todo o nada; devuelve false si el camión ya no estaba "No disponible"
+    public static function liberarCamion(PDO $bd, array $ruta, int $idCuadrillero, ?bool $resuelta): bool
+    {
+        $bd->beginTransaction();
+        try {
+            if (!Camion::liberar($bd, $ruta['matricula'], $idCuadrillero)) {
+                $bd->rollBack();
+                return false;
+            }
+            if ($resuelta !== null) {
+                $bd->prepare(
+                    "UPDATE incidencia SET estado = IF(?, 'Resuelta', 'Abierta'), fecha_hora_resolucion = IF(?, NOW(), NULL),
+                            fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                     WHERE id_incidencia = ? AND estado = 'En curso'"
+                )->execute([(int) $resuelta, (int) $resuelta, $idCuadrillero, $ruta['idIncidencia']]);
+            }
+            $bd->commit();
+            return true;
+        } catch (PDOException $e) {
+            $bd->rollBack();
+            throw $e;
+        }
+    }
+
     private static function cerrar(PDO $bd, array $ruta, ?int $idOperario, int $idUsuario): bool
     {
         $consulta = $bd->prepare(

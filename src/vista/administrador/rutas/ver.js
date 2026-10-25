@@ -36,7 +36,7 @@
   // RF-MAP-04: los contenedores en orden de visita; RF-CON-05: el eliminado ya no se consulta, así que queda sin enlace ni chip
   const CELDAS_PARADAS = [
     (p) => p.orden,
-    (p) => (p.estado === 'Eliminado' ? `<strong>#${p.id}</strong>` : `<a href="../contenedores/ver.php?id=${p.id}" class="enlace-detalle"><strong>#${p.id}</strong></a>`),
+    (p) => generarEnlaceContenedor(p.id, p.estado),
     (p) => (p.estado === 'Eliminado' ? 'Eliminado' : generarChip(CHIP_ESTADO_CONTENEDOR[p.estado], p.estado)),
     (p) => p.ultimaRecogida ?? 'Sin recoger',
   ];
@@ -146,9 +146,9 @@
     if (r.idIncidencia) {
       elegir('bloqueIncidencia').hidden = false;
       llenarDatos('datosIncidencia', [
-        ['ID', `#${r.idIncidencia}`],
+        ['ID', `<a href="../incidencias/ver.php?id=${r.idIncidencia}" class="enlace-detalle"><strong>#${r.idIncidencia}</strong></a>`],
         ['Motivo', escaparHtml(r.motivoIncidencia)],
-        ['Estado', generarChip(CLASE_ESTADO[r.estadoIncidencia], r.estadoIncidencia)],
+        ['Estado', generarChip(CHIP_ESTADO_INCIDENCIA[r.estadoIncidencia], r.estadoIncidencia)],
         ['Descripción', escaparHtml(r.descripcionIncidencia)],
       ]);
     }

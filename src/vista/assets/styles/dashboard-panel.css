@@ -1182,3 +1182,13 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 th[aria-sort="ascending"] .tabla-orden::after { content: '\00a0▲'; }
 
 th[aria-sort="descending"] .tabla-orden::after { content: '\00a0▼'; }
+
+/* foto de una incidencia debajo de su descripción: entra en la tarjeta sin deformarse */
+.foto-incidencia {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  margin-top: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}

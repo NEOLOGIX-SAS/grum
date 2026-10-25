@@ -21,7 +21,7 @@ switch ($accion) {
 
     case 'liberar-camion':
         exigirMetodo('POST');
-        liberarCamion($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0));
+        liberarCamion($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0), $datos['resuelta'] ?? null);
         responderJson(['success' => true]);
 
     case 'recepcion':

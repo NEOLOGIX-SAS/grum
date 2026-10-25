@@ -11,6 +11,17 @@
     return c.sinRecoger ? `${fecha} <span class="status-chip status-chip-revision">Más de 72 h sin recoger</span>` : fecha;
   }
 
+  // RF-INC-04: las incidencias del contenedor, con el tiempo desde su apertura y la última ruta no cancelada que la resuelve
+  const CELDAS_INCIDENCIAS = [
+    (i) => `<a href="../incidencias/ver.php?id=${i.id}" class="enlace-detalle"><strong>#${i.id}</strong></a>`,
+    (i) => escaparHtml(i.motivo),
+    (i) => `<span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[i.estado]}">${i.estado}</span>`,
+    (i) => i.fecha,
+    (i) => i.fechaResolucion ?? '—',
+    (i) => formatearTiempo(i.minutos) || '—',
+    (i) => (i.idRuta ? `<a href="../rutas/ver.php?id=${i.idRuta}" class="enlace-detalle">${i.codigoRuta}</a>` : 'Sin ruta'),
+  ];
+
   const CELDAS_RUTAS = [
     (r) => `<a href="../rutas/ver.php?id=${r.id}" class="enlace-detalle"><strong>${r.codigo}</strong></a>`,
     (r) => escaparHtml(r.tipo),
@@ -42,6 +53,7 @@
 
     // RF-CON-03: desde el contenedor se consulta a qué rutas está asociado
     llenarTabla('tablaRutas', c.rutas, CELDAS_RUTAS, 'No está asociado a ninguna ruta.');
+    iniciarBusqueda('tablaIncidencias', `${URL_APIS}incidencias.php?accion=listar&contenedor=${c.id}`, CELDAS_INCIDENCIAS, 'No tiene incidencias reportadas.');
 
     llenarDatos('datosCambios', [
       ['Última modificación', c.fechaModificacion ? `${c.fechaModificacion} por ${escaparHtml(c.modificador)} (#${c.idModificador})` : 'Sin modificaciones'],
