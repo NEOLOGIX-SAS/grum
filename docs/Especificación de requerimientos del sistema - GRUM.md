@@ -326,7 +326,7 @@
 - El sistema debe permitir al administrador cambiar el estado de una incidencia de “Abierta” o “En curso” a “Cancelada”.
 - Al cancelar una incidencia que tiene una ruta de resolución:
     - Si la ruta no está iniciada, el sistema la cancela.
-    - Si la ruta está en curso, el sistema la finaliza: los cuadrilleros pasan a no estar trabajando, el camión pasa a "No disponible" y se registra la fecha y hora de finalización.
+    - Si la ruta está en curso, el sistema la finaliza: los cuadrilleros pasan a no estar trabajando, el camión pasa a “No disponible” y se registra la fecha y hora de finalización.
 - El sistema debe permitir al cuadrillero modificar el estado de la incidencia asignada a él únicamente a "Resuelta".
 - Cuando el cuadrillero cambie el estado de la incidencia, el sistema debe guardar la fecha y hora de resolución.
 - Los perfiles que pueden consultar la incidencia son el perfil de Vecino, el cuadrillero y el administrador.
@@ -356,7 +356,7 @@
 - El sistema debe permitir que el administrador cree las rutas de recolección de residuos.
 - Datos necesarios: cuadrilleros, un camión, si es una ruta de recolección de contenedores o una ruta de solución de una incidencia, el tipo de residuo que se recoge en la ruta, los contenedores o una incidencia, un vertedero o centro de acopio de destino, una hora de inicio y, si la ruta no tiene frecuencia, una fecha de inicio.
 - Datos opcionales: frecuencia de recolección (solo en las rutas de recolección).
-- Datos generados por el sistema: ID, fecha y hora de creación, si la ruta fue iniciada, última fecha y hora de finalización, ID del operario quien finalizó la ruta (vacío si la finalizó el sistema al cancelarse su incidencia), hora y fecha de cancelación.
+- Datos generados por el sistema: ID, fecha y hora de creación, si la ruta fue iniciada, última fecha y hora de finalización, ID del operario quien finalizó la ruta (vacío si la finalizó el sistema al cancelarse su incidencia), fecha y hora de cancelación.
 - El sistema debe asignar entre 2 cuadrilleros como mínimo y 4 cuadrilleros como máximo por ruta.
 - El sistema debe permitir asignar y revocar 60 contenedores como mínimo y 120 contenedores como máximo por ruta.
 - El sistema debe permitir que una ruta se cree con uno de dos propósitos: recolección de contenedores, o resolución de una incidencia específica.
@@ -374,7 +374,7 @@
 ### RF-RUT-02. Modificación y Consulta de Rutas
 
 - El sistema debe permitir la modificación y consultas de rutas de recolección.
-- El administrador puede modificar una ruta bajo dos condiciones:
+- El administrador puede modificar una ruta que no esté cancelada, bajo dos condiciones:
     - La ruta no fue iniciada (El sistema no debe modificar las rutas que estén iniciadas).
     - La ruta tiene programada una frecuencia de recolección (El sistema no debe modificar las rutas que ya fueron finalizadas, a excepción de las rutas con frecuencia).
 - Si la ruta es de resolución de incidencias, el administrador puede cambiar la incidencia a resolver mientras que no haya empezado su fecha y hora de inicio.
@@ -385,7 +385,7 @@
 - El administrador puede consultar y visualizar todos los datos de la ruta.
 - El cuadrillero podrá consultar los datos necesarios y datos opcionales.
 - El operario puede consultar los datos necesarios y si la ruta está iniciada.
-- El administrador puede cancelar una ruta programada: sin iniciar, o finalizada pero con frecuencia. La ruta conserva sus datos y deja de ocupar a su cuadrilla, su camión y su incidencia.
+- El administrador puede cancelar una ruta programada: sin iniciar, o finalizada pero con frecuencia. La ruta conserva sus datos y deja de ocupar a su cuadrilla, su camión, sus contenedores y su incidencia.
 
 ### RF-RUT-03. Asignación de Cuadrillero a Rutas
 
