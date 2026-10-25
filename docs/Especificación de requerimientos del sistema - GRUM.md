@@ -277,7 +277,7 @@
 - El sistema debe permitir registrar la entrada de residuos a la instalación.
 - El sistema debe registrar la capacidad utilizada respecto a la capacidad de residuos recogidos por el camión.
 - El sistema debe generar advertencias cuando la capacidad ocupada de la instalación alcance el 80%.
-- El sistema debe establecer el estado operativo a “ Cerrado por capacidad” de la instalación como punto de destino para las rutas cuando la capacidad ocupada alcance el 100%.
+- El sistema debe establecer el estado operativo a “Cerrado por capacidad” de la instalación como punto de destino para las rutas cuando la capacidad ocupada alcance el 100%.
 - Si hay otras rutas programadas con el mismo destino, dichas rutas no deben iniciarse.
     - El sistema debe advertir al administrador sobre las rutas programadas donde la instalación de destino está “Cerrado por capacidad”.
     - En este caso, el administrador debería modificar la ruta y seleccionar otra instalación de destino que esté “Activa”.
