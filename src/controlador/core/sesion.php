@@ -76,6 +76,13 @@ function exigirRaiz(PDO $bd, int $idUsuario): void
     }
 }
 
+// RF-OPE-01: el operario activo siempre tiene una instalación asignada; devuelve su ID
+function exigirOperario(PDO $bd, int $idUsuario): int
+{
+    exigirRol($bd, $idUsuario, 'operario');
+    return Usuario::instalacionOperario($bd, $idUsuario);
+}
+
 // para las páginas de gestión: devuelve el usuario o redirige al login o a su perfil; $raiz es la ruta hasta src/vista/
 function exigirRolPagina(PDO $bd, string $rol, string $raiz): array
 {

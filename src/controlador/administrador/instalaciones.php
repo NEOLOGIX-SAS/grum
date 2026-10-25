@@ -202,7 +202,7 @@ function validarOcupacion(array $instalacion, $valor): float
 
 function obtenerInstalacionOperario(PDO $bd, int $idOperario): array
 {
-    $idInstalacion = usuarios_exigirOperario($bd, $idOperario);
+    $idInstalacion = exigirOperario($bd, $idOperario);
     $instalacion = Instalacion::buscar($bd, ['id' => $idInstalacion])[0] ?? null;
     if (!$instalacion) {
         responderJson(['success' => false, 'message' => 'La instalación asignada ya no existe.'], 404);
@@ -267,6 +267,6 @@ const CAMPOS_CUADRILLERO = ['id', 'nombre', 'latitud', 'longitud', 'tiposResiduo
 // RF-INS-02: el cuadrillero consulta ubicación, tipos de residuo, capacidades y tolerancia
 function listarInstalacionesCuadrillero(PDO $bd, int $idCuadrillero): array
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
     return array_map(fn($i) => array_intersect_key($i, array_flip(CAMPOS_CUADRILLERO)), Instalacion::buscar($bd, []));
 }

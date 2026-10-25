@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/Ruta.php';
 
 class Contenedor
 {
@@ -58,7 +59,8 @@ class Contenedor
         $consulta = $bd->prepare(
             "SELECT c.id_contenedor AS id, c.tipo_residuo AS tipo, c.estado_operativo AS estado, c.es_repuesto AS esRepuesto,
                     c.capacidad_total AS capacidad, c.latitud, c.longitud,
-                    (SELECT COUNT(*) FROM ruta_contenedor rc WHERE rc.id_contenedor = c.id_contenedor) AS rutas,
+                    (SELECT COUNT(*) FROM ruta_contenedor rc JOIN ruta r ON r.id_ruta = rc.id_ruta
+                      WHERE rc.id_contenedor = c.id_contenedor AND r.fecha_cancelacion IS NULL) AS rutas,
                     DATE_FORMAT(c.fecha_alta, '%d/%m/%Y') AS fechaAlta,
                     DATE_FORMAT(c.fecha_ultima_recogida, '%d/%m/%Y %H:%i') AS ultimaRecogida,
                     " . self::SIN_RECOGER . " AS sinRecoger
@@ -90,7 +92,7 @@ class Contenedor
         return $fila ? [...$fila, 'esRepuesto' => (bool) $fila['esRepuesto'], 'sinRecoger' => (bool) $fila['sinRecoger']] : null;
     }
 
-    // RF-CON-03: rutas a las que está asociado el contenedor y su lugar en cada recorrido
+    // RF-CON-03: rutas no canceladas a las que está asociado el contenedor y su lugar en cada recorrido
     public static function rutas(PDO $bd, int $id): array
     {
         $consulta = $bd->prepare(
@@ -98,7 +100,7 @@ class Contenedor
                     DATE_FORMAT(r.fecha_hora_inicio, '%d/%m/%Y %H:%i') AS inicio
              FROM ruta_contenedor rc
              JOIN ruta r ON r.id_ruta = rc.id_ruta
-             WHERE rc.id_contenedor = ?
+             WHERE rc.id_contenedor = ? AND r.fecha_cancelacion IS NULL
              ORDER BY r.id_ruta"
         );
         $consulta->execute([$id]);
@@ -143,12 +145,13 @@ class Contenedor
         )->execute([$tipo, $latitud, $longitud, $estado, (int) $esRepuesto, $idAdmin, $id]);
     }
 
-    // RF-CON-05: incidencias sin resolver y rutas asociadas, que impiden la baja
+    // RF-CON-05: incidencias sin resolver y rutas programadas o en curso, que impiden la baja
     public static function impedimentosBaja(PDO $bd, int $id): array
     {
         $consulta = $bd->prepare(
             "SELECT (SELECT COUNT(*) FROM incidencia WHERE id_contenedor = ? AND estado IN ('Abierta', 'En curso')) AS incidencias,
-                    (SELECT COUNT(*) FROM ruta_contenedor WHERE id_contenedor = ?) AS rutas"
+                    (SELECT COUNT(*) FROM ruta_contenedor rc JOIN ruta r ON r.id_ruta = rc.id_ruta
+                      WHERE rc.id_contenedor = ? AND " . Ruta::SQL_ACTIVA . ') AS rutas'
         );
         $consulta->execute([$id, $id]);
         return array_map('intval', $consulta->fetch());

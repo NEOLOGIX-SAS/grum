@@ -9,27 +9,32 @@
   let formulario = null;
 
   // por defecto la ruta nueva sale en la próxima hora en punto
-  function obtenerProximaHora() {
+  function ponerInicioPorDefecto() {
     const inicio = new Date();
     inicio.setHours(inicio.getHours() + 1, 0, 0, 0);
-    return new Date(inicio.getTime() - inicio.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const [fecha, hora] = new Date(inicio.getTime() - inicio.getTimezoneOffset() * 60000).toISOString().slice(0, 16).split('T');
+    elegir('rutaFecha').value = fecha;
+    elegir('rutaHora').value = hora;
   }
 
-  // los contenedores que se pueden elegir son los del residuo, así que se vuelven a pedir al cambiarlo
+  // los contenedores que se pueden elegir son los del residuo: lo elegido deja de servir en el momento y los nuevos se dibujan al llegar
   async function cambiarResiduo() {
-    await formulario.cargarOpciones();
     formulario.reiniciarParadas();
+    await formulario.cargarOpciones();
+    formulario.mostrarContenedores();
   }
 
   // RF-RUT-01: el residuo se elige solo en la recolección; en la resolución lo define la incidencia
   function cambiarTipo() {
-    elegir('rutaResiduo').disabled = elegir('rutaTipo').value !== 'Recolección';
+    const recoleccion = elegir('rutaTipo').value === 'Recolección';
+    elegir('rutaResiduo').disabled = !recoleccion;
+    elegir('rutaResiduo').title = recoleccion ? '' : 'El tipo de residuo se definirá con la incidencia seleccionada.';
     return cambiarResiduo();
   }
 
   function prepararAlta() {
     form.reset();
-    elegir('rutaInicio').value = obtenerProximaHora();
+    ponerInicioPorDefecto();
     formulario.vaciar();
     return cambiarTipo();
   }
@@ -54,6 +59,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    // las tablas del camión y de la cuadrilla piden desde el principio los libres en ese horario
+    ponerInicioPorDefecto();
     formulario = iniciarFormularioRuta(null);
     elegir('rutaTipo').addEventListener('change', () => cambiarTipo().catch(avisarFalloContenedores));
     elegir('rutaResiduo').addEventListener('change', () => cambiarResiduo().catch(avisarFalloContenedores));

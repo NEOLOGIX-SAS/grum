@@ -36,16 +36,17 @@ switch ($accion) {
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => obtenerOpcionesRuta($bd, $idUsuario, $_GET['residuo'] ?? '', (int) ($_GET['id'] ?? 0))]);
 
-    // tablas del formulario de una ruta: se buscan en la base de a tramos; con el ID de una ruta, incluyen lo que ya tiene asignado
+    // tablas del formulario de una ruta: se buscan en la base de a tramos; con el ID de una ruta, incluyen lo que ya tiene asignado;
+    // la cuadrilla y el camión, según el horario que llega en el pedido (tipo, fecha, hora y dias[])
     case 'cuadrilleros':
         exigirMetodo('GET');
         $filtros = ['texto' => trim($_GET['texto'] ?? '')] + obtenerPedidoTabla();
-        responderJson(['success' => true, 'data' => listarCuadrillerosRuta($bd, $idUsuario, $filtros, (int) ($_GET['id'] ?? 0))]);
+        responderJson(['success' => true, 'data' => listarCuadrillerosRuta($bd, $idUsuario, $filtros, $_GET, (int) ($_GET['id'] ?? 0))]);
 
     case 'camiones':
         exigirMetodo('GET');
         $filtros = ['texto' => trim($_GET['texto'] ?? '')] + obtenerPedidoTabla();
-        responderJson(['success' => true, 'data' => listarCamionesRuta($bd, $idUsuario, $filtros, (int) ($_GET['id'] ?? 0))]);
+        responderJson(['success' => true, 'data' => listarCamionesRuta($bd, $idUsuario, $filtros, $_GET, (int) ($_GET['id'] ?? 0))]);
 
     case 'incidencias':
         exigirMetodo('GET');
@@ -55,6 +56,11 @@ switch ($accion) {
     case 'modificar':
         exigirMetodo('POST');
         responderJson(['success' => true, 'data' => modificarRuta($bd, $idUsuario, $datos)]);
+
+    case 'cancelar':
+        exigirMetodo('POST');
+        cancelarRuta($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0));
+        responderJson(['success' => true]);
 
     case 'detalle':
         exigirMetodo('GET');

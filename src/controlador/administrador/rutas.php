@@ -6,21 +6,72 @@ require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
 
+// RF-RUT-01: tipo, primera salida y días de la ruta; la recolección con frecuencia sale el próximo día marcado a su hora, como un despertador,
+// y la recolección sin días y la resolución salen en la fecha elegida; $ruta es la que se modifica, que conserva su inicio si el horario no cambia
+function obtenerHorarioRuta(PDO $bd, array $datos, ?array $ruta): array
+{
+    $error = fn(string $mensaje) => responderJson(['success' => false, 'message' => $mensaje], 400);
+
+    // RF-RUT-02: en la modificación, el tipo no cambia
+    $tipo = $ruta['tipo'] ?? ($datos['tipo'] ?? '');
+    if (!in_array($tipo, Ruta::TIPOS, true)) {
+        $error('Elegí un tipo de ruta válido.');
+    }
+    $dias = (array) ($datos['dias'] ?? []);
+    if (!esListaPermitida($dias, Ruta::DIAS)) {
+        $error('Hay un día de la semana que no es válido.');
+    }
+    // en el orden de la semana, como los guarda la base
+    $dias = array_values(array_intersect(Ruta::DIAS, $dias));
+    // la frecuencia es de recolección; la ruta de resolución se hace una sola vez
+    if ($dias && $tipo !== 'Recolección') {
+        $error('La ruta de resolución se hace una sola vez: no lleva frecuencia.');
+    }
+    // sin días, una ruta que ya salió quedaría finalizada en el momento, porque ya tiene una finalización y no se repite
+    if ($tipo === 'Recolección' && !$dias && ($ruta['finCrudo'] ?? null)) {
+        $error('La ruta ya salió al menos una vez, así que mantiene al menos un día de frecuencia. Para que salga una sola vez, creá una ruta nueva.');
+    }
+    $hora = (string) ($datos['hora'] ?? '');
+    if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hora)) {
+        $error('Indicá la hora de inicio.');
+    }
+    $fecha = (string) ($datos['fecha'] ?? '');
+
+    if ($ruta && $hora === substr($ruta['inicioFormulario'], 11) && $dias === ($ruta['dias'] ? explode(', ', $ruta['dias']) : [])
+        && ($dias || $fecha === substr($ruta['inicioFormulario'], 0, 10))) {
+        $inicio = new DateTime(str_replace('T', ' ', $ruta['inicioFormulario']));
+    } elseif ($dias) {
+        // una ruta que ya salió vuelve a salir desde el día siguiente a su última finalización: la recolección ocupa el día entero
+        $desde = obtenerFechaHoraBase($bd);
+        if ($ruta['finCrudo'] ?? null) {
+            $desde = max($desde, (new DateTime($ruta['finCrudo']))->setTime(23, 59, 59));
+        }
+        $inicio = Ruta::primerInicio($desde, $hora, $dias);
+    } else {
+        $inicio = DateTime::createFromFormat('!Y-m-d H:i', "$fecha $hora");
+        if (!$inicio || $inicio->format('Y-m-d') !== $fecha) {
+            $error('Indicá la fecha de inicio.');
+        }
+        if ($inicio <= obtenerFechaHoraBase($bd)) {
+            $error('La fecha y hora de inicio tiene que ser posterior a este momento.');
+        }
+    }
+    return ['tipo' => $tipo, 'inicio' => $inicio, 'dias' => $dias];
+}
+
 // RF-RUT-01, RF-RUT-03, CU-07, CU-08: datos del alta o de la modificación de una ruta; $ruta es la que se modifica, con su detalle
 function validarDatosRuta(PDO $bd, array $datos, ?array $ruta): array
 {
     $idRuta = $ruta['id'] ?? 0;
     $error = fn(string $mensaje) => responderJson(['success' => false, 'message' => $mensaje], 400);
 
-    // RF-RUT-02: en la modificación, el tipo y el residuo no cambian
-    $tipo = $ruta['tipo'] ?? ($datos['tipo'] ?? '');
-    if (!in_array($tipo, Ruta::TIPOS, true)) {
-        $error('Elegí un tipo de ruta válido.');
-    }
+    $horario = obtenerHorarioRuta($bd, $datos, $ruta);
+    $tipo = $horario['tipo'];
 
     $idIncidencia = null;
     $contenedores = [];
     if ($tipo === 'Recolección') {
+        // RF-RUT-02: en la modificación, el residuo no cambia
         $tipoResiduo = $ruta['tipoResiduo'] ?? ($datos['tipoResiduo'] ?? '');
         if (!in_array($tipoResiduo, Contenedor::TIPOS, true)) {
             $error('Elegí un tipo de residuo válido.');
@@ -72,8 +123,8 @@ function validarDatosRuta(PDO $bd, array $datos, ?array $ruta): array
 
     // CU-08 7d
     $matricula = strtoupper(trim((string) ($datos['matricula'] ?? '')));
-    if (!in_array($matricula, array_column(Ruta::camionesElegibles($bd, $idRuta), 'matricula'), true)) {
-        $error('El camión no está disponible o ya tiene otra ruta programada o en curso: elegí otro.');
+    if (!in_array($matricula, array_column(Ruta::camionesElegibles($bd, $horario, $idRuta), 'matricula'), true)) {
+        $error('El camión ya tiene otra ruta en ese horario o está dado de baja: elegí otro.');
     }
 
     // RF-RUT-01, RF-RUT-03, CU-08 7b y 7e
@@ -85,30 +136,16 @@ function validarDatosRuta(PDO $bd, array $datos, ?array $ruta): array
     if (!in_array($coordinador, $cuadrilla, true)) {
         $error('Elegí al coordinador entre los cuadrilleros de la ruta.');
     }
-    $ocupados = array_diff($cuadrilla, array_column(Ruta::cuadrillerosElegibles($bd, $idRuta), 'id'));
+    $ocupados = array_diff($cuadrilla, array_column(Ruta::cuadrillerosElegibles($bd, $horario, $idRuta), 'id'));
     if ($ocupados) {
         $nombres = implode(', ', array_map(fn($id) => Usuario::porId($bd, $id)['nombre'] ?? "#$id", $ocupados));
         $error(count($ocupados) === 1
-            ? "$nombres no está disponible (otra ruta programada o en curso, cuenta suspendida o carné vencido)."
-            : "$nombres no están disponibles (otra ruta programada o en curso, cuenta suspendida o carné vencido).");
-    }
-
-    // la fecha de inicio no puede ser pasada, salvo que quede la que ya tenía la ruta
-    $inicio = (string) ($datos['fechaInicio'] ?? '');
-    $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $inicio);
-    if (!$fecha || $fecha->format('Y-m-d\TH:i') !== $inicio) {
-        $error('Indicá una fecha y hora de inicio válida.');
-    }
-    if ($inicio !== ($ruta['inicioFormulario'] ?? null) && $fecha <= obtenerFechaHoraBase($bd)) {
-        $error('La fecha y hora de inicio tiene que ser posterior a este momento.');
-    }
-    $dias = array_values(array_unique((array) ($datos['dias'] ?? [])));
-    if (!esListaPermitida($dias, Ruta::DIAS)) {
-        $error('Hay un día de la semana que no es válido.');
+            ? "$nombres no está disponible (otra ruta en ese horario, cuenta suspendida o carné vencido)."
+            : "$nombres no están disponibles (otra ruta en ese horario, cuenta suspendida o carné vencido).");
     }
 
     return [
-        'tipo' => $tipo, 'tipoResiduo' => $tipoResiduo, 'fechaInicio' => $fecha->format('Y-m-d H:i:00'), 'dias' => $dias,
+        'tipo' => $tipo, 'tipoResiduo' => $tipoResiduo, 'fechaInicio' => $horario['inicio']->format('Y-m-d H:i:00'), 'dias' => $horario['dias'],
         'idInstalacion' => $idInstalacion, 'matricula' => $matricula, 'cuadrilla' => $cuadrilla, 'coordinador' => $coordinador,
         'contenedores' => $contenedores, 'idIncidencia' => $idIncidencia,
     ];
@@ -147,9 +184,24 @@ function modificarRuta(PDO $bd, int $idAdmin, array $datos): array
         responderJson(['success' => false, 'message' => 'No se pudo modificar la ruta.'], 500);
     }
     if (!$modificada) {
-        responderJson(['success' => false, 'message' => 'La ruta se inició mientras se guardaban los cambios.'], 409);
+        responderJson(['success' => false, 'message' => 'La ruta se inició o se canceló mientras se guardaban los cambios.'], 409);
     }
     return ['id' => $actual['id'], 'codigo' => $actual['codigo']];
+}
+
+// RF-RUT-02: el administrador cancela una ruta programada: sin iniciar, o finalizada pero con frecuencia
+function cancelarRuta(PDO $bd, int $idAdmin, int $idRuta): void
+{
+    exigirRol($bd, $idAdmin, 'administrador');
+    try {
+        $cancelada = Ruta::cancelar($bd, $idRuta, $idAdmin);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo cancelar la ruta.'], 500);
+    }
+    if (!$cancelada) {
+        responderJson(['success' => false, 'message' => 'Solo se cancela una ruta programada: sin iniciar, o finalizada pero con frecuencia.'], 409);
+    }
 }
 
 // RF-RUT-01, RF-RUT-02: los contenedores del residuo de la ruta que se pueden elegir como paradas en el mapa del formulario
@@ -162,18 +214,20 @@ function obtenerOpcionesRuta(PDO $bd, int $idAdmin, string $tipoResiduo, int $id
     return ['contenedores' => Ruta::contenedoresElegibles($bd, $tipoResiduo, $idRuta)];
 }
 
-// CU-08 7d: los camiones para la tabla del formulario, con si se pueden elegir; con el ID de una ruta, su camión también se puede elegir
-function listarCamionesRuta(PDO $bd, int $idAdmin, array $filtros, int $idRuta): array
+// CU-08 7d: los camiones libres en el horario de la ruta ($datos), para la tabla del formulario; con el ID de una ruta, se descuenta ella misma
+function listarCamionesRuta(PDO $bd, int $idAdmin, array $filtros, array $datos, int $idRuta): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return Ruta::listarCamiones($bd, validarPedidoTabla($filtros, Ruta::ORDEN_CAMIONES), $idRuta);
+    $horario = obtenerHorarioRuta($bd, $datos, $idRuta ? Ruta::detalle($bd, $idRuta) : null);
+    return Ruta::listarCamiones($bd, validarPedidoTabla($filtros, Ruta::ORDEN_CAMIONES), $horario, $idRuta);
 }
 
-// RF-RUT-03: los cuadrilleros que se pueden elegir para la ruta, buscados en la base para la tabla del formulario
-function listarCuadrillerosRuta(PDO $bd, int $idAdmin, array $filtros, int $idRuta): array
+// RF-RUT-03, CU-08 7e: los cuadrilleros libres en el horario de la ruta ($datos), buscados en la base para la tabla del formulario
+function listarCuadrillerosRuta(PDO $bd, int $idAdmin, array $filtros, array $datos, int $idRuta): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    return Ruta::listarCuadrilleros($bd, validarPedidoTabla($filtros, Ruta::ORDEN_CUADRILLEROS), $idRuta);
+    $horario = obtenerHorarioRuta($bd, $datos, $idRuta ? Ruta::detalle($bd, $idRuta) : null);
+    return Ruta::listarCuadrilleros($bd, validarPedidoTabla($filtros, Ruta::ORDEN_CUADRILLEROS), $horario, $idRuta);
 }
 
 // RF-INC-03: las incidencias que puede resolver la ruta, buscadas en la base para la tabla del formulario
@@ -223,15 +277,15 @@ function obtenerFechaHoraBase(PDO $bd): DateTime
     return new DateTime($bd->query('SELECT NOW()')->fetchColumn());
 }
 
-// estado de la ruta: en curso, finalizada (sin frecuencia) o programada, con su próximo inicio
+// estado de la ruta: cancelada, en curso, finalizada (sin frecuencia) o programada, con su próximo inicio; la cancelada no tiene
 function calcularEstadoRuta(array $ruta, DateTime $ahora): array
 {
     $dias = $ruta['dias'] ? explode(', ', $ruta['dias']) : [];
-    $proximo = Ruta::proximoInicio($ruta['inicioCrudo'], $ruta['finCrudo'], $dias);
-    $estado = $ruta['iniciada'] ? 'En curso' : ($proximo === null ? 'Finalizada' : 'Programada');
+    $proximo = $ruta['cancelada'] ? null : Ruta::proximoInicio($ruta['inicioCrudo'], $ruta['finCrudo'], $dias);
+    $estado = $ruta['cancelada'] ? 'Cancelada' : ($ruta['iniciada'] ? 'En curso' : ($proximo === null ? 'Finalizada' : 'Programada'));
     $atrasada = $estado === 'Programada' && $proximo < $ahora;
 
-    unset($ruta['inicioCrudo'], $ruta['finCrudo']);
+    unset($ruta['inicioCrudo'], $ruta['finCrudo'], $ruta['cancelada']);
     return [
         ...$ruta,
         'estado' => $estado,
@@ -249,6 +303,9 @@ function obtenerBloqueoInicio(array $ruta, int $idCuadrillero, DateTime $ahora):
     }
     if ($ruta['estado'] === 'Finalizada') {
         return 'La ruta ya fue finalizada y no tiene frecuencia.';
+    }
+    if ($ruta['estado'] === 'Cancelada') {
+        return 'La ruta fue cancelada.';
     }
     if ($ruta['estadoInstalacion'] !== 'Activa') {
         return "La instalación de destino está \"{$ruta['estadoInstalacion']}\": la ruta no puede iniciarse hasta que un administrador cambie el destino.";
@@ -298,7 +355,7 @@ function obtenerRutasCuadrillero(PDO $bd, int $idCuadrillero, ?int $idRuta = nul
 // RF-RUT-02, RF-RUT-03, RF-MAP-04: el cuadrillero consulta todas sus rutas con sus datos necesarios y opcionales
 function listarRutasCuadrillero(PDO $bd, int $idCuadrillero): array
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
     return array_map(function ($ruta) {
         unset($ruta['proximoCrudo']);
         return $ruta;
@@ -308,7 +365,7 @@ function listarRutasCuadrillero(PDO $bd, int $idCuadrillero): array
 // RF-RUT-03: el coordinador inicia la ruta desde su perfil
 function iniciarRuta(PDO $bd, int $idCuadrillero, int $idRuta): void
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
     $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
     if (!$ruta) {
         responderJson(['success' => false, 'message' => 'No tenés asignada esa ruta.'], 404);
@@ -331,7 +388,7 @@ function iniciarRuta(PDO $bd, int $idCuadrillero, int $idRuta): void
 // RF-RUT-04: el coordinador cambia el estado del camión a "disponible" al dejar de usarlo
 function liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta): void
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
     $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
     if (!$ruta || !$ruta['puedeLiberarCamion'] || !Camion::liberar($bd, $ruta['matricula'], $idCuadrillero)) {
         responderJson(['success' => false, 'message' => 'Solo el coordinador puede liberar el camión de una ruta finalizada.'], 409);
@@ -341,7 +398,7 @@ function liberarCamion(PDO $bd, int $idCuadrillero, int $idRuta): void
 // RF-RUT-02, RF-RUT-04: el operario consulta los datos necesarios de las rutas con destino a su instalación y si están iniciadas
 function listarRutasOperario(PDO $bd, int $idOperario): array
 {
-    $idInstalacion = usuarios_exigirOperario($bd, $idOperario);
+    $idInstalacion = exigirOperario($bd, $idOperario);
     $ahora = obtenerFechaHoraBase($bd);
     return array_map(function ($ruta) use ($ahora) {
         $ruta = calcularEstadoRuta($ruta, $ahora);

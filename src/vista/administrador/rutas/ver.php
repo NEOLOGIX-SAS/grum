@@ -15,6 +15,7 @@ require __DIR__ . '/../../templates/panel.php';
       <a href="index.php" class="btn btn-ghost">Volver a rutas</a>
     </div>
   </div>
+  <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
   <p class="form-usuario-aviso" id="detalleAviso"></p>
   <div class="card-form">
     <dl class="datos" id="datosRuta"></dl>

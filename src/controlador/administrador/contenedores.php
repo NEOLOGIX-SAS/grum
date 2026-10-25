@@ -82,7 +82,7 @@ function obtenerDetalleContenedor(PDO $bd, int $idAdmin, int $idContenedor): arr
     return [...$detalle, 'rutas' => $rutas];
 }
 
-// RF-CON-05: solo el administrador da de baja, y no si el contenedor tiene incidencias sin resolver o está en alguna ruta
+// RF-CON-05: solo el administrador da de baja, y no si el contenedor tiene incidencias sin resolver o está en alguna ruta programada o en curso
 function eliminarContenedor(PDO $bd, int $idAdmin, int $idContenedor): void
 {
     exigirRol($bd, $idAdmin, 'administrador');
@@ -96,7 +96,7 @@ function eliminarContenedor(PDO $bd, int $idAdmin, int $idContenedor): void
         $motivos[] = "tiene $incidencias incidencia(s) sin resolver";
     }
     if ($rutas > 0) {
-        $motivos[] = "está asociado a $rutas ruta(s)";
+        $motivos[] = "está en $rutas ruta(s) programada(s) o en curso";
     }
     if ($motivos) {
         responderJson(['success' => false, 'message' => 'No se puede dar de baja: ' . implode(' y ', $motivos) . '.'], 409);
@@ -125,7 +125,7 @@ function buscarContenedores(PDO $bd, int $idAdmin, array $filtros): array
 // RF-CON-02: el cuadrillero modifica la fecha de recogida de un contenedor de su ruta en curso
 function registrarRecogida(PDO $bd, int $idCuadrillero, array $datos): array
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
 
     $idContenedor = filter_var($datos['idContenedor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $datos['fecha'] ?? '');

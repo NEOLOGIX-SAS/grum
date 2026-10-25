@@ -279,6 +279,7 @@
       return;
     }
     iniciarMapa();
-    cargarCapas().then(mostrarElementoPedido);
+    // el indicador de carga queda hasta que llegan los datos y se trazan las rutas
+    mostrarCargaMapa(mapa, cargarCapas()).then(mostrarElementoPedido);
   });
 })();

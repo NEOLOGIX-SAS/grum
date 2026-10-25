@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/Ruta.php';
+
 class Incidencia
 {
     public const MOTIVOS = ['Rotura', 'Desborde', 'Basura fuera de lugar', 'Vandalizado', 'Otro'];
@@ -50,15 +52,28 @@ class Incidencia
         return array_map([self::class, 'formatear'], $consulta->fetchAll());
     }
 
-    // solo pasa a cancelada si está abierta o en curso; devuelve si se modificó
+    // RF-INC-02: solo pasa a cancelada si está abierta o en curso, y su ruta de resolución se cancela o se finaliza con ella; devuelve si se modificó
     public static function cancelar(PDO $bd, int $id, int $idAdmin): bool
     {
-        $consulta = $bd->prepare(
-            "UPDATE incidencia SET estado = 'Cancelada', fecha_modificacion = NOW(), id_usuario_modificacion = ?
-             WHERE id_incidencia = ? AND estado IN ('Abierta', 'En curso')"
-        );
-        $consulta->execute([$idAdmin, $id]);
-        return $consulta->rowCount() > 0;
+        $bd->beginTransaction();
+        try {
+            // la ruta se bloquea antes que la incidencia, en el mismo orden que al iniciarla
+            Ruta::soltarIncidencia($bd, $id, $idAdmin);
+            $consulta = $bd->prepare(
+                "UPDATE incidencia SET estado = 'Cancelada', fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                 WHERE id_incidencia = ? AND estado IN ('Abierta', 'En curso')"
+            );
+            $consulta->execute([$idAdmin, $id]);
+            if ($consulta->rowCount() === 0) {
+                $bd->rollBack();
+                return false;
+            }
+            $bd->commit();
+            return true;
+        } catch (PDOException $e) {
+            $bd->rollBack();
+            throw $e;
+        }
     }
 
     // el vecino no ve el detalle de otras incidencias, pero sí estos totales del sistema (RF-INC-04)
@@ -84,12 +99,12 @@ class Incidencia
         return self::formatear($consulta->fetch());
     }
 
-    // RF-INC-02: el cuadrillero solo ve las incidencias de las rutas de resolución que tiene asignadas
+    // RF-INC-02: el cuadrillero solo ve las incidencias de las rutas de resolución que tiene asignadas; la ruta cancelada ya no se la asigna
     public static function deCuadrillero(PDO $bd, int $idCuadrillero): array
     {
         $consulta = $bd->prepare(
             self::SQL_BASE . 'WHERE id_incidencia IN (SELECT r.id_incidencia FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
-                                                      WHERE rc.id_cuadrillero = ?)
+                                                      WHERE rc.id_cuadrillero = ? AND r.fecha_cancelacion IS NULL)
                               ORDER BY fecha_hora_creacion DESC, id_incidencia DESC'
         );
         $consulta->execute([$idCuadrillero]);

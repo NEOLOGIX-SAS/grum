@@ -23,7 +23,7 @@ try {
     $dias = $bd->query(
         "SELECT r.tipo_residuo, d.dia_semana
          FROM ruta r JOIN ruta_dia d ON d.id_ruta = r.id_ruta
-         WHERE r.tipo = 'Recolección'
+         WHERE r.tipo = 'Recolección' AND r.fecha_cancelacion IS NULL
          GROUP BY r.tipo_residuo, d.dia_semana
          ORDER BY r.tipo_residuo, d.dia_semana"
     )->fetchAll();

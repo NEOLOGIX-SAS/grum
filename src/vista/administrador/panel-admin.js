@@ -31,7 +31,7 @@ const CHIP_ESTADO_CAMION = {
   'Dado de baja': 'baja',
 };
 const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
-const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto' };
+const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
 
 // RF-CON-05: confirmación de la eliminación de un contenedor, la misma desde la tabla y desde su consulta
 const confirmarEliminarContenedor = (id) =>
@@ -96,6 +96,33 @@ const agregarMapaBase = (mapa) =>
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(mapa);
+
+// pedidos de datos que cada mapa sigue esperando, con su indicador de carga
+const cargasMapa = new WeakMap();
+
+// indicador arriba a la derecha del mapa mientras espera el pedido (de la api o de OSRM); se va cuando terminan todos los que tiene en curso. devuelve lo que trae el pedido
+async function mostrarCargaMapa(mapa, pedido) {
+  if (!mapa) return pedido;
+  if (!cargasMapa.has(mapa)) {
+    const indicador = L.control({ position: 'topright' });
+    indicador.onAdd = () => {
+      const elemento = L.DomUtil.create('div', 'mapa-carga');
+      elemento.setAttribute('role', 'status');
+      elemento.setAttribute('aria-label', 'Cargando datos del mapa');
+      return elemento;
+    };
+    cargasMapa.set(mapa, { pendientes: 0, elemento: indicador.addTo(mapa).getContainer() });
+  }
+  const carga = cargasMapa.get(mapa);
+  carga.pendientes++;
+  carga.elemento.hidden = false;
+  try {
+    return await pedido;
+  } finally {
+    carga.pendientes--;
+    carga.elemento.hidden = carga.pendientes === 0;
+  }
+}
 
 // mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo; crearMarca arma
 // la marca de la ubicación (por defecto, el pin de Leaflet); devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita), centrar el mapa y redibujar la marca

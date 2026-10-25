@@ -5,6 +5,7 @@ $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 require __DIR__ . '/../../templates/panel.php';
 require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
 require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
+require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
 ?>
 <!-- RF-RUT-01: alta de rutas; RF-RUT-03: cuadrilla -->
 <div class="view is-active">
@@ -23,14 +24,17 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       data-max-cuadrilleros="<?= Ruta::MAX_CUADRILLEROS ?>">
       <div class="form-row">
         <div class="field">
-          <label for="rutaTipo">Tipo de ruta</label>
+          <label for="rutaTipo">Tipo de ruta
+            <span class="status-chip status-chip-recibido" id="ayudaRecoleccion" title="Recorre de <?= Ruta::MIN_CONTENEDORES ?> a <?= Ruta::MAX_CONTENEDORES ?> contenedores del residuo elegido, en el orden que definas, y termina en la instalación de destino. Puede repetirse los días de la semana que marques en la frecuencia." aria-label="Recorre de <?= Ruta::MIN_CONTENEDORES ?> a <?= Ruta::MAX_CONTENEDORES ?> contenedores del residuo elegido, en el orden que definas, y termina en la instalación de destino. Puede repetirse los días de la semana que marques en la frecuencia.">i</span>
+            <span class="status-chip status-chip-recibido" id="ayudaResolucion" title="Va al contenedor de una incidencia abierta para resolverla y termina en la instalación de destino." aria-label="Va al contenedor de una incidencia abierta para resolverla y termina en la instalación de destino." hidden>i</span>
+          </label>
           <select id="rutaTipo" required>
             <?php foreach (Ruta::TIPOS as $tipo): ?>
               <option value="<?= $tipo ?>"><?= $tipo ?></option>
             <?php endforeach; ?>
           </select>
         </div>
-        <div class="field">
+        <div class="field parte-alternable">
           <label for="rutaResiduo">Tipo de residuo</label>
           <select id="rutaResiduo" required>
             <?php foreach (Contenedor::TIPOS as $residuo): ?>
@@ -39,19 +43,26 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
           </select>
         </div>
       </div>
+      <!-- RF-RUT-01: la recolección con días marcados sale el próximo de ellos a su hora, como un despertador; sin días, y en la resolución, en la fecha elegida -->
       <div class="fila-inicio">
-        <div class="field campo-fecha">
-          <label for="rutaInicio">Fecha y hora de inicio</label>
-          <input type="datetime-local" id="rutaInicio" required />
-        </div>
-        <fieldset class="field campo-grupo">
-          <legend>Frecuencia (opcional)</legend>
+        <fieldset class="field campo-grupo parte-alternable" id="campoFrecuencia">
+          <legend>Frecuencia (opcional)
+            <span class="status-chip status-chip-recibido" title="La ruta se repite los días marcados y sale el próximo de ellos a la hora de inicio. Sin días, sale una sola vez en la fecha que elijas." aria-label="La ruta se repite los días marcados y sale el próximo de ellos a la hora de inicio. Sin días, sale una sola vez en la fecha que elijas.">i</span>
+          </legend>
           <div class="filtro-tabla">
             <?php foreach (Ruta::DIAS as $dia): ?>
               <label><input type="checkbox" name="rutaDia" value="<?= $dia ?>" /><?= $dia ?></label>
             <?php endforeach; ?>
           </div>
         </fieldset>
+        <div class="field campo-fecha parte-alternable" id="campoFecha">
+          <label for="rutaFecha">Fecha de inicio</label>
+          <input type="date" id="rutaFecha" required />
+        </div>
+        <div class="field campo-fecha parte-alternable">
+          <label for="rutaHora">Hora de inicio</label>
+          <input type="time" id="rutaHora" required />
+        </div>
       </div>
     </form>
 
@@ -70,8 +81,8 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
             'ordenInicial' => 'Nombre',
             'columnas' => [
               'Nombre' => ['ancho' => 40, 'clave' => 'nombre'],
-              'Estado' => ['ancho' => 30, 'clave' => 'estado'],
-              'Gestión' => 30,
+              'Residuos tolerados' => ['ancho' => 35, 'clave' => 'residuo'],
+              'Gestión' => 25,
             ],
           ];
           require __DIR__ . '/../../templates/tabla.php';
@@ -82,7 +93,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       <div>
         <div class="bloque-titulo">
           <h2>Camión</h2>
-          <span class="status-chip status-chip-recibido" title="Solo aparecen los camiones disponibles que no tienen otra ruta programada o en curso." aria-label="Solo aparecen los camiones disponibles que no tienen otra ruta programada o en curso.">i</span>
+          <span class="status-chip status-chip-recibido" title="Solo aparecen los camiones sin otra ruta en ese horario: la recolección ocupa el camión el día entero y la resolución, <?= Ruta::HORAS_RESOLUCION_CAMION ?> horas desde su inicio. Su estado se controla al iniciar la ruta. Si cambiás el tipo, los días, la fecha o la hora, se vuelve a elegir." aria-label="Solo aparecen los camiones sin otra ruta en ese horario: la recolección ocupa el camión el día entero y la resolución, <?= Ruta::HORAS_RESOLUCION_CAMION ?> horas desde su inicio. Su estado se controla al iniciar la ruta. Si cambiás el tipo, los días, la fecha o la hora, se vuelve a elegir.">i</span>
         </div>
         <div class="card-form tabla-seleccion">
           <?php
@@ -92,8 +103,8 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
             'ordenInicial' => 'Matrícula',
             'columnas' => [
               'Matrícula' => ['ancho' => 40, 'clave' => 'matricula'],
-              'Estado' => ['ancho' => 30, 'clave' => 'estado'],
-              'Gestión' => 30,
+              'Estado' => ['ancho' => 35, 'clave' => 'estado'],
+              'Gestión' => 25,
             ],
           ];
           require __DIR__ . '/../../templates/tabla.php';
@@ -105,9 +116,9 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
 
     <div class="bloque-titulo">
       <h2>Cuadrilla</h2>
-      <span class="status-chip status-chip-recibido" title="Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador. Solo aparecen los que están activos, tienen el carné vigente y no tienen otra ruta programada o en curso." aria-label="Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador. Solo aparecen los que están activos, tienen el carné vigente y no tienen otra ruta programada o en curso.">i</span>
+      <span class="status-chip status-chip-recibido" title="Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador. Solo aparecen los que están activos, tienen el carné vigente y no tienen otra ruta en ese horario: la recolección ocupa a la cuadrilla el día entero y la resolución, <?= Ruta::HORAS_RESOLUCION_CUADRILLA ?> horas desde su inicio. Si cambiás el tipo, los días, la fecha o la hora, se vuelve a elegir." aria-label="Elegí de <?= Ruta::MIN_CUADRILLEROS ?> a <?= Ruta::MAX_CUADRILLEROS ?> cuadrilleros y marcá al coordinador. Solo aparecen los que están activos, tienen el carné vigente y no tienen otra ruta en ese horario: la recolección ocupa a la cuadrilla el día entero y la resolución, <?= Ruta::HORAS_RESOLUCION_CUADRILLA ?> horas desde su inicio. Si cambiás el tipo, los días, la fecha o la hora, se vuelve a elegir.">i</span>
     </div>
-    <div class="card-form tabla-seleccion">
+    <div class="card-form tabla-seleccion tabla-cuadrilla">
       <?php
       $tabla = [
         'id' => 'tablaCuadrilleros',
@@ -126,39 +137,30 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
       <p class="mapa-ruta-resumen" id="rutaCuadrillaElegida"></p>
     </div>
 
-    <!-- paradas: a la izquierda la tabla en orden de visita con sus acciones y, a la derecha, el mapa para elegirlas -->
-    <div class="tablas-seleccion">
+    <!-- paradas: a la izquierda la tabla en orden de visita y, a la derecha, el mapa para elegirlas con sus acciones -->
+    <div class="tablas-seleccion paradas-ruta">
       <div>
         <div class="bloque-titulo">
           <h2>Paradas</h2>
+          <span class="status-chip status-chip-recibido" id="ayudaParadas" title="Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo, o tocá &quot;Elegir zona&quot; y dibujá un rectángulo en el mapa para agregar los que quedan adentro. Solo aparecen los funcionales en la calle del residuo de la ruta; los de centro blanco ya están en otra ruta." aria-label="Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo, o tocá &quot;Elegir zona&quot; y dibujá un rectángulo en el mapa para agregar los que quedan adentro. Solo aparecen los funcionales en la calle del residuo de la ruta; los de centro blanco ya están en otra ruta.">i</span>
         </div>
         <div class="card-form tabla-seleccion">
-          <div id="accionesParadas">
-            <p class="mapa-ruta-ayuda">
-              Hacé clic en un contenedor del mapa para agregarlo al final del recorrido o para quitarlo, o tocá "Elegir zona" y arrastrá un rectángulo para agregar los que quedan adentro. Solo aparecen los funcionales en la calle del residuo de la ruta; los de centro blanco ya están en otra ruta.
-            </p>
-            <div class="mapa-ruta-acciones">
-              <button type="button" class="btn btn-ghost" id="btnElegirZona" aria-pressed="false">Elegir zona</button>
-              <button type="button" class="btn btn-ghost" id="btnOrdenar">Ordenar por cercanía</button>
-              <button type="button" class="btn btn-ghost" id="btnQuitarTodas">Quitar todas</button>
-            </div>
-          </div>
           <!-- recolección: los contenedores elegidos, en orden de visita -->
-          <div id="panelParadas">
+          <div class="parte-alternable" id="panelParadas">
             <?php
             $tabla = [
               'id' => 'tablaParadas',
               'columnas' => [
                 'Orden' => ['ancho' => 22, 'orden' => false],
-                'Contenedor' => ['ancho' => 38, 'orden' => false],
-                'Gestión' => ['ancho' => 40, 'orden' => false],
+                'Contenedor' => ['ancho' => 33, 'orden' => false],
+                'Gestión' => ['ancho' => 45, 'orden' => false],
               ],
             ];
             require __DIR__ . '/../../templates/tabla.php';
             ?>
           </div>
           <!-- RF-INC-03: resolución: la incidencia que resuelve la ruta, cuyo contenedor es la única parada -->
-          <div id="panelIncidencias" hidden>
+          <div class="parte-alternable" id="panelIncidencias" hidden>
             <?php
             $tabla = [
               'id' => 'tablaIncidencias',
@@ -181,7 +183,20 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
           <h2>Mapa</h2>
         </div>
         <div class="card-form">
-          <div class="mapa" id="mapaParadas"></div>
+          <div class="mapa" id="mapaParadas" data-limites="<?= htmlspecialchars(json_encode(LIMITES_MONTEVIDEO)) ?>"></div>
+          <div class="parte-alternable" id="accionesParadas">
+            <div class="mapa-ruta-acciones">
+              <button type="button" class="btn btn-ghost" id="btnElegirZona" aria-pressed="false">Elegir zona</button>
+              <button type="button" class="btn btn-ghost" id="btnOrdenar">Ordenar por cercanía</button>
+              <button type="button" class="btn btn-ghost" id="btnQuitarTodas">Quitar contenedores</button>
+            </div>
+          </div>
+          <!-- resolución: la instalación de destino se elige sola, también cuando otra incidencia cambia el residuo -->
+          <div class="parte-alternable" id="accionesIncidencias" hidden>
+            <div class="mapa-ruta-acciones">
+              <button type="button" class="btn btn-ghost btn-recortado" id="btnDestinoAutomatico" aria-pressed="false"><span>Elegir instalación automática</span></button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -378,6 +378,25 @@ body.panel-gestion .dash-nav-item {
   background: var(--paper);
 }
 
+/* indicador de carga de los datos de un mapa (panel-admin.js lo pone arriba a la derecha): un círculo que gira con el verde del panel */
+.mapa-carga {
+  width: 30px;
+  height: 30px;
+  border: 4px solid var(--line);
+  border-top-color: var(--leaf);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* con menos movimiento sigue girando, más lento, porque es lo que avisa que todavía se espera */
+@media (prefers-reduced-motion: reduce) {
+  .mapa-carga { animation-duration: 2.4s; }
+}
+
 /* casilla con su texto al lado, con el alto de un campo para quedar alineada con los de su fila */
 .field .campo-casilla {
   display: flex;
@@ -498,6 +517,8 @@ body.panel-gestion .dash-nav-item {
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
   line-height: 1.5;
+  /* los saltos de línea del texto, como el de la cuadrilla antes del coordinador, se respetan */
+  white-space: pre-line;
 }
 
 /* la barra de desplazamiento fina le deja a la tabla casi todo el ancho */
@@ -508,9 +529,10 @@ body.panel-gestion .dash-nav-item {
 
 /* tablas para elegir datos de un formulario (destino, camión, cuadrilla, paradas, incidencias): el encabezado lleva la franja de color de las tablas de consulta
    y queda fijo arriba al desplazarse; la franja va sobre el color de la tarjeta, así las filas que pasan por debajo no se ven a través */
+/* el borde de arriba es de la tabla y no del encabezado, así que se va con el desplazamiento: el encabezado sube 2px para tapar ese hueco */
 .tabla-seleccion .data-table th {
   position: sticky;
-  top: 0;
+  top: -2px;
   z-index: 1;
   border-top: 1px solid var(--line);
   background: linear-gradient(color-mix(in srgb, var(--line) 50%, transparent), color-mix(in srgb, var(--line) 50%, transparent)), var(--paper);
@@ -524,10 +546,34 @@ body.panel-gestion .dash-nav-item {
   align-items: start;
 }
 
+/* las paradas de una ruta: la tabla, más angosta que el mapa; al cambiar el tipo de ruta, las columnas se ensanchan o angostan de a poco */
+.paradas-ruta {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 3fr);
+  transition: grid-template-columns 0.25s ease;
+}
+
+/* en la resolución, la tabla de incidencias tiene más columnas y es más ancha que el mapa; en pantallas angostas sigue en una sola columna */
+@media (min-width: 861px) {
+  .paradas-ruta:has(#panelIncidencias:not([hidden])) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
 .tablas-seleccion .data-table-wrap {
   height: 320px;
   overflow-y: auto;
 }
+
+/* la tabla de paradas es más alta que las de destino y camión; el mapa de al lado se estira hasta su alto */
+.paradas-ruta .data-table-wrap { height: 520px; }
+
+/* la tabla de la cuadrilla ocupa todo el ancho, así que su alto va en proporción a él; en pantallas angostas no baja del alto de las otras tablas para elegir */
+.tabla-cuadrilla .data-table-wrap {
+  aspect-ratio: 2 / 1;
+  min-height: 320px;
+  overflow-y: auto;
+}
+
+/* el botón para guardar una ruta va debajo de las últimas tarjetas, separado de ellas */
+.tablas-seleccion + .btn { margin-top: var(--space-3); }
 
 /* el mapa al lado de una tabla para elegir, como el de las paradas de una ruta, se estira hasta el alto de la tarjeta de la tabla */
 .columna-mapa {
@@ -538,7 +584,9 @@ body.panel-gestion .dash-nav-item {
 
 .columna-mapa .card-form {
   display: flex;
+  flex-direction: column;
   flex: 1;
+  gap: var(--space-2);
 }
 
 .columna-mapa .mapa {
@@ -546,6 +594,16 @@ body.panel-gestion .dash-nav-item {
   height: auto;
   min-height: 320px;
   margin-bottom: 0;
+}
+
+/* los botones debajo del mapa se reparten todo el ancho */
+.columna-mapa .mapa-ruta-acciones .btn { flex: 1; }
+
+/* botón con un texto que puede ser largo, como la instalación elegida: el texto se corta con "..." en vez de agrandar el botón */
+.btn-recortado { min-width: 0; }
+.btn-recortado span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* en las tarjetas para elegir datos (destino, camión, cuadrilla) y en las que empiezan con una tabla (como las rutas asociadas de un contenedor),
@@ -578,6 +636,23 @@ body.panel-gestion .dash-nav-item {
 .fila-inicio .filtro-tabla {
   min-height: 44px;
   align-items: center;
+}
+
+/* partes del formulario de una ruta que cambian con su tipo (el residuo, la frecuencia, la fecha, la hora y las paradas o la incidencia): entran como las vistas del panel al aparecer */
+.parte-alternable { animation: view-in 0.25s ease; }
+
+/* y otra vez al cambiar el tipo: la resolución usa una copia de view-in con otro nombre, y cambiar el nombre de la animación la vuelve a empezar */
+.view:has(option[value="Resolución de incidencia"]:checked) .parte-alternable { animation-name: view-in-resolucion; }
+
+@keyframes view-in-resolucion {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* la duración y no el nombre, porque la regla de la resolución pisaría el nombre */
+@media (prefers-reduced-motion: reduce) {
+  .parte-alternable { animation-duration: 0s; }
+  .paradas-ruta { transition: none; }
 }
 
 .mapa-leyenda-linea {
@@ -643,8 +718,9 @@ body.panel-gestion .dash-nav-item {
 /* la tabla va justo debajo de su etiqueta */
 .bloque-titulo + .data-table-wrap { margin-top: 0; }
 
-/* una tabla que es lo primero de su tarjeta, como las rutas asociadas de un contenedor, arranca en el borde del relleno de la tarjeta */
-.card-form > .data-table-wrap:first-child { margin-top: 0; }
+/* una tabla que es lo primero de su tarjeta, sola o dentro de un bloque (como las rutas asociadas de un contenedor o las paradas de una ruta), arranca en el borde del relleno de la tarjeta */
+.card-form > .data-table-wrap:first-child,
+.card-form > :first-child > .data-table-wrap:first-child { margin-top: 0; }
 
 /* botones de la columna gestión de una tabla */
 .acciones-tabla {
@@ -1077,6 +1153,9 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* salvo el mensaje de tabla vacía o de error, que se lee entero aunque ocupe más de una línea */
+.tabla-fija td[colspan] { white-space: normal; }
 
 .tabla-fija .acciones-tabla { flex-wrap: wrap; }
 

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/Ruta.php';
 
 class Usuario
 {
@@ -219,12 +220,13 @@ class Usuario
         return (bool) $consulta->fetchColumn();
     }
 
-    // RF-USR-05, RF-USR-07: ruta_cuadrillero cubre incidencias y rutas; el operario no tiene tabla equivalente y no se bloquea
+    // RF-USR-05, RF-USR-07: ruta_cuadrillero cubre incidencias y rutas, y cuenta la ruta programada (también la que ya salió y tiene frecuencia)
+    // o en curso; el operario no tiene tabla equivalente y no se bloquea
     public static function tieneAsignacionActiva(PDO $bd, int $id): bool
     {
         $consulta = $bd->prepare(
             'SELECT 1 FROM ruta_cuadrillero rc JOIN ruta r ON r.id_ruta = rc.id_ruta
-             WHERE rc.id_cuadrillero = ? AND r.ultima_finalizacion IS NULL LIMIT 1'
+             WHERE rc.id_cuadrillero = ? AND ' . Ruta::SQL_ACTIVA . ' LIMIT 1'
         );
         $consulta->execute([$id]);
         return (bool) $consulta->fetch();

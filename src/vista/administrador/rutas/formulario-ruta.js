@@ -5,15 +5,14 @@
 function iniciarFormularioRuta(idRuta) {
   const API_RUTAS = `${URL_APIS}rutas.php`;
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
-  const CENTRO_MVD = [-34.8836, -56.1819];
   // el recorrido que se está armando va punteado
   const COLOR_BORRADOR = '#2c3930';
   // los contenedores que ya son paradas y los que ya están en otra ruta (variables de global.css)
   const COLOR_PARADA = obtenerVariableCss('--contenedor-parada');
   const COLOR_OTRA_RUTA = obtenerVariableCss('--contenedor-otra-ruta');
   const MENSAJE_SIN_DESTINOS = 'No se encontraron instalaciones.';
-  const MENSAJE_SIN_CAMIONES = 'No se encontraron camiones.';
-  const MENSAJE_SIN_CUADRILLEROS = 'No se encontraron cuadrilleros disponibles.';
+  const MENSAJE_SIN_CAMIONES = 'No se encontraron camiones libres en ese horario.';
+  const MENSAJE_SIN_CUADRILLEROS = 'No se encontraron cuadrilleros libres en ese horario.';
   const MENSAJE_SIN_INCIDENCIAS = 'No se encontraron incidencias abiertas sin ruta.';
 
   const elegir = (id) => document.getElementById(id);
@@ -30,6 +29,9 @@ function iniciarFormularioRuta(idRuta) {
   // instalación de destino y camión elegidos en sus tablas
   let destino = null;
   let camion = null;
+  // con la instalación automática, el destino es la más cercana a la incidencia que recibe su residuo, y se vuelve a elegir cuando cambia la incidencia
+  let destinoAutomatico = false;
+  let pedidoDestino = 0;
   // contenedores en orden de visita
   let paradas = [];
   // cuadrilleros elegidos con sus datos, por ID: siguen elegidos aunque una búsqueda los saque de la tabla
@@ -45,9 +47,22 @@ function iniciarFormularioRuta(idRuta) {
   let versionRecorrido = 0;
 
   const esRecoleccion = () => elegir('rutaTipo').value === 'Recolección';
+  // la frecuencia es de la recolección: los días que quedaron marcados al pasar a resolución no cuentan
+  const obtenerDias = () => (esRecoleccion() ? [...form.querySelectorAll('[name="rutaDia"]:checked')].map((casilla) => casilla.value) : []);
+  // CU-08 7d y 7e: las tablas del camión y de la cuadrilla piden solo los que están libres en el horario de la ruta
+  const obtenerUrlHorario = (accion) =>
+    `${API_RUTAS}?accion=${accion}${parametroRuta}&` +
+    new URLSearchParams([
+      ['tipo', elegir('rutaTipo').value],
+      ['fecha', elegir('rutaFecha').value],
+      ['hora', elegir('rutaHora').value],
+      ...obtenerDias().map((dia) => ['dias[]', dia]),
+    ]);
   const tieneParada = (id) => paradas.some((p) => p.id === id);
   const formatearContenedores = (cantidad) => `${cantidad} ${cantidad === 1 ? 'contenedor' : 'contenedores'}`;
   const generarChip = (clase, texto) => `<span class="status-chip status-chip-${clase}">${escaparHtml(texto)}</span>`;
+  // el detalle de una instalación, un camión, un cuadrillero o un contenedor se abre en otra pestaña para no perder lo que se está armando
+  const generarEnlaceDetalle = (url, texto) => `<a href="${url}" class="enlace-detalle" target="_blank" rel="noopener"><strong>${texto}</strong></a>`;
 
   // botón de las tablas del formulario: verde y presionado si es el elegido; si no se puede elegir, deshabilitado y con el motivo al pasar el mouse
   function generarBotonSeleccionar(atributo, valor, elegido, motivo = null, textoElegido = 'Seleccionado') {
@@ -66,8 +81,9 @@ function iniciarFormularioRuta(idRuta) {
   }
 
   const CELDAS_DESTINOS = [
-    (d) => escaparHtml(d.nombre),
-    (d) => generarChip(CHIP_ESTADO_INSTALACION[d.estado], d.estado),
+    (d) => generarEnlaceDetalle(`../instalaciones/ver.php?id=${d.id}`, escaparHtml(d.nombre)),
+    // la tabla muestra solo las activas, así que en vez del estado va lo que recibe cada una
+    (d) => escaparHtml(d.tiposResiduo ?? '—'),
     (d) => generarBotonSeleccionar('data-destino', d.id, String(destino?.id) === String(d.id), obtenerMotivoDestino(d)),
   ];
 
@@ -77,13 +93,13 @@ function iniciarFormularioRuta(idRuta) {
   const mostrarDestinos = () => llenarTabla('tablaDestinos', tablaDestinos.filas, CELDAS_DESTINOS, MENSAJE_SIN_DESTINOS);
 
   const CELDAS_CAMIONES = [
-    (c) => c.matricula,
+    (c) => generarEnlaceDetalle(`../camiones/ver.php?matricula=${c.matricula}`, c.matricula),
     (c) => generarChip(CHIP_ESTADO_CAMION[c.estado], c.estado),
     (c) => generarBotonSeleccionar('data-camion', c.matricula, camion?.matricula === c.matricula),
   ];
 
-  // CU-08 7d: la api manda solo los camiones disponibles sin otra ruta programada o en curso
-  const tablaCamiones = iniciarBusqueda('tablaCamiones', `${API_RUTAS}?accion=camiones${parametroRuta}`, CELDAS_CAMIONES, MENSAJE_SIN_CAMIONES);
+  // CU-08 7d: la api manda los camiones sin otra ruta en el horario, sea cual sea su estado: el estado se controla al iniciar la ruta
+  const tablaCamiones = iniciarBusqueda('tablaCamiones', obtenerUrlHorario('camiones'), CELDAS_CAMIONES, MENSAJE_SIN_CAMIONES);
   const mostrarCamiones = () => llenarTabla('tablaCamiones', tablaCamiones.filas, CELDAS_CAMIONES, MENSAJE_SIN_CAMIONES);
 
   // lo elegido sigue elegido aunque una búsqueda lo saque de su tabla, así que se muestra debajo de cada tabla
@@ -96,7 +112,44 @@ function iniciarFormularioRuta(idRuta) {
     destino = d;
     mostrarDestinos();
     mostrarDestinoCamion();
+    mostrarDestinoAutomatico();
     mostrarDestino();
+  }
+
+  function mostrarDestinoAutomatico() {
+    const boton = elegir('btnDestinoAutomatico');
+    const texto = destinoAutomatico ? `Instalación elegida: ${destino?.nombre ?? 'ninguna'}` : 'Elegir instalación automática';
+    boton.firstElementChild.textContent = texto;
+    // el nombre que no entra en el botón se corta con "..." y se lee entero al pasar el mouse
+    boton.title = texto;
+    boton.setAttribute('aria-pressed', destinoAutomatico);
+    boton.classList.toggle('btn-accent', destinoAutomatico);
+    boton.classList.toggle('btn-ghost', !destinoAutomatico);
+  }
+
+  // la instalación más cercana en línea recta al contenedor de la incidencia; sin incidencia no hay desde dónde medir.
+  // si mientras tanto se pidió otra o se apagó la elección automática, la respuesta se descarta
+  async function elegirDestinoAutomatico() {
+    const pedido = ++pedidoDestino;
+    if (!incidencia) return;
+    const origen = obtenerPosicion(incidencia);
+    const medir = (d) => calcularDistancia(origen, obtenerPosicion(d));
+    try {
+      // sin cantidad la api manda hasta 100 instalaciones, de sobra para las de un residuo
+      const instalaciones = await llamarApi(obtenerUrlDestinos());
+      if (pedido === pedidoDestino) elegirDestino(instalaciones.reduce((cercana, d) => (!cercana || medir(d) < medir(cercana) ? d : cercana), null));
+    } catch (error) {
+      if (pedido !== pedidoDestino) return;
+      alert(`No se pudo elegir la instalación automática: ${error.message}`);
+      activarDestinoAutomatico(false);
+    }
+  }
+
+  function activarDestinoAutomatico(activo) {
+    destinoAutomatico = activo;
+    pedidoDestino++;
+    mostrarDestinoAutomatico();
+    if (activo) elegirDestinoAutomatico();
   }
 
   // al cambiar el residuo, la tabla vuelve a pedir sus instalaciones y un destino que ya no lo recibe deja de estar elegido
@@ -107,6 +160,7 @@ function iniciarFormularioRuta(idRuta) {
       recargarTabla('tablaDestinos');
     }
     elegirDestino(destino && !obtenerMotivoDestino(destino) ? destino : null);
+    if (destinoAutomatico) elegirDestinoAutomatico();
   }
 
   function elegirCamion(c) {
@@ -118,7 +172,7 @@ function iniciarFormularioRuta(idRuta) {
   // RF-RUT-03: el coordinador se elige entre los cuadrilleros seleccionados
   const CELDAS_CUADRILLA = [
     (c) => c.id,
-    (c) => escaparHtml(c.nombre),
+    (c) => generarEnlaceDetalle(`../usuarios/ver.php?id=${c.id}&desde=empleados`, escaparHtml(c.nombre)),
     (c) => c.ci,
     (c) =>
       `<input type="radio" name="rutaCoordinador" value="${c.id}" aria-label="Coordinador: ${escaparHtml(c.nombre)}"` +
@@ -127,12 +181,12 @@ function iniciarFormularioRuta(idRuta) {
   ];
 
   // la tabla busca en la base; al elegir, se vuelven a dibujar las filas que ya llegaron
-  const tablaCuadrilleros = iniciarBusqueda('tablaCuadrilleros', `${API_RUTAS}?accion=cuadrilleros${parametroRuta}`, CELDAS_CUADRILLA, MENSAJE_SIN_CUADRILLEROS);
+  const tablaCuadrilleros = iniciarBusqueda('tablaCuadrilleros', obtenerUrlHorario('cuadrilleros'), CELDAS_CUADRILLA, MENSAJE_SIN_CUADRILLEROS);
   const mostrarCuadrilleros = () => llenarTabla('tablaCuadrilleros', tablaCuadrilleros.filas, CELDAS_CUADRILLA, MENSAJE_SIN_CUADRILLEROS);
 
   function mostrarCuadrillaElegida() {
     elegir('rutaCuadrillaElegida').textContent = cuadrilla.size
-      ? `Cuadrilla elegida (${cuadrilla.size}): ${[...cuadrilla.values()].map((c) => c.nombre).join(', ')} · Coordina: ${cuadrilla.get(coordinador)?.nombre ?? 'sin elegir'}`
+      ? `Cuadrilla elegida (${cuadrilla.size}): ${[...cuadrilla.values()].map((c) => c.nombre).join(', ')}\nCoordina: ${cuadrilla.get(coordinador)?.nombre ?? 'sin elegir'}`
       : 'Todavía no hay cuadrilleros elegidos.';
   }
 
@@ -150,9 +204,30 @@ function iniciarFormularioRuta(idRuta) {
     mostrarCuadrillaElegida();
   }
 
+  // al cambiar el tipo o el horario, el camión y la cuadrilla se vuelven a elegir entre los que quedan libres:
+  // lo elegido que dejó de estar libre ya no aparece en su tabla, así que no se podría quitar
+  function cambiarHorario() {
+    camion = null;
+    cuadrilla.clear();
+    coordinador = null;
+    tablaCamiones.url = obtenerUrlHorario('camiones');
+    tablaCuadrilleros.url = obtenerUrlHorario('cuadrilleros');
+    recargarTabla('tablaCamiones');
+    recargarTabla('tablaCuadrilleros');
+    mostrarDestinoCamion();
+    mostrarCuadrillaElegida();
+  }
+
+  // RF-RUT-01: la recolección con días marcados sale el próximo de ellos, como un despertador, así que no lleva fecha
+  function mostrarFecha() {
+    const sinFecha = obtenerDias().length > 0;
+    elegir('campoFecha').hidden = sinFecha;
+    elegir('rutaFecha').disabled = sinFecha;
+  }
+
   // RF-INC-03: la incidencia elegida queda verde; si ya no se puede cambiar, los botones quedan deshabilitados
   const CELDAS_INCIDENCIAS = [
-    (i) => i.id,
+    (i) => generarEnlaceDetalle(`../incidencias/ver.php?id=${i.id}`, i.id),
     (i) => escaparHtml(i.motivo),
     (i) => escaparHtml(i.tipoResiduo),
     (i) =>
@@ -167,8 +242,10 @@ function iniciarFormularioRuta(idRuta) {
       elegir('mapaParadas').textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
       return;
     }
-    // los contenedores son miles: se dibujan en un canvas, en un panel sobre el recorrido
-    mapa = L.map('mapaParadas', { preferCanvas: true }).setView(CENTRO_MVD, 12);
+    // los contenedores son miles: se dibujan en un canvas, en un panel sobre el recorrido; como en el selector de ubicación, el mapa no sale de Montevideo
+    const limites = L.latLngBounds(JSON.parse(elegir('mapaParadas').dataset.limites));
+    mapa = L.map('mapaParadas', { preferCanvas: true, maxBounds: limites.pad(0.1), maxBoundsViscosity: 1 }).fitBounds(limites);
+    mapa.setMinZoom(mapa.getZoom());
     mapa.createPane('contenedores').style.zIndex = 450;
     // el mapa cambia de alto con la tarjeta que tiene al lado, por ejemplo cuando el resumen ocupa más líneas
     new ResizeObserver(() => mapa.invalidateSize()).observe(elegir('mapaParadas'));
@@ -194,7 +271,7 @@ function iniciarFormularioRuta(idRuta) {
       : paradas;
     candidatos.forEach((c) => {
       const marca = L.circleMarker(obtenerPosicion(c), { pane: 'contenedores', interactive: esRecoleccion(), ...ESTILO_CONTENEDOR, ...obtenerEstiloContenedor(c) })
-        .bindTooltip(`Contenedor #${c.id}${c.otraRuta ? ' · ya está en otra ruta' : ''}`)
+        .bindTooltip(`Contenedor #${c.id}${c.otraRuta ? ' (ya está en otra ruta)' : ''}`)
         .on('click', () => alternarParada(c))
         .addTo(capas.contenedores);
       marcasContenedor.set(c.id, marca);
@@ -220,12 +297,14 @@ function iniciarFormularioRuta(idRuta) {
     if (mapa && puntos.length) mapa.fitBounds(L.latLngBounds(puntos), { padding: [24, 24], maxZoom: 16 });
   }
 
-  // una parada que dejó de estar funcional en la calle se marca, para quitarla antes de guardar
+  // una parada que dejó de estar funcional o pasó a repuesto se marca, para quitarla antes de guardar
   const esParadaValida = (p) => opciones.contenedores.some((c) => c.id === p.id);
 
   const CELDAS_PARADAS = [
     (p) => p.orden,
-    (p) => `#${p.id}${esParadaValida(p) ? '' : ' <span class="status-chip status-chip-baja">No funcional</span>'}`,
+    (p) =>
+      generarEnlaceDetalle(`../contenedores/ver.php?id=${p.id}`, `#${p.id}`) +
+      (esParadaValida(p) ? '' : ' <span class="status-chip status-chip-baja">No disponible</span>'),
     (p) =>
       `<div class="acciones-tabla">${generarBotonAccion('subir', p.id, 'Subir', ' is-edit')}${generarBotonAccion('bajar', p.id, 'Bajar', ' is-edit')}${generarBotonAccion('eliminar', p.id, 'Quitar')}</div>`,
   ];
@@ -369,7 +448,7 @@ function iniciarFormularioRuta(idRuta) {
     } else {
       texto = incidencia ? `Incidencia #${incidencia.id}: parada en el contenedor #${incidencia.idContenedor}` : 'Elegí en la tabla la incidencia que resuelve la ruta.';
     }
-    if (paradas.length && destino) texto += ` · Distancia total hasta el destino: ${distancia}`;
+    if (paradas.length && destino) texto += `\nDistancia de recorrido total: ${distancia}`;
     elegir('rutaResumen').textContent = texto;
   }
 
@@ -384,10 +463,13 @@ function iniciarFormularioRuta(idRuta) {
     const version = ++versionRecorrido;
     capas?.recorrido.clearLayers();
     if (!destino || !paradas.length) return;
-    const { linea, metros, porCalles } = await trazarRecorrido(obtenerPuntosRuta(paradas, destino));
+    const { linea, metros, porCalles } = await mostrarCargaMapa(mapa, trazarRecorrido(obtenerPuntosRuta(paradas, destino)));
     if (version !== versionRecorrido) return;
     mostrarResumen(formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)'));
-    if (capas) L.polyline(linea, { color: COLOR_BORRADOR, weight: 4, dashArray: '8 8', interactive: false }).addTo(capas.recorrido);
+    if (!capas) return;
+    const recorrido = L.polyline(linea, { color: COLOR_BORRADOR, weight: 4, dashArray: '8 8', interactive: false }).addTo(capas.recorrido);
+    // el mapa se ajusta para que el recorrido se vea entero, también por las calles que se alejan de las paradas
+    mapa.fitBounds(recorrido.getBounds(), { padding: [24, 24], maxZoom: 16 });
   }
 
   // RF-INC-03: la incidencia de una ruta de resolución define su residuo y su única parada, el contenedor denunciado
@@ -407,8 +489,18 @@ function iniciarFormularioRuta(idRuta) {
     const recoleccion = esRecoleccion();
     elegir('panelParadas').hidden = !recoleccion;
     elegir('panelIncidencias').hidden = recoleccion;
+    // la ayuda del tipo explica el de la ruta
+    elegir('ayudaRecoleccion').hidden = !recoleccion;
+    elegir('ayudaResolucion').hidden = recoleccion;
     elegir('accionesParadas').hidden = !recoleccion;
+    elegir('accionesIncidencias').hidden = recoleccion;
+    // la frecuencia es de la recolección: la resolución se hace una sola vez
+    elegir('campoFrecuencia').hidden = !recoleccion;
+    mostrarFecha();
+    // la ayuda de las paradas explica cómo elegirlas en el mapa
+    elegir('ayudaParadas').hidden = !recoleccion;
     activarZona(false);
+    activarDestinoAutomatico(false);
   }
 
   // las paradas y la incidencia elegidas dejan de servir, por ejemplo al cambiar el tipo o el residuo en el alta
@@ -419,16 +511,18 @@ function iniciarFormularioRuta(idRuta) {
 
   function vaciar() {
     destino = null;
-    camion = null;
-    cuadrilla.clear();
-    coordinador = null;
-    ['tablaDestinos', 'tablaCamiones', 'tablaCuadrilleros', 'tablaIncidencias'].forEach(recargarTabla);
-    mostrarDestinoCamion();
-    mostrarCuadrillaElegida();
+    cambiarHorario();
+    recargarTabla('tablaDestinos');
+    recargarTabla('tablaIncidencias');
     reiniciarParadas();
   }
 
   function iniciarEventos() {
+    form.addEventListener('change', (evento) => {
+      const campo = evento.target;
+      if (campo.name === 'rutaDia') mostrarFecha();
+      if (campo.name === 'rutaDia' || ['rutaTipo', 'rutaFecha', 'rutaHora'].includes(campo.id)) cambiarHorario();
+    });
     elegir('tablaDestinos').addEventListener('click', (evento) => {
       const boton = evento.target.closest('[data-destino]');
       if (boton) elegirDestino(tablaDestinos.filas.find((d) => String(d.id) === boton.dataset.destino));
@@ -437,6 +531,7 @@ function iniciarFormularioRuta(idRuta) {
       const boton = evento.target.closest('[data-camion]');
       if (boton) elegirCamion(tablaCamiones.filas.find((c) => c.matricula === boton.dataset.camion));
     });
+    elegir('btnDestinoAutomatico').addEventListener('click', () => activarDestinoAutomatico(!destinoAutomatico));
     elegir('btnOrdenar').addEventListener('click', ordenarPorCercania);
     iniciarZona();
     elegir('btnQuitarTodas').addEventListener('click', () => {
@@ -479,7 +574,7 @@ function iniciarFormularioRuta(idRuta) {
     // los contenedores del residuo elegido; si el residuo cambió mientras se esperaba la respuesta, se descarta
     async cargarOpciones() {
       const residuo = elegir('rutaResiduo').value;
-      const respuesta = await llamarApi(`${API_RUTAS}?accion=opciones&residuo=${encodeURIComponent(residuo)}${parametroRuta}`);
+      const respuesta = await mostrarCargaMapa(mapa, llamarApi(`${API_RUTAS}?accion=opciones&residuo=${encodeURIComponent(residuo)}${parametroRuta}`));
       if (residuo === elegir('rutaResiduo').value) opciones = respuesta;
     },
     mostrarTipo,
@@ -488,6 +583,7 @@ function iniciarFormularioRuta(idRuta) {
     encuadrarMapa,
     reiniciarParadas,
     vaciar,
+    cambiarHorario,
     elegirIncidencia,
     // la cuadrilla guardada de la ruta que se modifica
     ponerCuadrilla(cuadrilleros, idCoordinador) {
@@ -524,8 +620,9 @@ function iniciarFormularioRuta(idRuta) {
       return {
         tipo: elegir('rutaTipo').value,
         tipoResiduo: elegir('rutaResiduo').value,
-        fechaInicio: elegir('rutaInicio').value,
-        dias: [...form.querySelectorAll('[name="rutaDia"]:checked')].map((casilla) => casilla.value),
+        fecha: elegir('rutaFecha').value,
+        hora: elegir('rutaHora').value,
+        dias: obtenerDias(),
         idInstalacion: destino ? Number(destino.id) : 0,
         matricula: camion?.matricula ?? '',
         cuadrilla: [...cuadrilla.keys()],

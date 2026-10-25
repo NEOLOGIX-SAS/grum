@@ -7,8 +7,16 @@
 
   const generarChip = (clase, texto) => `<span class="status-chip status-chip-${clase}">${escaparHtml(texto)}</span>`;
 
-  // RF-RUT-03, RF-INS-03: los avisos de la ruta van junto a su estado
-  const generarEstado = (r) => [generarChip(CHIP_ESTADO_RUTA[r.estado], r.estado), ...listarAvisosRuta(r).map((aviso) => generarChip('baja', aviso))].join(' ');
+  // RF-RUT-03, RF-INS-03: los avisos de la ruta van junto a su estado; RF-REP-01: los contenedores de una recolección programada que dejaron
+  // de estar funcionales son una advertencia, porque no impiden iniciarla (la resolución va justamente a un contenedor con problemas)
+  function generarEstado(r) {
+    const noFuncionales = r.estado === 'Programada' && r.tipo === 'Recolección' ? r.paradas.filter((p) => p.estado !== 'Funcional').length : 0;
+    return [
+      generarChip(CHIP_ESTADO_RUTA[r.estado], r.estado),
+      ...listarAvisosRuta(r).map((aviso) => generarChip('baja', aviso)),
+      ...(noFuncionales ? [generarChip('revision', `${noFuncionales} ${noFuncionales === 1 ? 'contenedor no funcional' : 'contenedores no funcionales'}`)] : []),
+    ].join(' ');
+  }
 
   // días de la frecuencia; con los siete, "Todos los días"
   function formatearFrecuencia(dias) {
@@ -25,11 +33,11 @@
     (c) => (c.estaTrabajando ? 'Sí' : 'No'),
   ];
 
-  // RF-MAP-04: los contenedores en orden de visita
+  // RF-MAP-04: los contenedores en orden de visita; RF-CON-05: el eliminado ya no se consulta, así que queda sin enlace ni chip
   const CELDAS_PARADAS = [
     (p) => p.orden,
-    (p) => `<a href="../contenedores/ver.php?id=${p.id}" class="enlace-detalle"><strong>#${p.id}</strong></a>`,
-    (p) => generarChip(CHIP_ESTADO_CONTENEDOR[p.estado], p.estado),
+    (p) => (p.estado === 'Eliminado' ? `<strong>#${p.id}</strong>` : `<a href="../contenedores/ver.php?id=${p.id}" class="enlace-detalle"><strong>#${p.id}</strong></a>`),
+    (p) => (p.estado === 'Eliminado' ? 'Eliminado' : generarChip(CHIP_ESTADO_CONTENEDOR[p.estado], p.estado)),
     (p) => p.ultimaRecogida ?? 'Sin recoger',
   ];
 
@@ -55,12 +63,17 @@
       mapa.fitBounds(L.latLngBounds(puntos), { padding: [24, 24] });
     }
 
-    const { linea, metros, porCalles } = await trazarRecorrido(puntos);
+    const { linea, metros, porCalles } = await mostrarCargaMapa(mapa, trazarRecorrido(puntos));
     elegir('distanciaRuta').textContent = formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)');
     if (mapa) L.polyline(linea, { color, weight: 5, opacity: 0.85, interactive: false }).addTo(mapa);
   }
 
-  function mostrar(r) {
+  // RF-RUT-04: sin operario, la ruta la finalizó el sistema al cancelarse su incidencia
+  const formatearFinalizacion = (r) =>
+    r.idOperario ? `${r.ultimaFinalizacion} por ${escaparHtml(r.operario)} (#${r.idOperario})` : `${r.ultimaFinalizacion} por el sistema, al cancelarse la incidencia`;
+
+  // los datos, el estado y el registro de cambios, que se vuelven a mostrar al cancelar la ruta
+  function mostrarEstado(r) {
     llenarDatos('datosRuta', [
       ['ID', r.codigo],
       ['Tipo', escaparHtml(r.tipo)],
@@ -70,6 +83,55 @@
       ['Frecuencia', escaparHtml(formatearFrecuencia(r.dias))],
       ...(r.estado === 'Programada' ? [['Próximo inicio', r.proximoInicio]] : []),
     ]);
+
+    // la ruta cancelada ya no se modifica, así que su última modificación es la cancelación
+    llenarDatos('datosCambios', [
+      ['Fecha de creación', r.fechaCreacion],
+      ['Última finalización', r.ultimaFinalizacion ? formatearFinalizacion(r) : 'Todavía no se finalizó'],
+      ['Última modificación', r.fechaModificacion ? `${r.fechaModificacion} por ${escaparHtml(r.modificador)} (#${r.idModificador})` : 'Sin modificaciones'],
+      ...(r.fechaCancelacion ? [['Cancelación', r.fechaCancelacion]] : []),
+    ]);
+
+    // el mapa global no dibuja las rutas canceladas
+    elegir('accionesRecorrido').innerHTML = r.estado === 'Cancelada' ? '' : `<a href="../mapa/index.php?ruta=${r.id}" class="btn btn-ghost">Abrir en el mapa</a>`;
+
+    elegir('btnModificar')?.remove();
+    elegir('btnCancelar')?.remove();
+    // RF-RUT-02: solo se modifica o se cancela la ruta programada, que no está iniciada y no terminó, o terminó pero tiene frecuencia
+    if (r.estado === 'Programada') {
+      elegir('accionesDetalle').insertAdjacentHTML(
+        'afterbegin',
+        `<a href="modificar.php?id=${r.id}" class="btn btn-accent" id="btnModificar">Modificar</a>` +
+          '<button type="button" class="btn btn-peligro" id="btnCancelar">Cancelar ruta</button>'
+      );
+      elegir('btnCancelar').addEventListener('click', () => cancelarRuta(r));
+    }
+  }
+
+  // RF-RUT-02: la ruta cancelada conserva sus datos, pero no vuelve a salir
+  async function cancelarRuta(r) {
+    const confirmado = await confirmar(
+      { titulo: 'Cancelar ruta', boton: 'Cancelar ruta', peligro: true, cancelar: 'Volver' },
+      `La ruta ${r.codigo} no vuelve a salir y deja de ocupar a su cuadrilla, su camión y ${r.idIncidencia ? 'su incidencia' : 'sus contenedores'}. ` +
+        'Conserva sus datos, pero la cancelación no se puede deshacer.'
+    );
+    if (!confirmado) return;
+    try {
+      await enviarJson(`${API_RUTAS}?accion=cancelar`, 'POST', { idRuta: r.id });
+    } catch (error) {
+      alert(`No se pudo cancelar la ruta: ${error.message}`);
+      return;
+    }
+    mostrarAvisoExito(`Ruta ${r.codigo} cancelada.`);
+    try {
+      mostrarEstado(await llamarApi(`${API_RUTAS}?accion=detalle&id=${r.id}`));
+    } catch (error) {
+      elegir('detalleAviso').textContent = error.message;
+    }
+  }
+
+  function mostrar(r) {
+    mostrarEstado(r);
 
     llenarDatos('datosDestino', [
       ['Camión', `<a href="../camiones/ver.php?matricula=${r.matricula}" class="enlace-detalle"><strong>${r.matricula}</strong></a> ${generarChip(CHIP_ESTADO_CAMION[r.estadoCamion], r.estadoCamion)}`],
@@ -95,21 +157,9 @@
       ['Paradas', formatearParadas(r.paradas.length)],
       ['Distancia total', '<span id="distanciaRuta">Calculando…</span>'],
     ]);
-    elegir('accionesRecorrido').innerHTML = `<a href="../mapa/index.php?ruta=${r.id}" class="btn btn-ghost">Abrir en el mapa</a>`;
     mostrarRecorrido(r);
 
     llenarTabla('tablaParadas', r.paradas, CELDAS_PARADAS, 'La ruta no tiene paradas.');
-
-    llenarDatos('datosCambios', [
-      ['Fecha de creación', r.fechaCreacion],
-      ['Última finalización', r.ultimaFinalizacion ? `${r.ultimaFinalizacion} por ${escaparHtml(r.operario)} (#${r.idOperario})` : 'Todavía no se finalizó'],
-      ['Última modificación', r.fechaModificacion ? `${r.fechaModificacion} por ${escaparHtml(r.modificador)} (#${r.idModificador})` : 'Sin modificaciones'],
-    ]);
-
-    // RF-RUT-02: solo se modifica la ruta programada, que no está iniciada y no terminó, o terminó pero tiene frecuencia
-    if (r.estado === 'Programada') {
-      elegir('accionesDetalle').insertAdjacentHTML('afterbegin', `<a href="modificar.php?id=${r.id}" class="btn btn-accent">Modificar</a>`);
-    }
   }
 
   document.addEventListener('DOMContentLoaded', async () => {

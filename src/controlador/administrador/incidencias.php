@@ -53,11 +53,18 @@ function listarIncidenciasAbiertas(PDO $bd, int $idAdmin): array
     return Incidencia::abiertas($bd);
 }
 
-// RF-INC-02: el administrador solo puede pasar una incidencia abierta o en curso a cancelada
+// RF-INC-02: el administrador solo puede pasar una incidencia abierta o en curso a cancelada; su ruta de resolución sin iniciar se cancela
+// y la que está en curso se finaliza
 function cancelarIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): void
 {
     exigirRol($bd, $idAdmin, 'administrador');
-    if (!Incidencia::cancelar($bd, $idIncidencia, $idAdmin)) {
+    try {
+        $cancelada = Incidencia::cancelar($bd, $idIncidencia, $idAdmin);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo cancelar la incidencia.'], 500);
+    }
+    if (!$cancelada) {
         responderJson(['success' => false, 'message' => 'Solo se puede cancelar una incidencia Abierta o En curso.'], 409);
     }
 }
@@ -65,14 +72,14 @@ function cancelarIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): void
 // RF-INC-02, RF-INC-04: el cuadrillero consulta solo las incidencias de sus rutas de resolución
 function listarIncidenciasAsignadas(PDO $bd, int $idCuadrillero): array
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
     return Incidencia::deCuadrillero($bd, $idCuadrillero);
 }
 
 // RF-INC-02: el cuadrillero solo puede pasar a resuelta la incidencia de una ruta suya en curso
 function resolverIncidencia(PDO $bd, int $idCuadrillero, int $idIncidencia): void
 {
-    usuarios_exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
     if (!Incidencia::resolver($bd, $idIncidencia, $idCuadrillero)) {
         responderJson(['success' => false, 'message' => 'Solo podés resolver una incidencia En curso de una ruta tuya que esté iniciada.'], 409);
     }
