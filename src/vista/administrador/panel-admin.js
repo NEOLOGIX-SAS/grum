@@ -217,7 +217,7 @@ const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c
 // RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y V o CA según su tipo
 function generarMarcaInstalacion(i) {
   const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
-  const sigla = i.tipo === 'Vertedero' ? 'V' : 'CA';
+  const sigla = i.tipo === 'Vertedero' ? 'VE' : 'CA';
   return `<span class="mapa-marca mapa-marca-instalacion mapa-marca-destacada" style="background:${color}">${sigla}</span>`;
 }
 
