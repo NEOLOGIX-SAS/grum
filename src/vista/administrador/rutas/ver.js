@@ -92,8 +92,9 @@
       ...(r.fechaCancelacion ? [['Cancelación', r.fechaCancelacion]] : []),
     ]);
 
-    // el mapa global no dibuja las rutas canceladas
-    elegir('accionesRecorrido').innerHTML = r.estado === 'Cancelada' ? '' : `<a href="../mapa/index.php?ruta=${r.id}" class="btn btn-ghost">Abrir en el mapa</a>`;
+    // el mapa global solo dibuja las rutas programadas o en curso
+    const enMapa = r.estado === 'Programada' || r.estado === 'En curso';
+    elegir('accionesRecorrido').innerHTML = enMapa ? `<a href="../mapa/index.php?ruta=${r.id}" class="btn btn-ghost">Abrir en el mapa</a>` : '';
 
     elegir('btnModificar')?.remove();
     elegir('btnCancelar')?.remove();

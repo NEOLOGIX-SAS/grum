@@ -6,18 +6,13 @@
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   const API_RUTAS = `${URL_APIS}rutas.php`;
 
-  const CENTRO_MVD = [-34.8836, -56.1819];
-  const LIMITES_MVD = [
-    [-35.0, -56.5],
-    [-34.65, -55.95],
-  ];
-
+  // RF-MAP-02: color de cada motivo de incidencia (variables de global.css)
   const COLOR_MOTIVO = {
-    Rotura: '#d64545',
-    Desborde: '#e08a1e',
-    'Basura fuera de lugar': '#c9a400',
-    Vandalizado: '#b0359f',
-    Otro: '#2c3930',
+    Rotura: obtenerVariableCss('--motivo-rotura'),
+    Desborde: obtenerVariableCss('--motivo-desborde'),
+    'Basura fuera de lugar': obtenerVariableCss('--motivo-basura'),
+    Vandalizado: obtenerVariableCss('--motivo-vandalizado'),
+    Otro: obtenerVariableCss('--motivo-otro'),
   };
 
   let mapa = null;
@@ -26,7 +21,8 @@
   let marcasContenedor = new Map();
   let marcasInstalacion = new Map();
   let lineasRuta = new Map();
-  let abiertasPorContenedor = new Map();
+  // incidencias abiertas de cada contenedor, de la más nueva a la más vieja
+  let incidenciasPorContenedor = new Map();
   let versionRutas = 0;
 
   function mostrarAviso(texto) {
@@ -43,31 +39,23 @@
 
     document.getElementById('mapaLeyenda').innerHTML = `
       <div class="mapa-leyenda-grupo"><strong>Tipo de residuo</strong>${residuos}${generarElementoLeyenda(COLOR_VARIOS, 'Varios (instalaciones)')}</div>
-      <div class="mapa-leyenda-grupo"><strong>Incidencias por motivo</strong>${motivos}</div>`;
+      <div class="mapa-leyenda-grupo"><strong>Incidencias por motivo</strong>${motivos}
+        <span class="mapa-leyenda-item">Con número: varias en el mismo contenedor</span></div>`;
   }
 
-  // ícono HTML con el texto y el color indicados; el tamaño depende del tipo de marca
-  function crearIcono(clase, color, texto, tamanio) {
-    return L.divIcon({
-      className: '',
-      html: `<span class="mapa-marca ${clase}" style="background:${color}">${escaparHtml(texto)}</span>`,
-      iconSize: [tamanio, tamanio],
-      iconAnchor: [tamanio / 2, tamanio / 2],
-      popupAnchor: [0, -tamanio / 2],
-    });
-  }
+  const generarEnlace = (url, texto) => `<a href="${url}" class="enlace-detalle">${texto}</a>`;
 
   // RF-MAP-01: el detalle del contenedor que se toca en el mapa
   function generarPopupContenedor(c) {
     return `<div class="mapa-info">
-       <h3>Contenedor #${c.id}</h3>
+       <h3>${generarEnlace(`../contenedores/ver.php?id=${c.id}`, `Contenedor #${c.id}`)}</h3>
        <p><b>Tipo de residuo:</b> ${escaparHtml(c.tipo)}</p>
        <p><b>Estado operativo:</b> ${escaparHtml(c.estado)}</p>
-       <p><b>Capacidad total:</b> ${escaparHtml(String(c.capacidad))}</p>
+       <p><b>Capacidad total:</b> ${Number(c.capacidad).toLocaleString('es-UY')} litros</p>
        <p><b>Uso:</b> ${c.esRepuesto ? 'Repuesto' : 'Desplegado'}</p>
        <p><b>Fecha de alta:</b> ${escaparHtml(c.fechaAlta)}</p>
        <p><b>Última recogida:</b> ${c.ultimaRecogida ? escaparHtml(c.ultimaRecogida) : 'Sin recoger'}</p>
-       <p><b>Incidencias abiertas:</b> ${abiertasPorContenedor.get(Number(c.id)) ?? 0}</p>
+       <p><b>Incidencias abiertas:</b> ${incidenciasPorContenedor.get(Number(c.id))?.length ?? 0}</p>
        <p class="mapa-info-coords">${c.latitud}, ${c.longitud}</p>
      </div>`;
   }
@@ -110,25 +98,65 @@
     });
   }
 
-  // RF-MAP-02: incidencias abiertas, ubicadas en su contenedor y con color según el motivo; desde su título se abre su consulta
-  function dibujarIncidencias(incidencias) {
+  // con un solo motivo, su color; con varios, una porción de cada color según cuántas incidencias tiene
+  function generarFondoIncidencias(lista) {
+    const cantidades = new Map();
+    lista.forEach((i) => cantidades.set(i.motivo, (cantidades.get(i.motivo) ?? 0) + 1));
+    if (cantidades.size === 1) return COLOR_MOTIVO[lista[0].motivo];
+    let desde = 0;
+    const porciones = [...cantidades].map(([motivo, cantidad]) => {
+      const hasta = desde + (cantidad / lista.length) * 360;
+      const porcion = `${COLOR_MOTIVO[motivo]} ${desde}deg ${hasta}deg`;
+      desde = hasta;
+      return porcion;
+    });
+    return `conic-gradient(${porciones.join(', ')})`;
+  }
+
+  // RF-MAP-02: una incidencia muestra su detalle; varias, la lista con el motivo y la fecha de cada una
+  function generarPopupIncidencias(lista) {
+    const [inc] = lista;
+    const contenedor = generarEnlace(`../contenedores/ver.php?id=${inc.idContenedor}`, `#${inc.idContenedor}`);
+    if (lista.length === 1) {
+      return `<div class="mapa-info">
+         <h3>${generarEnlace(`../incidencias/ver.php?id=${inc.id}`, `Incidencia #${inc.id}`)}</h3>
+         <p><b>Motivo:</b> ${escaparHtml(inc.motivo)}</p>
+         <p><b>Estado:</b> ${escaparHtml(inc.estado)}</p>
+         <p><b>Contenedor:</b> ${contenedor}</p>
+         <p><b>Reportada:</b> ${escaparHtml(inc.fecha)}</p>
+         <p class="mapa-info-desc">${escaparHtml(inc.descripcion)}</p>
+       </div>`;
+    }
+    const filas = lista
+      .map(
+        (i) => `<li><span class="mapa-leyenda-color" style="background:${COLOR_MOTIVO[i.motivo]}"></span>
+          ${generarEnlace(`../incidencias/ver.php?id=${i.id}`, `#${i.id}`)} ${escaparHtml(i.motivo)} · ${escaparHtml(i.fecha)}</li>`
+      )
+      .join('');
+    return `<div class="mapa-info">
+       <h3>${lista.length} incidencias abiertas</h3>
+       <p><b>Contenedor:</b> ${contenedor}</p>
+       <ul class="mapa-info-lista">${filas}</ul>
+     </div>`;
+  }
+
+  // RF-MAP-02: las incidencias abiertas de un contenedor van en una sola marca, con "!" o cuántas son; el ancla la corre arriba a la derecha,
+  // así no tapa el punto del contenedor, que sigue respondiendo al clic
+  function dibujarIncidencias() {
     capas.incidencias.clearLayers();
-    incidencias.forEach((inc) => {
-      L.marker(obtenerPosicion(inc), {
-        icon: crearIcono('mapa-marca-incidencia', COLOR_MOTIVO[inc.motivo] ?? COLOR_MOTIVO.Otro, '!', 22),
-        title: `Incidencia #${inc.id}`,
+    incidenciasPorContenedor.forEach((lista) => {
+      L.marker(obtenerPosicion(lista[0]), {
+        icon: L.divIcon({
+          className: '',
+          html: `<span class="mapa-marca mapa-marca-incidencia" style="background:${generarFondoIncidencias(lista)}">${lista.length === 1 ? '!' : lista.length}</span>`,
+          iconSize: [22, 22],
+          iconAnchor: [-1, 23],
+          popupAnchor: [12, -23],
+        }),
+        title: lista.length === 1 ? `Incidencia #${lista[0].id}` : `${lista.length} incidencias abiertas`,
         zIndexOffset: 2000,
       })
-        .bindPopup(
-          `<div class="mapa-info">
-             <h3><a href="../incidencias/ver.php?id=${inc.id}" class="enlace-detalle">Incidencia #${inc.id}</a></h3>
-             <p><b>Motivo:</b> ${escaparHtml(inc.motivo)}</p>
-             <p><b>Estado:</b> ${escaparHtml(inc.estado)}</p>
-             <p><b>Contenedor:</b> #${inc.idContenedor}</p>
-             <p><b>Reportada:</b> ${escaparHtml(inc.fecha)}</p>
-             <p class="mapa-info-desc">${escaparHtml(inc.descripcion)}</p>
-           </div>`
-        )
+        .bindPopup(generarPopupIncidencias(lista))
         .addTo(capas.incidencias);
     });
   }
@@ -139,17 +167,16 @@
     marcasInstalacion = new Map();
     instalaciones.forEach((ins) => {
       const residuos = (ins.tiposResiduo || '').split(', ').filter(Boolean);
-      const color = residuos.length === 1 ? COLOR_RESIDUO[residuos[0]] ?? COLOR_VARIOS : COLOR_VARIOS;
-      const porcentaje = Math.round((Number(ins.capacidadOcupada) / Number(ins.capacidadTotal)) * 100);
+      const porcentaje = Math.floor((Number(ins.capacidadOcupada) / Number(ins.capacidadTotal)) * 100);
 
       const marca = L.marker(obtenerPosicion(ins), {
-        icon: crearIcono('mapa-marca-instalacion', color, ins.tipo === 'Vertedero' ? 'V' : 'CA', 36),
+        icon: L.divIcon({ className: '', html: generarMarcaInstalacion({ tipo: ins.tipo, tiposResiduo: residuos }, false), iconSize: [36, 36], iconAnchor: [18, 18], popupAnchor: [0, -18] }),
         title: ins.nombre,
         zIndexOffset: 1000,
       })
         .bindPopup(
           `<div class="mapa-info">
-             <h3>${escaparHtml(ins.nombre)}</h3>
+             <h3>${generarEnlace(`../instalaciones/ver.php?id=${ins.id}`, escaparHtml(ins.nombre))}</h3>
              <p><b>ID:</b> ${ins.id} · <b>Tipo:</b> ${escaparHtml(ins.tipo)}</p>
              <p><b>Estado operativo:</b> ${escaparHtml(ins.estado)}</p>
              <p><b>Tipos de residuo:</b> ${escaparHtml(ins.tiposResiduo || '—')}</p>
@@ -164,7 +191,7 @@
     });
   }
 
-  // RF-MAP-04: cada ruta guardada con su color, sus contenedores en orden de visita y la distancia total
+  // RF-MAP-04: cada ruta programada o en curso con su color, sus contenedores en orden de visita y la distancia total
   async function dibujarRutas() {
     const version = ++versionRutas;
     const leyenda = document.getElementById('mapaRutas');
@@ -186,7 +213,8 @@
       const lineaRuta = L.polyline(linea, { color, weight: 5, opacity: 0.85 })
         .bindPopup(
           `<div class="mapa-info">
-             <h3>${escaparHtml(ruta.codigo)}</h3>
+             <h3>${generarEnlace(`../rutas/ver.php?id=${ruta.id}`, escaparHtml(ruta.codigo))}</h3>
+             <p><b>Estado:</b> ${ruta.iniciada ? 'En curso' : 'Programada'}</p>
              <p><b>Tipo de residuo:</b> ${escaparHtml(ruta.tipoResiduo)}</p>
              <p><b>Camión:</b> ${escaparHtml(ruta.matricula)}</p>
              <p><b>Instalación:</b> ${escaparHtml(ruta.instalacion)}</p>
@@ -231,11 +259,14 @@
         llamarApi(API_INSTALACIONES),
         llamarApi(API_RUTAS),
       ]);
-      abiertasPorContenedor = new Map();
-      abiertas.forEach((i) => abiertasPorContenedor.set(i.idContenedor, (abiertasPorContenedor.get(i.idContenedor) ?? 0) + 1));
+      incidenciasPorContenedor = new Map();
+      abiertas.forEach((i) => {
+        if (!incidenciasPorContenedor.has(i.idContenedor)) incidenciasPorContenedor.set(i.idContenedor, []);
+        incidenciasPorContenedor.get(i.idContenedor).push(i);
+      });
       datos = { contenedores, instalaciones, rutas };
       dibujarContenedores();
-      dibujarIncidencias(abiertas);
+      dibujarIncidencias();
       dibujarInstalaciones(instalaciones);
       mostrarAviso('');
       await dibujarRutas();
@@ -244,23 +275,15 @@
     }
   }
 
+  // el mapa arranca mostrando Montevideo entero y no se aleja ni se sale de sus límites (los mismos que valida el servidor)
   function iniciarMapa() {
-    mapa = L.map('mapaAdmin', {
-      center: CENTRO_MVD,
-      zoom: 12,
-      minZoom: 11,
-      maxBounds: LIMITES_MVD,
-      maxBoundsViscosity: 0.8,
-      preferCanvas: true,
-    });
+    const elemento = document.getElementById('mapaAdmin');
+    const limites = L.latLngBounds(JSON.parse(elemento.dataset.limites));
+    mapa = L.map(elemento, { maxBounds: limites.pad(0.1), maxBoundsViscosity: 0.8, preferCanvas: true }).fitBounds(limites);
+    mapa.setMinZoom(mapa.getZoom());
     // los contenedores quedan sobre las rutas y debajo de las incidencias e instalaciones
     mapa.createPane('contenedores').style.zIndex = 450;
-
-    // OpenStreetMap exige mostrar la atribución de sus datos
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(mapa);
+    agregarMapaBase(mapa);
 
     capas = {
       contenedores: L.layerGroup(),

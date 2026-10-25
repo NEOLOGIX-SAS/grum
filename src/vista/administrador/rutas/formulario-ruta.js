@@ -6,7 +6,7 @@ function iniciarFormularioRuta(idRuta) {
   const API_RUTAS = `${URL_APIS}rutas.php`;
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   // el recorrido que se está armando va punteado
-  const COLOR_BORRADOR = '#2c3930';
+  const COLOR_BORRADOR = obtenerVariableCss('--mapa-borrador');
   // los contenedores que ya son paradas y los que ya están en otra ruta (variables de global.css)
   const COLOR_PARADA = obtenerVariableCss('--contenedor-parada');
   const COLOR_OTRA_RUTA = obtenerVariableCss('--contenedor-otra-ruta');

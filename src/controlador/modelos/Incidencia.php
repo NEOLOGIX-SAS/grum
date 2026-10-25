@@ -134,7 +134,7 @@ class Incidencia
     // RF-MAP-02: el mapa solo muestra las abiertas, que son una parte chica del total
     public static function abiertas(PDO $bd): array
     {
-        $consulta = $bd->query(self::SQL_BASE . "WHERE estado = 'Abierta'");
+        $consulta = $bd->query(self::SQL_BASE . "WHERE inc.estado = 'Abierta' ORDER BY id_incidencia DESC");
         return array_map([self::class, 'formatear'], $consulta->fetchAll());
     }
 

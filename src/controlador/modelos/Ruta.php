@@ -423,7 +423,7 @@ class Ruta
         ];
     }
 
-    // rutas no canceladas con su instalación de destino y sus contenedores en orden de visita (RF-MAP-04)
+    // rutas programadas o en curso con su instalación de destino y sus contenedores en orden de visita (RF-MAP-04); las demás ya no salen
     public static function recorridos(PDO $bd): array
     {
         $rutas = $bd->query(
@@ -433,7 +433,7 @@ class Ruta
                     (SELECT GROUP_CONCAT(d.dia_semana ORDER BY d.dia_semana SEPARATOR ', ')
                        FROM ruta_dia d WHERE d.id_ruta = r.id_ruta) AS dias
              FROM ruta r JOIN instalacion i ON i.id_instalacion = r.id_instalacion_destino
-             WHERE r.fecha_cancelacion IS NULL
+             WHERE " . self::SQL_ACTIVA . "
              ORDER BY r.id_ruta"
         )->fetchAll();
 

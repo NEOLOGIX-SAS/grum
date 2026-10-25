@@ -219,11 +219,12 @@ const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...E
 
 const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
 
-// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y V o CA según su tipo
-function generarMarcaInstalacion(i) {
+// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
+// sobre el mapa (en el mapa global van todas sin destacar)
+function generarMarcaInstalacion(i, destacada = true) {
   const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
   const sigla = i.tipo === 'Vertedero' ? 'VE' : 'CA';
-  return `<span class="mapa-marca mapa-marca-instalacion mapa-marca-destacada" style="background:${color}">${sigla}</span>`;
+  return `<span class="mapa-marca mapa-marca-instalacion${destacada ? ' mapa-marca-destacada' : ''}" style="background:${color}">${sigla}</span>`;
 }
 
 const mostrarUbicacionInstalacion = (idMapa, i) =>

@@ -261,7 +261,7 @@ function obtenerDetalleRuta(PDO $bd, int $idAdmin, int $idRuta): array
     return $ruta;
 }
 
-// RF-MAP-04: todas las rutas con su recorrido, para el mapa
+// RF-MAP-04: las rutas programadas o en curso con su recorrido, para el mapa
 function listarRecorridos(PDO $bd, int $idAdmin): array
 {
     exigirRol($bd, $idAdmin, 'administrador');

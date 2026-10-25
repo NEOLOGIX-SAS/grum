@@ -438,6 +438,13 @@ body.panel-gestion .dash-nav-item {
   column-gap: var(--space-2);
 }
 
+/* tarjetas del mapa del administrador: las capas arriba y las referencias abajo, separadas del mapa; la leyenda de rutas vacía no ocupa lugar */
+.mapa-panel { margin-block: var(--space-2); }
+
+.mapa-panel .mapa-leyenda:first-child { margin-top: 0; }
+
+.mapa-leyenda:empty { display: none; }
+
 /* mapa dentro de un formulario, por ejemplo para elegir la ubicación de un contenedor */
 .card-form .mapa { margin-bottom: var(--space-2); }
 
@@ -666,11 +673,26 @@ body.panel-gestion .dash-nav-item {
   font-size: 0.85rem;
 }
 
-/* la incidencia se corre hacia arriba a la derecha para no tapar el punto de su contenedor */
+/* marca de las incidencias de un contenedor (se corre con su ancla en mapa/index.js): el número se lee también sobre las porciones de colores */
 .mapa-marca-incidencia {
   border-radius: 50%;
   font-size: 0.8rem;
-  transform: translate(12px, -12px);
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+}
+
+/* incidencias de un contenedor en su ventanita, con el color de su motivo; si son muchas, la lista se desplaza */
+.mapa-info-lista {
+  max-height: 14rem;
+  margin-top: 0.35rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mapa-info-lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0;
 }
 
 /* el popup de Leaflet siempre tiene fondo claro, también en modo oscuro */
