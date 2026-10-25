@@ -206,6 +206,7 @@ CREATE TABLE ruta (
   fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
   iniciada BOOLEAN DEFAULT FALSE NOT NULL,
   ultima_finalizacion DATETIME NULL,
+  fecha_cancelacion DATETIME NULL,
   matricula CHAR(7) NOT NULL,
   id_instalacion_destino INT UNSIGNED NOT NULL,
   id_incidencia INT UNSIGNED NULL,
