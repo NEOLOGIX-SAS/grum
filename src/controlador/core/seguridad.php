@@ -27,11 +27,11 @@ function esEmailValido(string $email): bool
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 254;
 }
 
-// 12 caracteres o más, con minúscula, mayúscula, número y carácter especial
+// RF-USR-01: 8 caracteres o más, con minúscula, mayúscula y número
 function esClaveValida(string $clave): bool
 {
-    return mb_strlen($clave) >= 12 && preg_match('/\p{Ll}/u', $clave) === 1 && preg_match('/\p{Lu}/u', $clave) === 1
-        && preg_match('/[0-9]/', $clave) === 1 && preg_match('/[^\p{L}\p{N}]/u', $clave) === 1;
+    return mb_strlen($clave) >= 8 && preg_match('/\p{Ll}/u', $clave) === 1 && preg_match('/\p{Lu}/u', $clave) === 1
+        && preg_match('/[0-9]/', $clave) === 1;
 }
 
 const PESOS_CI = [2, 9, 8, 7, 6, 3, 4];
@@ -56,7 +56,7 @@ const CLAVE_MAYUSCULAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const CLAVE_NUMEROS = '0123456789';
 const CLAVE_ESPECIALES = '!@#$%&*-_';
 
-// contraseña aleatoria que cumple esClaveValida(): un carácter de cada tipo exigido, el resto al azar
+// contraseña aleatoria que cumple esClaveValida(): una minúscula, una mayúscula, un número y un carácter especial, y el resto al azar
 function generarClaveTemporal(int $largo = 14): string
 {
     $todos = CLAVE_MINUSCULAS . CLAVE_MAYUSCULAS . CLAVE_NUMEROS . CLAVE_ESPECIALES;
