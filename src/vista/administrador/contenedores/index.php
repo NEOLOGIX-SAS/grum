@@ -24,7 +24,7 @@ require_once __DIR__ . '/../../../controlador/modelos/Contenedor.php';
         'Uso' => ['ancho' => 10, 'clave' => 'uso'],
         'Capacidad' => ['ancho' => 9, 'clave' => 'capacidad'],
         'Ubicación' => 10,
-        'Rutas' => ['ancho' => 8, 'clave' => 'rutas'],
+        'Rutas' => ['ancho' => 8, 'clave' => 'rutas', 'opciones' => ['0' => 'Sin ruta']],
         'Alta' => ['ancho' => 9, 'clave' => 'alta'],
         'Última recogida' => ['ancho' => 15, 'clave' => 'recogida'],
         'Gestión' => 11,

@@ -11,6 +11,8 @@ class Contenedor
     // RF-CON-04: el contenedor desplegado y funcional lleva más de 72 h sin recoger, contadas desde el alta si nunca se recogió
     private const SIN_RECOGER = "c.estado_operativo = 'Funcional' AND NOT c.es_repuesto
                       AND COALESCE(c.fecha_ultima_recogida, c.fecha_alta) < NOW() - INTERVAL 72 HOUR";
+    // RF-CON-03: rutas de recolección programadas o en curso del contenedor c, las mismas que impiden su baja
+    private const SQL_RUTAS_ACTIVAS = 'FROM ruta_contenedor rc JOIN ruta r ON r.id_ruta = rc.id_ruta WHERE rc.id_contenedor = c.id_contenedor AND ' . Ruta::SQL_ACTIVA;
 
     // columnas por las que se puede ordenar el listado de contenedores
     public const ORDEN_LISTADO = [
@@ -64,7 +66,7 @@ class Contenedor
         return (int) $bd->lastInsertId();
     }
 
-    // RF-CON-01, RF-CON-03, RF-CON-04: contenedores no eliminados por ID, tipos y estados, con cuántas rutas tienen y si llevan más de 72 h sin recoger (los funcionales en la calle, desde el alta si nunca se recogieron)
+    // RF-CON-01, RF-CON-03, RF-CON-04: contenedores no eliminados por ID, tipos, estados y si no tienen ruta, con cuántas rutas activas tienen y si llevan más de 72 h sin recoger (los funcionales en la calle, desde el alta si nunca se recogieron)
     public static function listar(PDO $bd, array $filtros): array
     {
         $condiciones = ["c.estado_operativo <> 'Eliminado'"];
@@ -79,12 +81,14 @@ class Contenedor
                 array_push($valores, ...$filtros[$clave]);
             }
         }
+        if ($filtros['sinRuta']) {
+            $condiciones[] = 'NOT EXISTS (SELECT 1 ' . self::SQL_RUTAS_ACTIVAS . ')';
+        }
 
         $consulta = $bd->prepare(
             "SELECT c.id_contenedor AS id, c.tipo_residuo AS tipo, c.estado_operativo AS estado, c.es_repuesto AS esRepuesto,
                     c.capacidad_total AS capacidad, c.latitud, c.longitud,
-                    (SELECT COUNT(*) FROM ruta_contenedor rc JOIN ruta r ON r.id_ruta = rc.id_ruta
-                      WHERE rc.id_contenedor = c.id_contenedor AND r.fecha_cancelacion IS NULL) AS rutas,
+                    (SELECT COUNT(*) " . self::SQL_RUTAS_ACTIVAS . ") AS rutas,
                     DATE_FORMAT(c.fecha_alta, '%d/%m/%Y') AS fechaAlta,
                     DATE_FORMAT(c.fecha_ultima_recogida, '%d/%m/%Y %H:%i') AS ultimaRecogida,
                     " . self::SIN_RECOGER . " AS sinRecoger

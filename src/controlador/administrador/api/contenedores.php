@@ -17,7 +17,7 @@ if (($_GET['accion'] ?? '') === 'recogida') {
 // la tabla de contenedores pide de a tramos; el mapa los pide a todos con un GET sin acción
 if (($_GET['accion'] ?? '') === 'listar') {
     exigirMetodo('GET');
-    $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'estados' => listarValoresFiltro('estado')] + obtenerPedidoTabla();
+    $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'estados' => listarValoresFiltro('estado'), 'sinRuta' => listarValoresFiltro('rutas') !== []] + obtenerPedidoTabla();
     responderJson(['success' => true, 'data' => listarContenedores($bd, $idUsuario, $filtros)]);
 }
 

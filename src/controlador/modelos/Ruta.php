@@ -80,7 +80,7 @@ class Ruta
         $consulta = $bd->prepare(
             "SELECT c.id_contenedor AS id, c.tipo_residuo AS tipo, c.latitud, c.longitud,
                     EXISTS (SELECT 1 FROM ruta_contenedor rc JOIN ruta r ON r.id_ruta = rc.id_ruta
-                            WHERE rc.id_contenedor = c.id_contenedor AND rc.id_ruta <> ? AND r.fecha_cancelacion IS NULL) AS otraRuta
+                            WHERE rc.id_contenedor = c.id_contenedor AND rc.id_ruta <> ? AND " . self::SQL_ACTIVA . ") AS otraRuta
              FROM contenedor c
              WHERE c.estado_operativo = 'Funcional' AND NOT c.es_repuesto AND c.tipo_residuo = ? ORDER BY c.id_contenedor"
         );
