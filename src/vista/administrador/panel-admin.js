@@ -1,24 +1,5 @@
 'use strict';
 
-// datos de prueba de cuadrillas y rutas, todavía sin conexión a la base
-const DATOS_PRUEBA = {
-  cuadrillas: [
-    { id: 'CU-01', nombre: 'Cuadrilla Centro 1', integrantes: 3, activo: true },
-    { id: 'CU-02', nombre: 'Cuadrilla Pocitos 1', integrantes: 4, activo: true },
-  ],
-  rutas: [
-    {
-      id: 'RT-01',
-      nombre: 'Ruta Pocitos Norte',
-      barrio: 'Pocitos',
-      idCuadrilla: 'CU-02',
-      idCamion: 'CA-02',
-      dias: 'Lunes, Miércoles, Viernes',
-      activo: true,
-    },
-  ],
-};
-
 // tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación, una ruta o una incidencia y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
@@ -295,6 +276,8 @@ function listarAvisosRuta(r) {
   if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
   return avisos;
 }
+
+const formatearNumero = (numero) => numero.toLocaleString('es-UY');
 
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
 

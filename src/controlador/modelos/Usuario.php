@@ -213,6 +213,13 @@ class Usuario
         return $consulta->fetchColumn() ?: null;
     }
 
+    // RF-REP-01: usuarios no eliminados con un rol de gestión vigente (administrador, cuadrillero u operario)
+    public static function cantidadEmpleados(PDO $bd): int
+    {
+        $tieneRol = array_map(fn($tabla) => "EXISTS (SELECT 1 FROM $tabla r WHERE r.id_usuario = u.id_usuario AND r.fecha_baja IS NULL)", self::TABLAS_ROL);
+        return (int) $bd->query("SELECT COUNT(*) FROM usuario u WHERE u.estado <> 'Eliminado' AND (" . implode(' OR ', $tieneRol) . ')')->fetchColumn();
+    }
+
     public static function esRaiz(PDO $bd, int $id): bool
     {
         $consulta = $bd->prepare('SELECT es_raiz FROM administrador WHERE id_usuario = ?');

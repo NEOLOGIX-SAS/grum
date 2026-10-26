@@ -83,13 +83,6 @@ function enviarFotoIncidencia(PDO $bd, int $idUsuario, int $idIncidencia): void
     exit();
 }
 
-// los totales del dashboard del administrador
-function obtenerResumenIncidencias(PDO $bd, int $idAdmin): array
-{
-    exigirRol($bd, $idAdmin, 'administrador');
-    return Incidencia::resumen($bd);
-}
-
 // RF-MAP-02: el administrador ve en el mapa las incidencias abiertas
 function listarIncidenciasAbiertas(PDO $bd, int $idAdmin): array
 {

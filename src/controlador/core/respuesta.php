@@ -1,4 +1,7 @@
 <?php
+// los decimales van al JSON con los dígitos justos (-34.78257) aunque el php.ini pida más, como el serialize_precision=100 de XAMPP
+ini_set('serialize_precision', '-1');
+
 // envía la respuesta JSON con el formato común del sistema ({ success, data, message }) y termina
 function responderJson(array $cuerpo, int $codigo = 200): void
 {

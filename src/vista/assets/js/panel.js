@@ -3,8 +3,8 @@
 // la ruta se resuelve desde este archivo, así sirve igual para cualquier página del panel, esté en la carpeta que esté
 const URL_APIS = new URL('../../../controlador/administrador/api/', document.currentScript.src).href;
 
-// valor de una variable de css de :root, como los colores de los mapas definidos en global.css
-const obtenerVariableCss = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+// valor de una variable de css, como los colores de los mapas definidos en global.css; se lee del body, que en modo oscuro tiene los tonos oscuros
+const obtenerVariableCss = (nombre) => getComputedStyle(document.body).getPropertyValue(nombre).trim();
 
 // color de cada tipo de residuo en los mapas (RF-MAP-01)
 const COLOR_RESIDUO = {

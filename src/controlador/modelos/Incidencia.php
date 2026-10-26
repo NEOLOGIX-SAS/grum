@@ -171,19 +171,88 @@ class Incidencia
         return $fila ? ['foto' => $fila['foto'], 'idVecino' => (int) $fila['idVecino']] : null;
     }
 
-    // el vecino no ve el detalle de otras incidencias, pero sí estos totales del sistema (RF-INC-04); el dashboard del administrador muestra
-    // las pendientes y las resueltas
+    // el vecino no ve el detalle de otras incidencias, pero sí estos totales del sistema (RF-INC-04)
     public static function resumen(PDO $bd): array
     {
         $fila = $bd->query(
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(fecha_hora_creacion >= NOW() - INTERVAL 7 DAY), 0) AS reportadas7d,
-                    COALESCE(SUM(estado = 'Resuelta' AND fecha_hora_resolucion >= NOW() - INTERVAL 7 DAY), 0) AS resueltas7d,
-                    COALESCE(SUM(estado IN ('Abierta', 'En curso')), 0) AS pendientes,
-                    COALESCE(SUM(estado = 'Resuelta'), 0) AS resueltas
+                    COALESCE(SUM(estado = 'Resuelta' AND fecha_hora_resolucion >= NOW() - INTERVAL 7 DAY), 0) AS resueltas7d
              FROM incidencia"
         )->fetch();
         return array_map('intval', $fila);
+    }
+
+    // RF-REP-03: cantidad de incidencias en cada estado, en el orden de ESTADOS
+    public static function porEstado(PDO $bd): array
+    {
+        $cantidades = $bd->query('SELECT estado, COUNT(*) FROM incidencia GROUP BY estado')->fetchAll(PDO::FETCH_KEY_PAIR);
+        return array_map(fn($estado) => (int) ($cantidades[$estado] ?? 0), array_combine(self::ESTADOS, self::ESTADOS));
+    }
+
+    // RF-REP-01: incidencias abiertas que todavía no tienen una ruta de resolución programada o en curso, cuántas son y las $cantidad más viejas
+    public static function sinRuta(PDO $bd, int $cantidad): array
+    {
+        $condicion = "inc.estado = 'Abierta' AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.id_incidencia = inc.id_incidencia AND " . Ruta::SQL_ACTIVA . ')';
+        $consulta = $bd->prepare(
+            "SELECT inc.id_incidencia AS id, inc.motivo, inc.id_contenedor AS idContenedor, DATE_FORMAT(inc.fecha_hora_creacion, '%d/%m/%Y %H:%i') AS fecha
+             FROM incidencia inc WHERE $condicion ORDER BY inc.id_incidencia LIMIT ?"
+        );
+        $consulta->bindValue(1, $cantidad, PDO::PARAM_INT);
+        $consulta->execute();
+        return [
+            'total' => (int) $bd->query("SELECT COUNT(*) FROM incidencia inc WHERE $condicion")->fetchColumn(),
+            'lista' => array_map(fn($f) => [...$f, 'id' => (int) $f['id'], 'idContenedor' => (int) $f['idContenedor']], $consulta->fetchAll()),
+        ];
+    }
+
+    // RF-REP-02: cantidad de incidencias de cada motivo, en el orden de MOTIVOS, y minutos promedio desde la apertura hasta la resolución de las resueltas
+    public static function porMotivo(PDO $bd): array
+    {
+        $filas = $bd->query(
+            "SELECT motivo, COUNT(*) AS cantidad, SUM(estado = 'Resuelta') AS resueltas,
+                    AVG(IF(estado = 'Resuelta', TIMESTAMPDIFF(MINUTE, fecha_hora_creacion, fecha_hora_resolucion), NULL)) AS minutos
+             FROM incidencia GROUP BY motivo"
+        )->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        return array_map(fn($motivo) => [
+            'motivo' => $motivo,
+            'cantidad' => (int) ($filas[$motivo]['cantidad'] ?? 0),
+            'resueltas' => (int) ($filas[$motivo]['resueltas'] ?? 0),
+            'minutos' => isset($filas[$motivo]['minutos']) ? (int) round($filas[$motivo]['minutos']) : null,
+        ], self::MOTIVOS);
+    }
+
+    // RF-REP-02: incidencias reportadas y resueltas cada uno de los últimos $dias días, hasta hoy; los días sin ninguna van con 0
+    public static function porDia(PDO $bd, int $dias): array
+    {
+        // cantidad por día de la fecha de la columna, desde el primer día del período
+        $contar = function (string $columna, string $condicion) use ($bd, $dias): array {
+            $consulta = $bd->prepare("SELECT DATE($columna), COUNT(*) FROM incidencia WHERE $condicion $columna >= CURDATE() - INTERVAL ? DAY GROUP BY 1");
+            $consulta->execute([$dias - 1]);
+            return $consulta->fetchAll(PDO::FETCH_KEY_PAIR);
+        };
+        $reportadas = $contar('fecha_hora_creacion', '');
+        $resueltas = $contar('fecha_hora_resolucion', "estado = 'Resuelta' AND");
+
+        // los días se cuentan desde la fecha de la base, la misma con la que se guardan las incidencias
+        $dia = new DateTime($bd->query('SELECT CURDATE()')->fetchColumn());
+        $dia->modify('-' . ($dias - 1) . ' days');
+        $resultado = [];
+        for ($i = 0; $i < $dias; $i++, $dia->modify('+1 day')) {
+            $fecha = $dia->format('Y-m-d');
+            $resultado[] = ['dia' => $dia->format('d/m'), 'reportadas' => (int) ($reportadas[$fecha] ?? 0), 'resueltas' => (int) ($resueltas[$fecha] ?? 0)];
+        }
+        return $resultado;
+    }
+
+    // RF-REP-02: ubicación y cantidad de incidencias de cada contenedor que tiene alguna, para contarlas por zona
+    public static function porContenedor(PDO $bd): array
+    {
+        $filas = $bd->query(
+            'SELECT c.latitud, c.longitud, x.cantidad
+             FROM (SELECT id_contenedor, COUNT(*) AS cantidad FROM incidencia GROUP BY id_contenedor) x JOIN contenedor c USING (id_contenedor)'
+        )->fetchAll();
+        return array_map(fn($f) => ['latitud' => (float) $f['latitud'], 'longitud' => (float) $f['longitud'], 'cantidad' => (int) $f['cantidad']], $filas);
     }
 
     public static function crear(PDO $bd, int $idUsuario, string $motivo, int $idContenedor, string $descripcion): array

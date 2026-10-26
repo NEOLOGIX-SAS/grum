@@ -28,6 +28,14 @@ class Camion
         return $estado === false ? null : $estado;
     }
 
+    // RF-REP-02: cantidad de camiones en cada estado, sin los dados de baja, que ya no se usan
+    public static function porEstado(PDO $bd): array
+    {
+        $cantidades = $bd->query('SELECT estado, COUNT(*) FROM camion GROUP BY estado')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $estados = array_diff(self::ESTADOS, ['Dado de baja']);
+        return array_map(fn($estado) => (int) ($cantidades[$estado] ?? 0), array_combine($estados, $estados));
+    }
+
     public static function crear(PDO $bd, array $datos): void
     {
         $bd->prepare(

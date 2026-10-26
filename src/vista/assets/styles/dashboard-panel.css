@@ -23,6 +23,12 @@ body.panel-gestion.dark-mode {
   --chip-neutro: rgba(228, 225, 215, 0.08);
   --chip-ambar-texto: #e0b25a;
   --chip-rojo-texto: #e8857a;
+  /* series de los gráficos, con tonos para el fondo oscuro */
+  --grafico-1: #3987e5;
+  --grafico-2: #d95926;
+  --grafico-3: #199e70;
+  --grafico-4: #c98500;
+  --grafico-5: #d55181;
   /* sombras: sobre el fondo oscuro, negras */
   --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
   --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
@@ -1214,3 +1220,35 @@ th[aria-sort="descending"] .tabla-orden::after { content: '\00a0▼'; }
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
 }
+
+/* RF-REP-02: lienzo de un gráfico de reportes, que Chart.js estira a lo ancho de su tarjeta */
+.grafico {
+  position: relative;
+  height: 20rem;
+}
+
+/* el mapa de un reporte ocupa el alto de la tarjeta que tiene al lado */
+.mapa.mapa-reporte {
+  height: auto;
+  min-height: 20rem;
+}
+
+/* RF-REP-01: advertencias del dashboard, agrupadas por tema bajo su título y una por renglón */
+.avisos-dashboard h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.avisos-dashboard h3:first-child { margin-top: 0; }
+
+.lista-avisos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.lista-avisos li:last-child { border-bottom: none; }

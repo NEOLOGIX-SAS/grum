@@ -26,10 +26,6 @@ if ($accion === 'foto') {
     exigirMetodo('GET');
     enviarFotoIncidencia($bd, $idUsuario, (int) ($_GET['id'] ?? 0));
 }
-if ($accion === 'resumen') {
-    exigirMetodo('GET');
-    responderJson(['success' => true, 'data' => obtenerResumenIncidencias($bd, $idUsuario)]);
-}
 if ($accion === 'abiertas') {
     exigirMetodo('GET');
     responderJson(['success' => true, 'data' => listarIncidenciasAbiertas($bd, $idUsuario)]);

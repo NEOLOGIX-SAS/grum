@@ -294,6 +294,41 @@ class Ruta
         }
     }
 
+    // RF-REP-03: cantidad de rutas en cada estado, en el orden de ESTADOS
+    public static function porEstado(PDO $bd): array
+    {
+        $cantidades = $bd->query('SELECT ' . self::SQL_ESTADO . ' AS estado, COUNT(*) FROM ruta r GROUP BY estado')->fetchAll(PDO::FETCH_KEY_PAIR);
+        return array_map(fn($estado) => (int) ($cantidades[$estado] ?? 0), array_combine(self::ESTADOS, self::ESTADOS));
+    }
+
+    // RF-RUT-03, RF-INS-03: rutas programadas que pasaron su hora sin iniciarse o que van a un destino que no está activo (los mismos avisos que listarAvisosRuta)
+    public static function conAvisos(PDO $bd): array
+    {
+        $filas = $bd->query(
+            "SELECT r.id_ruta AS id, i.estado_operativo AS estadoInstalacion, " . self::SQL_PROXIMO . " < NOW() AS atrasada
+             FROM ruta r JOIN instalacion i ON i.id_instalacion = r.id_instalacion_destino
+             WHERE (" . self::SQL_ESTADO . ") = 'Programada'
+             HAVING atrasada OR estadoInstalacion <> 'Activa'
+             ORDER BY r.id_ruta"
+        )->fetchAll();
+        return array_map(fn($r) => [
+            'id' => (int) $r['id'], 'codigo' => self::codigo((int) $r['id']), 'estado' => 'Programada',
+            'estadoInstalacion' => $r['estadoInstalacion'], 'atrasada' => (bool) $r['atrasada'],
+        ], $filas);
+    }
+
+    // RF-REP-02: rutas activas (programadas o en curso) y finalizadas de cada camión que no está dado de baja
+    public static function porCamion(PDO $bd): array
+    {
+        $filas = $bd->query(
+            "SELECT c.matricula,
+                    (SELECT COUNT(*) FROM ruta r WHERE r.matricula = c.matricula AND " . self::SQL_ACTIVA . ") AS activas,
+                    (SELECT COUNT(*) FROM ruta r WHERE r.matricula = c.matricula AND (" . self::SQL_ESTADO . ") = 'Finalizada') AS finalizadas
+             FROM camion c WHERE c.estado <> 'Dado de baja' ORDER BY c.matricula"
+        )->fetchAll();
+        return array_map(fn($f) => [...$f, 'activas' => (int) $f['activas'], 'finalizadas' => (int) $f['finalizadas']], $filas);
+    }
+
     // RF-RUT-02, RF-RUT-03, RF-INS-03: rutas por ID, matrícula o destino, tipos, residuos y estados, con su próximo inicio, si se atrasaron, el estado de su destino y cuántas paradas tienen;
     // con 'incidencia', solo las que la resuelven (RF-INC-03)
     public static function listar(PDO $bd, array $filtros): array

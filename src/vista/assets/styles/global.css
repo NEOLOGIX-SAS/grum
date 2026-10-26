@@ -45,6 +45,12 @@
   --contenedor-borde: #fff;
   --contenedor-otra-ruta: #fff;
   --contenedor-parada: #ffd400;
+  /* gráficos de reportes: colores de las series en orden fijo, que se distinguen también con daltonismo (RF-REP-02) */
+  --grafico-1: #2a78d6;
+  --grafico-2: #eb6834;
+  --grafico-3: #1baf7a;
+  --grafico-4: #eda100;
+  --grafico-5: #e87ba4;
 
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

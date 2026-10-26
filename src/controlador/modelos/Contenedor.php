@@ -31,6 +31,30 @@ class Contenedor
         return (bool) $consulta->fetch();
     }
 
+    // RF-REP-02: cantidad de contenedores en cada estado, sin los eliminados
+    public static function porEstado(PDO $bd): array
+    {
+        $cantidades = $bd->query('SELECT estado_operativo, COUNT(*) FROM contenedor GROUP BY estado_operativo')->fetchAll(PDO::FETCH_KEY_PAIR);
+        return array_map(fn($estado) => (int) ($cantidades[$estado] ?? 0), array_combine(self::ESTADOS, self::ESTADOS));
+    }
+
+    // RF-REP-03: los contenedores desbordados son los que tienen una incidencia "Desborde" abierta o en curso
+    public static function desbordados(PDO $bd): int
+    {
+        // con EXISTS cada contenedor busca sus incidencias por su índice, en vez de juntar las 120 mil con los contenedores
+        return (int) $bd->query(
+            "SELECT COUNT(*) FROM contenedor c
+             WHERE c.estado_operativo <> 'Eliminado'
+               AND EXISTS (SELECT 1 FROM incidencia inc WHERE inc.id_contenedor = c.id_contenedor AND inc.motivo = 'Desborde' AND inc.estado IN ('Abierta', 'En curso'))"
+        )->fetchColumn();
+    }
+
+    // RF-CON-04: cuántos contenedores llevan más de 72 h sin recoger
+    public static function sinRecoger(PDO $bd): int
+    {
+        return (int) $bd->query('SELECT COUNT(*) FROM contenedor c WHERE ' . self::SIN_RECOGER)->fetchColumn();
+    }
+
     public static function crear(PDO $bd, string $tipo, float $latitud, float $longitud, string $estado, float $capacidad, bool $esRepuesto): int
     {
         $bd->prepare(
