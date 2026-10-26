@@ -33,19 +33,13 @@
   --residuo-reciclable: #2f6fd6;
   --residuo-mezclado: #5f6b63;
   --residuo-varios: #7b3fa0;
-  /* incidencias en el mapa: color de cada motivo (RF-MAP-02) */
-  --motivo-rotura: #d64545;
-  --motivo-desborde: #e08a1e;
-  --motivo-basura: #c9a400;
-  --motivo-vandalizado: #b0359f;
-  --motivo-otro: #2c3930;
   /* recorrido y zona que se están dibujando en el mapa del formulario de una ruta */
   --mapa-borrador: #2c3930;
   /* punto de un contenedor en los mapas: su borde, el centro del que ya está en otra ruta y el borde del que es parada de la ruta que se arma */
   --contenedor-borde: #fff;
   --contenedor-otra-ruta: #fff;
   --contenedor-parada: #ffd400;
-  /* gráficos de reportes: colores de las series en orden fijo, que se distinguen también con daltonismo (RF-REP-02) */
+  /* gráficos de reportes y motivos de incidencia en el mapa: colores en orden fijo, que se distinguen también con daltonismo (RF-REP-02, RF-MAP-02) */
   --grafico-1: #2a78d6;
   --grafico-2: #eb6834;
   --grafico-3: #1baf7a;

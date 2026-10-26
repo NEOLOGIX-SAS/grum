@@ -6,14 +6,17 @@
   const API_INSTALACIONES = `${URL_APIS}instalaciones.php`;
   const API_RUTAS = `${URL_APIS}rutas.php`;
 
-  // RF-MAP-02: color de cada motivo de incidencia (variables de global.css)
+  // RF-MAP-02: color de cada motivo de incidencia, el mismo que tiene en la torta de Reportes
   const COLOR_MOTIVO = {
-    Rotura: obtenerVariableCss('--motivo-rotura'),
-    Desborde: obtenerVariableCss('--motivo-desborde'),
-    'Basura fuera de lugar': obtenerVariableCss('--motivo-basura'),
-    Vandalizado: obtenerVariableCss('--motivo-vandalizado'),
-    Otro: obtenerVariableCss('--motivo-otro'),
+    Rotura: obtenerVariableCss('--grafico-1'),
+    Desborde: obtenerVariableCss('--grafico-2'),
+    'Basura fuera de lugar': obtenerVariableCss('--grafico-3'),
+    Vandalizado: obtenerVariableCss('--grafico-4'),
+    Otro: obtenerVariableCss('--grafico-5'),
   };
+  // zona urbana en la que arranca el mapa
+  const CENTRO_CIUDAD = [-34.8836, -56.1817];
+  const ZOOM_CIUDAD = 13;
 
   let mapa = null;
   let capas = null;
@@ -275,12 +278,12 @@
     }
   }
 
-  // el mapa arranca mostrando Montevideo entero y no se aleja ni se sale de sus límites (los mismos que valida el servidor)
+  // el mapa arranca en la ciudad, no se aleja más que Montevideo entero ni se sale de sus límites (los mismos que valida el servidor)
   function iniciarMapa() {
     const elemento = document.getElementById('mapaAdmin');
     const limites = L.latLngBounds(JSON.parse(elemento.dataset.limites));
-    mapa = L.map(elemento, { maxBounds: limites.pad(0.1), maxBoundsViscosity: 0.8, preferCanvas: true }).fitBounds(limites);
-    mapa.setMinZoom(mapa.getZoom());
+    mapa = L.map(elemento, { maxBounds: limites.pad(0.1), maxBoundsViscosity: 0.8, preferCanvas: true }).setView(CENTRO_CIUDAD, ZOOM_CIUDAD);
+    mapa.setMinZoom(mapa.getBoundsZoom(limites));
     // los contenedores quedan sobre las rutas y debajo de las incidencias e instalaciones
     mapa.createPane('contenedores').style.zIndex = 450;
     agregarMapaBase(mapa);
