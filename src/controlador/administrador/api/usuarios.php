@@ -10,18 +10,6 @@ $idUsuario = requerirSesion('vecino');
 $accion = $_GET['accion'] ?? '';
 
 switch ($accion) {
-    case 'clave':
-        exigirMetodo('POST');
-        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        cambiarClave($bd, $idUsuario, $datos['actual'] ?? '', $datos['nueva'] ?? '', $datos['confirmar'] ?? '');
-        responderJson(['success' => true]);
-
-    case 'baja-propia':
-        exigirMetodo('POST');
-        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        solicitarBajaPropia($bd, $idUsuario, $datos['clave'] ?? '');
-        responderJson(['success' => true]);
-
     case 'listar':
         exigirMetodo('GET');
         $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'roles' => listarValoresFiltro('rol'), 'estados' => listarValoresFiltro('estado')] + obtenerPedidoTabla();
@@ -89,14 +77,6 @@ switch ($accion) {
         $datos = json_decode(file_get_contents('php://input'), true) ?? [];
         gestionarBaja($bd, $idUsuario, (int) ($datos['idUsuario'] ?? 0), $datos['accionBaja'] ?? '');
         responderJson(['success' => true]);
-
-    case '':
-        exigirMetodo('GET', 'POST');
-        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            responderJson(['success' => true, 'data' => obtenerPerfil($bd, $idUsuario)]);
-        }
-        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        responderJson(['success' => true, 'data' => actualizarPerfil($bd, $idUsuario, $datos)]);
 
     default:
         responderJson(['success' => false, 'message' => 'Acción no reconocida.'], 404);

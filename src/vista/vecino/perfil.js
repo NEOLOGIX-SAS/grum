@@ -2,9 +2,9 @@
   'use strict';
 
   const API = {
-    perfil: '../../controlador/administrador/api/usuarios.php',
-    clave: '../../controlador/administrador/api/usuarios.php?accion=clave',
-    incidencias: '../../controlador/administrador/api/incidencias.php',
+    perfil: '../../controlador/vecino/api/perfil.php',
+    clave: '../../controlador/vecino/api/perfil.php?accion=clave',
+    incidencias: '../../controlador/vecino/api/incidencias.php',
   };
 
   // estados de la incidencia: clase del chip y paso de la barra de avance

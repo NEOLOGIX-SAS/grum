@@ -7,7 +7,7 @@ require_once __DIR__ . '/../incidencias.php';
 $idUsuario = requerirSesion('vecino');
 $accion = $_GET['accion'] ?? '';
 
-// acciones del administrador y del cuadrillero; sin acción, el vecino consulta y reporta las suyas
+// acciones del administrador y del cuadrillero
 // la tabla de incidencias, y el historial de un contenedor con ?contenedor=ID, piden de a tramos
 if ($accion === 'listar') {
     exigirMetodo('GET');
@@ -47,11 +47,4 @@ if ($accion === 'resolver') {
     responderJson(['success' => true]);
 }
 
-exigirMetodo('GET', 'POST');
-
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    responderJson(['success' => true, 'data' => listarIncidenciasPropias($bd, $idUsuario)]);
-}
-
-$datos = json_decode(file_get_contents('php://input'), true) ?? [];
-responderJson(['success' => true, 'data' => reportarIncidencia($bd, $idUsuario, $datos)], 201);
+responderJson(['success' => false, 'message' => 'Acción no reconocida.'], 404);

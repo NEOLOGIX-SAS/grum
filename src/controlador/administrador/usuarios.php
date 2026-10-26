@@ -3,70 +3,9 @@ require_once __DIR__ . '/../modelos/Usuario.php';
 require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
+require_once __DIR__ . '/../core/baja-usuario.php';
 
 const ROLES_GESTION = ['administrador', 'cuadrillero', 'operario'];
-const ESTADOS_BAJA = ['suspender' => 'Suspendido', 'eliminar' => 'Eliminado', 'reactivar' => 'Activo'];
-
-function obtenerPerfil(PDO $bd, int $idUsuario): array
-{
-    $perfil = Usuario::porId($bd, $idUsuario);
-    if (!$perfil) {
-        responderJson(['success' => false, 'message' => 'Usuario no encontrado'], 404);
-    }
-    return $perfil;
-}
-
-function actualizarPerfil(PDO $bd, int $idUsuario, array $datos): array
-{
-    $actual = obtenerPerfil($bd, $idUsuario);
-
-    // el empleado solo puede cambiar su email: el nombre lo modifica un administrador
-    $nombre = $actual['esEmpleado'] ? $actual['nombre'] : trim($datos['nombre'] ?? '');
-    $email = trim($datos['email'] ?? '');
-
-    if (!esNombreValido($nombre)) {
-        responderJson(['success' => false, 'message' => 'El nombre solo puede tener letras y espacios.'], 400);
-    }
-    if (!esEmailValido($email)) {
-        responderJson(['success' => false, 'message' => 'Ingresá un correo electrónico válido.'], 400);
-    }
-
-    try {
-        Usuario::actualizarDatos($bd, $idUsuario, $nombre, $email, $idUsuario);
-    } catch (PDOException $e) {
-        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-            responderJson(['success' => false, 'message' => 'Ese correo ya está registrado en otra cuenta.'], 409);
-        }
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudieron guardar los cambios.'], 500);
-    }
-
-    $_SESSION['usr_nombre'] = $nombre;
-    $_SESSION['usr_email'] = $email;
-
-    return obtenerPerfil($bd, $idUsuario);
-}
-
-function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, string $confirmar): void
-{
-    if (!Usuario::claveCorrecta($bd, $idUsuario, $actual)) {
-        // 403 y no 401: con 401 el navegador entiende que la sesión se perdió y redirige al login
-        responderJson(['success' => false, 'message' => 'La contraseña actual no es correcta.'], 403);
-    }
-    if (!esClaveValida($nueva)) {
-        responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 8 caracteres, con una minúscula, una mayúscula y un número.'], 400);
-    }
-    if ($nueva !== $confirmar) {
-        responderJson(['success' => false, 'message' => 'Las contraseñas no coinciden.'], 400);
-    }
-
-    try {
-        Usuario::cambiarClave($bd, $idUsuario, $nueva);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudo cambiar la contraseña.'], 500);
-    }
-}
 
 // RF-USR-02: el administrador consulta los usuarios, los busca por ID, nombre o email, los filtra por rol y los ordena por una columna
 function listarUsuarios(PDO $bd, int $idAdmin, array $filtros): array
@@ -350,51 +289,4 @@ function gestionarBaja(PDO $bd, int $idAdmin, int $idUsuario, string $accionBaja
 {
     exigirRol($bd, $idAdmin, 'administrador');
     aplicarBaja($bd, $idUsuario, $accionBaja, $idAdmin);
-}
-
-// RF-USR-07: el propio usuario solicita su baja, con su contraseña como confirmación
-function solicitarBajaPropia(PDO $bd, int $idUsuario, string $clave): void
-{
-    if (!Usuario::claveCorrecta($bd, $idUsuario, $clave)) {
-        responderJson(['success' => false, 'message' => 'La contraseña no es correcta.'], 403);
-    }
-    aplicarBaja($bd, $idUsuario, 'eliminar', $idUsuario);
-    cerrarSesion();
-}
-
-// el modificador queda registrado en el usuario: el administrador que hizo el cambio, o el propio usuario en su baja
-function aplicarBaja(PDO $bd, int $idUsuario, string $accionBaja, int $idModificador): void
-{
-    if (Usuario::esRaiz($bd, $idUsuario)) {
-        responderJson(['success' => false, 'message' => 'El administrador raíz no puede suspenderse ni darse de baja.'], 403);
-    }
-
-    if (!array_key_exists($accionBaja, ESTADOS_BAJA)) {
-        responderJson(['success' => false, 'message' => 'Acción no válida.'], 400);
-    }
-
-    $actual = Usuario::porId($bd, $idUsuario);
-    if (!$actual) {
-        responderJson(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
-    }
-    // RF-USR-07: un usuario eliminado conserva sus datos, pero no se reactiva ni cambia de estado
-    if ($actual['estado'] === 'Eliminado') {
-        responderJson(['success' => false, 'message' => 'El usuario está eliminado y su estado ya no se puede cambiar.'], 409);
-    }
-
-    $rol = $actual['rolGestion'];
-    if (in_array($accionBaja, ['suspender', 'eliminar'], true) && $rol !== null && Usuario::tieneAsignacionActiva($bd, $idUsuario)) {
-        responderJson(['success' => false, 'message' => 'No se puede dar de baja: tiene una incidencia o ruta activa asignada.'], 409);
-    }
-    if ($accionBaja === 'reactivar' && $actual['estado'] !== 'Suspendido') {
-        responderJson(['success' => false, 'message' => 'Solo se puede reactivar a un usuario Suspendido.'], 409);
-    }
-
-    $bd->beginTransaction();
-    Usuario::establecerEstado($bd, $idUsuario, ESTADOS_BAJA[$accionBaja], $idModificador);
-    // un usuario eliminado deja de ser empleado: se cierra su rol de gestión activo
-    if ($accionBaja === 'eliminar' && $rol !== null) {
-        Usuario::revocarRolGestion($bd, $idUsuario, $rol);
-    }
-    $bd->commit();
 }
