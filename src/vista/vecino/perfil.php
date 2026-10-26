@@ -143,7 +143,7 @@ require __DIR__ . '/../templates/cabecera.php';
 
             <div class="view-head" style="margin-top:2rem;">
               <h2>Cambiar contraseña</h2>
-              <p>Al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.</p>
+              <p>Al menos 8 caracteres, con una minúscula, una mayúscula y un número.</p>
             </div>
 
             <form class="card-form" id="passwordForm">
@@ -154,11 +154,11 @@ require __DIR__ . '/../templates/cabecera.php';
               <div class="form-row">
                 <div class="field">
                   <label for="c-nueva">Nueva contraseña</label>
-                  <input type="password" id="c-nueva" minlength="12" autocomplete="new-password" required />
+                  <input type="password" id="c-nueva" minlength="8" autocomplete="new-password" required />
                 </div>
                 <div class="field">
                   <label for="c-confirmar">Confirmar nueva contraseña</label>
-                  <input type="password" id="c-confirmar" minlength="12" autocomplete="new-password" required />
+                  <input type="password" id="c-confirmar" minlength="8" autocomplete="new-password" required />
                 </div>
               </div>
               <button type="submit" class="btn btn-accent">Cambiar contraseña</button>

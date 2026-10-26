@@ -54,7 +54,7 @@ function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, st
         responderJson(['success' => false, 'message' => 'La contraseña actual no es correcta.'], 403);
     }
     if (!esClaveValida($nueva)) {
-        responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.'], 400);
+        responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 8 caracteres, con una minúscula, una mayúscula y un número.'], 400);
     }
     if ($nueva !== $confirmar) {
         responderJson(['success' => false, 'message' => 'Las contraseñas no coinciden.'], 400);

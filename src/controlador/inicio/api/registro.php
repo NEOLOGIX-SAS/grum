@@ -22,7 +22,7 @@ if (!esEmailValido($email)) {
 }
 
 if (!esClaveValida($clave)) {
-    responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.'], 400);
+    responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 8 caracteres, con una minúscula, una mayúscula y un número.'], 400);
 }
 
 if ($clave !== $confirmar) {

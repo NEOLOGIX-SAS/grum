@@ -17,9 +17,8 @@ const validarDatos = (nombreUsr, emailUsr, claveUsr, confirmarUsr) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailUsr)) {
     return 'Ingresá un correo electrónico válido.';
   }
-  if (claveUsr.length < 12 || !/\p{Ll}/u.test(claveUsr) || !/\p{Lu}/u.test(claveUsr)
-    || !/[0-9]/.test(claveUsr) || !/[^\p{L}\p{N}]/u.test(claveUsr)) {
-    return 'La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.';
+  if (claveUsr.length < 8 || !/\p{Ll}/u.test(claveUsr) || !/\p{Lu}/u.test(claveUsr) || !/[0-9]/.test(claveUsr)) {
+    return 'La contraseña debe tener al menos 8 caracteres, con una minúscula, una mayúscula y un número.';
   }
   if (claveUsr !== confirmarUsr) {
     return 'Las contraseñas no coinciden.';

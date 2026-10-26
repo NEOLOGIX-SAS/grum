@@ -80,10 +80,10 @@ require __DIR__ . '/../templates/cabecera.php';
             type="password"
             id="usr_pass"
             name="usr_pass"
-            placeholder="Mínimo 12 caracteres"
-            minlength="12"
+            placeholder="Mínimo 8 caracteres"
+            minlength="8"
             autocomplete="new-password"
-            title="Al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial"
+            title="Al menos 8 caracteres, con una minúscula, una mayúscula y un número"
             required
           />
         </div>
@@ -98,7 +98,7 @@ require __DIR__ . '/../templates/cabecera.php';
             id="usr_pass_confirm"
             name="usr_pass_confirm"
             placeholder="Repetí tu contraseña"
-            minlength="12"
+            minlength="8"
             autocomplete="new-password"
             required
           />

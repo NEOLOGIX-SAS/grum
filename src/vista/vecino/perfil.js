@@ -40,9 +40,9 @@
     return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
   }
 
-  // mismas reglas que el registro: 12 caracteres o más, con minúscula, mayúscula, número y carácter especial
+  // mismas reglas que el registro (RF-USR-01): 8 caracteres o más, con minúscula, mayúscula y número
   const esClaveValida = (clave) =>
-    clave.length >= 12 && /\p{Ll}/u.test(clave) && /\p{Lu}/u.test(clave) && /[0-9]/.test(clave) && /[^\p{L}\p{N}]/u.test(clave);
+    clave.length >= 8 && /\p{Ll}/u.test(clave) && /\p{Lu}/u.test(clave) && /[0-9]/.test(clave);
 
   // encabezado y panel lateral
   function mostrarResumenUsuario() {
@@ -124,7 +124,7 @@
       const confirmar = document.getElementById('c-confirmar').value;
 
       if (!esClaveValida(nueva)) {
-        alert('La contraseña debe tener al menos 12 caracteres, con una minúscula, una mayúscula, un número y un carácter especial.');
+        alert('La contraseña debe tener al menos 8 caracteres, con una minúscula, una mayúscula y un número.');
         return;
       }
       if (nueva !== confirmar) {
