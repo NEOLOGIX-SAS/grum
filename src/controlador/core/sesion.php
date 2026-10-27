@@ -48,7 +48,15 @@ function tieneSesionActiva(string $rol): bool
         return false;
     }
 
-    return true;
+    // RF-USR-03: mientras no cambie la contraseña generada, la sesión solo sirve para cambiarla
+    return empty($_SESSION['clave_pendiente']);
+}
+
+// RF-USR-03: la sesión de quien entró con la contraseña que le generó el administrador y todavía no la cambió
+function tieneClavePendiente(): bool
+{
+    iniciarSesion();
+    return !empty($_SESSION['clave_pendiente']) && time() <= ($_SESSION['expira'] ?? 0);
 }
 
 // para los endpoints: devuelve el id del usuario o responde 401
@@ -87,7 +95,7 @@ function exigirOperario(PDO $bd, int $idUsuario): int
 function exigirRolPagina(PDO $bd, string $rol, string $raiz): array
 {
     if (!tieneSesionActiva('vecino')) {
-        header("Location: {$raiz}inicio/signin.php");
+        header('Location: ' . $raiz . (tieneClavePendiente() ? 'vecino/primer-ingreso.php' : 'inicio/signin.php'));
         exit();
     }
     $usuario = Usuario::porId($bd, (int) $_SESSION['usr_id']);

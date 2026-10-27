@@ -250,7 +250,7 @@ class Usuario
     {
         $salt = generarSalt();
         $bd->prepare('UPDATE usuario SET contrasenia_hash = ?, salt = ?, cambio_clave_pendiente = ? WHERE id_usuario = ?')
-            ->execute([calcularHashClave($clave, $salt), $salt, $cambioPendiente, $id]);
+            ->execute([calcularHashClave($clave, $salt), $salt, (int) $cambioPendiente, $id]);
     }
 
     public static function esEmpleado(PDO $bd, int $id): bool

@@ -15,7 +15,7 @@ if ($email === '' || $clave === '') {
 
 try {
     $consulta = $bd->prepare(
-        'SELECT id_usuario, nombre, email, contrasenia_hash, salt, estado FROM usuario WHERE email = ?'
+        'SELECT id_usuario, nombre, email, contrasenia_hash, salt, estado, cambio_clave_pendiente FROM usuario WHERE email = ?'
     );
     $consulta->execute([$email]);
     $usuario = $consulta->fetch();
@@ -42,6 +42,8 @@ if ($usuario['estado'] !== 'Activo') {
 // todo usuario entra primero como vecino, sea cual sea su rol de gestión
 $esAdmin = Usuario::rolGestion($bd, $usuario['id_usuario']) === 'administrador';
 abrirSesion($usuario['id_usuario'], $usuario['email'], $usuario['nombre'], 'vecino', $esAdmin);
+// RF-USR-03: el empleado creado por el administrador primero cambia la contraseña que se le generó
+$_SESSION['clave_pendiente'] = (bool) $usuario['cambio_clave_pendiente'];
 Usuario::registrarAcceso($bd, $usuario['id_usuario']);
 
-responderJson(['success' => true, 'message' => 'Sesión iniciada.']);
+responderJson(['success' => true, 'message' => 'Sesión iniciada.', 'data' => ['cambioClave' => $_SESSION['clave_pendiente']]]);

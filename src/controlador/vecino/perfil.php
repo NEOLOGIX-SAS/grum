@@ -52,6 +52,22 @@ function cambiarClave(PDO $bd, int $idUsuario, string $actual, string $nueva, st
         // 403 y no 401: con 401 el navegador entiende que la sesión se perdió y redirige al login
         responderJson(['success' => false, 'message' => 'La contraseña actual no es correcta.'], 403);
     }
+    guardarClaveNueva($bd, $idUsuario, $nueva, $confirmar);
+}
+
+// RF-USR-03: en su primer inicio de sesión, el empleado cambia la contraseña que le generó el administrador por otra distinta
+function cambiarClaveInicial(PDO $bd, int $idUsuario, string $nueva, string $confirmar): void
+{
+    if (Usuario::claveCorrecta($bd, $idUsuario, $nueva)) {
+        responderJson(['success' => false, 'message' => 'Elegí una contraseña distinta de la que te dieron.'], 400);
+    }
+    guardarClaveNueva($bd, $idUsuario, $nueva, $confirmar);
+    unset($_SESSION['clave_pendiente']);
+}
+
+// la contraseña nueva cumple las reglas del registro y coincide con su confirmación; al guardarla deja de estar pendiente
+function guardarClaveNueva(PDO $bd, int $idUsuario, string $nueva, string $confirmar): void
+{
     if (!esClaveValida($nueva)) {
         responderJson(['success' => false, 'message' => 'La contraseña debe tener al menos 8 caracteres, con una minúscula, una mayúscula y un número.'], 400);
     }
