@@ -1,0 +1,353 @@
+/* tarjetas de estadísticas */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.stat-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+}
+
+.stat-card-label {
+  font-size: 0.8rem;
+  color: var(--moss);
+  margin-bottom: 0.35rem;
+}
+
+.stat-card-value {
+  font-family: var(--font-mono);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--pine);
+  line-height: 1;
+}
+
+.stat-card-value.is-accent { color: var(--leaf-deep); }
+
+/* incidencias */
+.incident-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.incident-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.incident-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 0.75rem;
+}
+
+.incident-card-type {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.incident-card-meta {
+  font-size: 0.82rem;
+  color: var(--moss);
+}
+
+.incident-card-desc {
+  font-size: 0.9rem;
+  color: var(--moss);
+  margin-bottom: var(--space-2);
+}
+
+.status-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.status-track-step {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.status-track-step.is-done { background: var(--leaf); }
+
+/* tarjetas del mapa del administrador: las capas arriba y las referencias abajo, separadas del mapa; la leyenda de rutas vacía no ocupa lugar */
+.mapa-panel { margin-block: var(--space-2); }
+
+.mapa-panel .mapa-leyenda:first-child { margin-top: 0; }
+
+.mapa-leyenda:empty { display: none; }
+
+.mapa-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: 0.85rem;
+}
+
+.mapa-leyenda-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+}
+
+.mapa-leyenda-grupo strong { width: 100%; }
+
+.mapa-leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mapa-leyenda-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.mapa-ruta-ayuda {
+  margin: var(--space-1) 0;
+  color: var(--moss);
+  font-size: 0.88rem;
+}
+
+/* eligiendo una zona de paradas, el arrastre dibuja un rectángulo en vez de mover el mapa */
+.mapa.is-eligiendo-zona {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.mapa-ruta-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.mapa-ruta-resumen {
+  margin-top: var(--space-2);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  /* los saltos de línea del texto, como el de la cuadrilla antes del coordinador, se respetan */
+  white-space: pre-line;
+}
+
+/* destino y camión de una ruta, o sus paradas y el mapa: dos tarjetas lado a lado, cada una con su título y una tabla de alto fijo que se desplaza */
+.tablas-seleccion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-3);
+  align-items: start;
+}
+
+/* las paradas de una ruta: la tabla, más angosta que el mapa; al cambiar el tipo de ruta, las columnas se ensanchan o angostan de a poco */
+.paradas-ruta {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 3fr);
+  transition: grid-template-columns 0.25s ease;
+}
+
+/* en la resolución, la tabla de incidencias tiene más columnas y es más ancha que el mapa; en pantallas angostas sigue en una sola columna */
+@media (min-width: 861px) {
+  .paradas-ruta:has(#panelIncidencias:not([hidden])) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
+.tablas-seleccion .data-table-wrap {
+  height: 320px;
+  overflow-y: auto;
+}
+
+/* la tabla de paradas es más alta que las de destino y camión; el mapa de al lado se estira hasta su alto */
+.paradas-ruta .data-table-wrap { height: 520px; }
+
+/* la tabla de la cuadrilla ocupa todo el ancho, así que su alto va en proporción a él; en pantallas angostas no baja del alto de las otras tablas para elegir */
+.tabla-cuadrilla .data-table-wrap {
+  aspect-ratio: 2 / 1;
+  min-height: 320px;
+  overflow-y: auto;
+}
+
+/* el botón para guardar una ruta va debajo de las últimas tarjetas, separado de ellas */
+.tablas-seleccion + .btn { margin-top: var(--space-3); }
+
+/* el mapa al lado de una tabla para elegir, como el de las paradas de una ruta, se estira hasta el alto de la tarjeta de la tabla */
+.columna-mapa {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.columna-mapa .card-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.columna-mapa .mapa {
+  flex: 1;
+  height: auto;
+  min-height: 320px;
+  margin-bottom: 0;
+}
+
+/* los botones debajo del mapa se reparten todo el ancho */
+.columna-mapa .mapa-ruta-acciones .btn { flex: 1; }
+
+/* botón con un texto que puede ser largo, como la instalación elegida: el texto se corta con "..." en vez de agrandar el botón */
+.btn-recortado { min-width: 0; }
+
+.btn-recortado span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  .tablas-seleccion { grid-template-columns: 1fr; }
+}
+
+/* fecha y hora de inicio con la frecuencia al lado: los días, como píldoras, toman su ancho y la fecha se estira en el resto; los días quedan a la altura del campo */
+.fila-inicio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 var(--space-3);
+}
+
+.fila-inicio .campo-fecha { flex: 1 1 12rem; }
+
+.fila-inicio .campo-grupo { flex: 0 1 auto; }
+
+.fila-inicio .filtro-tabla {
+  min-height: 44px;
+  align-items: center;
+}
+
+/* partes del formulario de una ruta que cambian con su tipo (el residuo, la frecuencia, la fecha, la hora y las paradas o la incidencia): entran como las vistas del panel al aparecer */
+.parte-alternable { animation: view-in 0.25s ease; }
+
+/* y otra vez al cambiar el tipo: la resolución usa una copia de view-in con otro nombre, y cambiar el nombre de la animación la vuelve a empezar */
+.view:has(option[value="Resolución de incidencia"]:checked) .parte-alternable { animation-name: view-in-resolucion; }
+
+@keyframes view-in-resolucion {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* la duración y no el nombre, porque la regla de la resolución pisaría el nombre */
+@media (prefers-reduced-motion: reduce) {
+  .parte-alternable { animation-duration: 0s; }
+  .paradas-ruta { transition: none; }
+}
+
+.mapa-leyenda-linea {
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+/* marca de las incidencias de un contenedor (se corre con su ancla en mapa/index.js): el número se lee también sobre las porciones de colores */
+.mapa-marca-incidencia {
+  border-radius: 50%;
+  font-size: 0.8rem;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+}
+
+/* incidencias de un contenedor en su ventanita, con el color de su motivo; si son muchas, la lista se desplaza */
+.mapa-info-lista {
+  max-height: 14rem;
+  margin-top: 0.35rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mapa-info-lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0;
+}
+
+/* el popup de Leaflet siempre tiene fondo claro, también en modo oscuro */
+.mapa-info {
+  max-width: 260px;
+  color: #2c3930;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.mapa-info h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1rem;
+}
+
+.mapa-info-desc {
+  margin-top: 0.35rem;
+  white-space: pre-line;
+}
+
+.mapa-info-coords {
+  margin-top: 0.35rem;
+  color: #5a6b60;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* foto de una incidencia debajo de su descripción: entra en la tarjeta sin deformarse */
+.foto-incidencia {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  margin-top: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* RF-REP-02: lienzo de un gráfico de reportes, que Chart.js estira a lo ancho de su tarjeta */
+.grafico {
+  position: relative;
+  height: 20rem;
+}
+
+/* el mapa de un reporte ocupa el alto de la tarjeta que tiene al lado */
+.mapa.mapa-reporte {
+  height: auto;
+  min-height: 20rem;
+}
+
+/* RF-REP-01: advertencias del dashboard, agrupadas por tema bajo su título y una por renglón */
+.avisos-dashboard h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.avisos-dashboard h3:first-child { margin-top: 0; }
+
+.lista-avisos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.lista-avisos li:last-child { border-bottom: none; }

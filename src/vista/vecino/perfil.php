@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../controlador/core/sesion.php';
 if (!tieneSesionActiva('vecino')) {
-  header('Location: ../inicio/signin.php');
+  header('Location: ' . (tieneClavePendiente() ? 'primer-ingreso.php' : '../inicio/signin.php'));
   exit();
 }
 ?>
@@ -11,7 +11,7 @@ if (!tieneSesionActiva('vecino')) {
 <?php
 $titulo = 'Mi cuenta';
 $descripcion = 'Gestioná tus datos y reportá incidencias de recolección con GRUM.';
-$estilos = ['assets/styles/global.css', 'assets/styles/dashboard.css', 'vecino/perfil.css'];
+$estilos = ['assets/styles/global.css', 'assets/styles/encabezado.css', 'assets/styles/estilos-obsoletos.css'];
 require __DIR__ . '/../templates/cabecera.php';
 ?>
 

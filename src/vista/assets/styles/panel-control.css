@@ -1,42 +1,218 @@
-/* modo oscuro del panel de gestión: los mismos tokens que :root en global.css (modo claro), con sus tonos oscuros; se aplica con la clase dark-mode del body, que alterna el botón del encabezado */
-body.panel-gestion.dark-mode {
-  /* fondos: la página y los campos, las tarjetas y el encabezado */
-  --cream: #121614;
-  --paper: #1a201c;
-  /* textos: el principal y el secundario */
-  --pine: #e4e1d7;
-  --moss: #a3b0a7;
-  --line: rgba(228, 225, 215, 0.12);
-  /* acentos */
-  --leaf: #5cbf3a;
-  --leaf-deep: #8fd46c;
-  --pine-intenso: #ffffff;
-  --sobre-acento: #121614;
-  /* campos de formulario */
-  --campo: #121614;
-  --campo-borde: rgba(228, 225, 215, 0.2);
-  --campo-foco: rgba(228, 225, 215, 0.12);
-  --campo-bloqueado: rgba(228, 225, 215, 0.04);
-  --switch-apagado: rgba(228, 225, 215, 0.22);
-  /* rojo y chips */
-  --peligro: #e8857a;
-  --chip-neutro: rgba(228, 225, 215, 0.08);
-  --chip-ambar-texto: #e0b25a;
-  --chip-rojo-texto: #e8857a;
-  /* series de los gráficos, con tonos para el fondo oscuro */
-  --grafico-1: #3987e5;
-  --grafico-2: #d95926;
-  --grafico-3: #199e70;
-  --grafico-4: #c98500;
-  --grafico-5: #d55181;
-  /* sombras: sobre el fondo oscuro, negras */
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+/* botones de tablas / edición */
+.icon-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--moss);
+  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
 
-  /* los controles propios del navegador (scroll, desplegables, calendario) también se ven oscuros */
-  color-scheme: dark;
-  background-color: var(--cream);
+.icon-btn:hover {
+  border-color: var(--peligro);
+  color: var(--peligro);
+}
+
+.icon-btn.is-edit:hover {
+  border-color: var(--leaf-deep);
+  color: var(--leaf-deep);
+}
+
+/* layout */
+.dash {
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+.dash-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--space-4);
+  align-items: start;
+  transition: grid-template-columns 0.2s ease;
+}
+
+@media (max-width: 860px) {
+  .dash-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* sidebar (versión simple, en flujo) */
+.dash-sidebar {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  position: sticky;
+  top: calc(76px + var(--space-3));
+}
+
+@media (max-width: 860px) {
+  .dash-sidebar { position: static; }
+}
+
+.dash-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.dash-user-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.dash-user-meta {
+  font-size: 0.82rem;
+  color: var(--moss);
+}
+
+.dash-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@media (max-width: 860px) {
+  .dash-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.dash-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--moss);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dash-nav-item svg { flex: none; }
+
+.dash-nav-item:hover {
+  background: rgba(78, 154, 42, 0.1);
   color: var(--pine);
+}
+
+.dash-nav-item.is-active {
+  background: var(--leaf);
+  color: var(--sobre-acento);
+}
+
+/* panel / vistas */
+.dash-panel { min-width: 0; }
+
+.view { display: none; }
+
+.view.is-active {
+  display: block;
+  animation: view-in 0.25s ease;
+}
+
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* formularios de tarjeta */
+.card-form {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+}
+
+.card-form select {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--campo-borde);
+  border-radius: var(--radius-sm);
+  background: var(--campo);
+  color: var(--pine);
+  font-size: 0.92rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.card-form select:focus {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px var(--campo-foco);
+}
+
+/* tablas de datos */
+.data-table-wrap {
+  overflow-x: auto;
+  margin-top: var(--space-3);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--moss);
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 0.75rem;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+
+.status-chip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.status-chip-recibido {
+  background: var(--chip-neutro);
+  color: var(--pine);
+}
+
+.status-chip-revision {
+  background: rgba(216, 158, 46, 0.15);
+  color: var(--chip-ambar-texto);
+}
+
+.status-chip-resuelto {
+  background: rgba(78, 154, 42, 0.15);
+  color: var(--leaf-deep);
 }
 
 @media (min-width: 861px) {
@@ -51,25 +227,6 @@ body.panel-gestion.dark-mode {
   body.sidebar-collapsed .dash-hero .container,
   body.sidebar-collapsed .dash > .container {
     padding-left: calc(72px + var(--space-3));
-  }
-}
-
-/* botón para abrir el sidebar en mobile */
-.dash-mobile-toggle { display: none; }
-
-@media (max-width: 860px) {
-  .dash-mobile-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: var(--space-3) 0 0;
-    padding: 0.6rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    color: var(--pine);
-    font-size: 0.9rem;
-    font-weight: 500;
   }
 }
 
@@ -98,8 +255,6 @@ body.panel-gestion.dark-mode {
   transition: width 0.2s ease, padding 0.2s ease;
 }
 
-.dash-collapse-btn { display: none; }
-
 @media (min-width: 861px) {
   .dash-sidebar {
     position: fixed;
@@ -113,26 +268,6 @@ body.panel-gestion.dark-mode {
     border-bottom: none;
     z-index: 50;
     overflow-y: auto;
-  }
-
-  .dash-collapse-btn {
-    flex: none;
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--moss);
-    border-radius: var(--radius-sm);
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: auto;
-    transition: transform 0.2s ease;
-  }
-
-  .dash-sidebar.is-collapsed .dash-collapse-btn {
-    transform: rotate(180deg);
-    margin: 0 auto;
   }
 
   .dash-sidebar.is-collapsed {
@@ -246,66 +381,6 @@ body.panel-gestion .dash-sidebar {
 /* el contenido usa todo el ancho que deja libre el sidebar, sin el máximo centrado de .container */
 body.panel-gestion .container { max-width: none; }
 
-/* encabezado y footer: misma altura, a la derecha del sidebar */
-.panel-encabezado,
-.panel-pie {
-  display: flex;
-  align-items: center;
-  min-height: var(--alto-barra);
-  padding: 0 var(--space-3);
-  background: var(--paper);
-}
-
-.panel-encabezado {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  gap: 0.75rem;
-  border-bottom: 1px solid var(--line);
-  /* fondo semitransparente del color del tema y desenfoque: el contenido que pasa por debajo al hacer scroll se ve borroso */
-  background: color-mix(in srgb, var(--paper) 75%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-/* el margen automático deja el título junto al botón y empuja cerrar sesión a la derecha */
-.panel-encabezado-titulo {
-  margin: 0 auto 0 0;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.panel-encabezado-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 32px;
-  padding: 0 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--pine);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.panel-encabezado-btn:hover { background: rgba(78, 154, 42, 0.1); }
-
-/* el botón del modo oscuro muestra el sol en el modo claro y la luna en el oscuro */
-body:not(.dark-mode) .panel-encabezado-btn .icono-luna,
-body.dark-mode .panel-encabezado-btn .icono-sol { display: none; }
-
-.panel-pie {
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem var(--space-3);
-  border-top: 1px solid var(--line);
-  color: var(--moss);
-  font-size: 0.82rem;
-}
-
-.panel-pie a:hover { color: var(--leaf); }
-
 @media (max-width: 860px) {
   .solo-escritorio { display: none; }
 }
@@ -319,15 +394,6 @@ body.dark-mode .panel-encabezado-btn .icono-sol { display: none; }
     height: 100vh;
     overflow-x: hidden;
   }
-
-  .panel-encabezado,
-  .panel-pie {
-    margin-left: 260px;
-    transition: margin-left 0.2s ease;
-  }
-
-  body.sidebar-collapsed .panel-encabezado,
-  body.sidebar-collapsed .panel-pie { margin-left: 72px; }
 }
 
 /* separadores del sidebar: una línea con la misma distancia arriba y abajo */
@@ -444,13 +510,6 @@ body.panel-gestion .dash-nav-item {
   column-gap: var(--space-2);
 }
 
-/* tarjetas del mapa del administrador: las capas arriba y las referencias abajo, separadas del mapa; la leyenda de rutas vacía no ocupa lugar */
-.mapa-panel { margin-block: var(--space-2); }
-
-.mapa-panel .mapa-leyenda:first-child { margin-top: 0; }
-
-.mapa-leyenda:empty { display: none; }
-
 /* mapa dentro de un formulario, por ejemplo para elegir la ubicación de un contenedor */
 .card-form .mapa { margin-bottom: var(--space-2); }
 
@@ -463,36 +522,6 @@ body.panel-gestion .dash-nav-item {
   font-size: 0.92rem;
 }
 
-.mapa-leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-2);
-  font-size: 0.85rem;
-}
-
-.mapa-leyenda-grupo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.9rem;
-}
-
-.mapa-leyenda-grupo strong { width: 100%; }
-
-.mapa-leyenda-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.mapa-leyenda-color {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-}
-
 .mapa-marca {
   display: flex;
   align-items: center;
@@ -503,35 +532,6 @@ body.panel-gestion .dash-nav-item {
   color: #fff;
   font: 700 0.72rem/1 var(--font-body);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-}
-
-.mapa-ruta-ayuda {
-  margin: var(--space-1) 0;
-  color: var(--moss);
-  font-size: 0.88rem;
-}
-
-/* eligiendo una zona de paradas, el arrastre dibuja un rectángulo en vez de mover el mapa */
-.mapa.is-eligiendo-zona {
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.mapa-ruta-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.mapa-ruta-resumen {
-  margin-top: var(--space-2);
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  /* los saltos de línea del texto, como el de la cuadrilla antes del coordinador, se respetan */
-  white-space: pre-line;
 }
 
 /* la barra de desplazamiento fina le deja a la tabla casi todo el ancho */
@@ -551,74 +551,6 @@ body.panel-gestion .dash-nav-item {
   background: linear-gradient(color-mix(in srgb, var(--line) 50%, transparent), color-mix(in srgb, var(--line) 50%, transparent)), var(--paper);
 }
 
-/* destino y camión de una ruta, o sus paradas y el mapa: dos tarjetas lado a lado, cada una con su título y una tabla de alto fijo que se desplaza */
-.tablas-seleccion {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 var(--space-3);
-  align-items: start;
-}
-
-/* las paradas de una ruta: la tabla, más angosta que el mapa; al cambiar el tipo de ruta, las columnas se ensanchan o angostan de a poco */
-.paradas-ruta {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 3fr);
-  transition: grid-template-columns 0.25s ease;
-}
-
-/* en la resolución, la tabla de incidencias tiene más columnas y es más ancha que el mapa; en pantallas angostas sigue en una sola columna */
-@media (min-width: 861px) {
-  .paradas-ruta:has(#panelIncidencias:not([hidden])) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-}
-
-.tablas-seleccion .data-table-wrap {
-  height: 320px;
-  overflow-y: auto;
-}
-
-/* la tabla de paradas es más alta que las de destino y camión; el mapa de al lado se estira hasta su alto */
-.paradas-ruta .data-table-wrap { height: 520px; }
-
-/* la tabla de la cuadrilla ocupa todo el ancho, así que su alto va en proporción a él; en pantallas angostas no baja del alto de las otras tablas para elegir */
-.tabla-cuadrilla .data-table-wrap {
-  aspect-ratio: 2 / 1;
-  min-height: 320px;
-  overflow-y: auto;
-}
-
-/* el botón para guardar una ruta va debajo de las últimas tarjetas, separado de ellas */
-.tablas-seleccion + .btn { margin-top: var(--space-3); }
-
-/* el mapa al lado de una tabla para elegir, como el de las paradas de una ruta, se estira hasta el alto de la tarjeta de la tabla */
-.columna-mapa {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-}
-
-.columna-mapa .card-form {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: var(--space-2);
-}
-
-.columna-mapa .mapa {
-  flex: 1;
-  height: auto;
-  min-height: 320px;
-  margin-bottom: 0;
-}
-
-/* los botones debajo del mapa se reparten todo el ancho */
-.columna-mapa .mapa-ruta-acciones .btn { flex: 1; }
-
-/* botón con un texto que puede ser largo, como la instalación elegida: el texto se corta con "..." en vez de agrandar el botón */
-.btn-recortado { min-width: 0; }
-.btn-recortado span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* en las tarjetas para elegir datos (destino, camión, cuadrilla) y en las que empiezan con una tabla (como las rutas asociadas de un contenedor),
    la tabla ocupa todo el ancho, como en las tarjetas de consulta, y la primera y la última columna se alinean con el relleno de la tarjeta */
 .card-form.tabla-seleccion .data-table-wrap,
@@ -630,101 +562,9 @@ body.panel-gestion .dash-nav-item {
 .card-form.tabla-seleccion .data-table :is(th, td):last-child,
 .card-form > .data-table-wrap:first-child :is(th, td):last-child { padding-right: var(--space-3); }
 
-@media (max-width: 860px) {
-  .tablas-seleccion { grid-template-columns: 1fr; }
-}
-
-/* fecha y hora de inicio con la frecuencia al lado: los días, como píldoras, toman su ancho y la fecha se estira en el resto; los días quedan a la altura del campo */
-.fila-inicio {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0 var(--space-3);
-}
-
-.fila-inicio .campo-fecha { flex: 1 1 12rem; }
-
-.fila-inicio .campo-grupo { flex: 0 1 auto; }
-
-.fila-inicio .filtro-tabla {
-  min-height: 44px;
-  align-items: center;
-}
-
-/* partes del formulario de una ruta que cambian con su tipo (el residuo, la frecuencia, la fecha, la hora y las paradas o la incidencia): entran como las vistas del panel al aparecer */
-.parte-alternable { animation: view-in 0.25s ease; }
-
-/* y otra vez al cambiar el tipo: la resolución usa una copia de view-in con otro nombre, y cambiar el nombre de la animación la vuelve a empezar */
-.view:has(option[value="Resolución de incidencia"]:checked) .parte-alternable { animation-name: view-in-resolucion; }
-
-@keyframes view-in-resolucion {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* la duración y no el nombre, porque la regla de la resolución pisaría el nombre */
-@media (prefers-reduced-motion: reduce) {
-  .parte-alternable { animation-duration: 0s; }
-  .paradas-ruta { transition: none; }
-}
-
-.mapa-leyenda-linea {
-  width: 22px;
-  height: 5px;
-  border-radius: 3px;
-}
-
 .mapa-marca-instalacion {
   border-radius: 8px;
   font-size: 0.85rem;
-}
-
-/* marca de las incidencias de un contenedor (se corre con su ancla en mapa/index.js): el número se lee también sobre las porciones de colores */
-.mapa-marca-incidencia {
-  border-radius: 50%;
-  font-size: 0.8rem;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
-}
-
-/* incidencias de un contenedor en su ventanita, con el color de su motivo; si son muchas, la lista se desplaza */
-.mapa-info-lista {
-  max-height: 14rem;
-  margin-top: 0.35rem;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.mapa-info-lista li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0;
-}
-
-/* el popup de Leaflet siempre tiene fondo claro, también en modo oscuro */
-.mapa-info {
-  max-width: 260px;
-  color: #2c3930;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
-.mapa-info h3 {
-  margin-bottom: 0.35rem;
-  font-size: 1rem;
-}
-
-.mapa-info-desc {
-  margin-top: 0.35rem;
-  white-space: pre-line;
-}
-
-.mapa-info-coords {
-  margin-top: 0.35rem;
-  color: #5a6b60;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
 }
 
 @media (max-width: 860px) {
@@ -786,6 +626,7 @@ body.panel-gestion .dash-nav-item {
 
 /* pop-up con un mapa de tamaño fijo, por ejemplo la ubicación de un contenedor */
 .dialogo-mapa { max-width: 720px; }
+
 .dialogo-mapa .mapa { height: 420px; }
 
 .dialogo-encabezado {
@@ -854,13 +695,6 @@ body.panel-gestion .dash-nav-item {
   font-size: 0.82rem;
   box-shadow: 0 0 0 3px var(--pine), 0 2px 8px rgba(0, 0, 0, 0.5);
 }
-
-.btn-peligro {
-  background: #c0392b;
-  color: #fff;
-}
-
-.btn-peligro:hover { background: #a93226; }
 
 /* formulario de alta y modificación de usuarios, separado en secciones */
 .form-usuario h3 {
@@ -1210,45 +1044,3 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 th[aria-sort="ascending"] .tabla-orden::after { content: '\00a0▲'; }
 
 th[aria-sort="descending"] .tabla-orden::after { content: '\00a0▼'; }
-
-/* foto de una incidencia debajo de su descripción: entra en la tarjeta sin deformarse */
-.foto-incidencia {
-  display: block;
-  max-width: 100%;
-  max-height: 24rem;
-  margin-top: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-/* RF-REP-02: lienzo de un gráfico de reportes, que Chart.js estira a lo ancho de su tarjeta */
-.grafico {
-  position: relative;
-  height: 20rem;
-}
-
-/* el mapa de un reporte ocupa el alto de la tarjeta que tiene al lado */
-.mapa.mapa-reporte {
-  height: auto;
-  min-height: 20rem;
-}
-
-/* RF-REP-01: advertencias del dashboard, agrupadas por tema bajo su título y una por renglón */
-.avisos-dashboard h3 {
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: 1rem;
-}
-
-.avisos-dashboard h3:first-child { margin-top: 0; }
-
-.lista-avisos li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.92rem;
-}
-
-.lista-avisos li:last-child { border-bottom: none; }

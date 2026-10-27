@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
-/* tokens: los tonos del modo claro; el modo oscuro del panel de gestión los redefine en dashboard-panel.css */
+/* tokens: los tonos del modo claro; el modo oscuro los redefine en body.dark-mode */
 :root {
   --pine: #2c3930;
   --pine-soft: #3a4a3e;
@@ -65,6 +65,47 @@
   --shadow-pop: 0 12px 32px rgba(44, 57, 48, 0.18);
 
   --container: 1160px;
+}
+
+/* modo oscuro: los mismos tokens que :root, con sus tonos oscuros; se aplica con la clase dark-mode del body, que alterna el botón del encabezado */
+body.dark-mode {
+  /* fondos: la página y los campos, las tarjetas y el encabezado */
+  --cream: #121614;
+  --paper: #1a201c;
+  /* textos: el principal y el secundario */
+  --pine: #e4e1d7;
+  --moss: #a3b0a7;
+  --line: rgba(228, 225, 215, 0.12);
+  /* acentos */
+  --leaf: #5cbf3a;
+  --leaf-deep: #8fd46c;
+  --pine-intenso: #ffffff;
+  --sobre-acento: #121614;
+  /* campos de formulario */
+  --campo: #121614;
+  --campo-borde: rgba(228, 225, 215, 0.2);
+  --campo-foco: rgba(228, 225, 215, 0.12);
+  --campo-bloqueado: rgba(228, 225, 215, 0.04);
+  --switch-apagado: rgba(228, 225, 215, 0.22);
+  /* rojo y chips */
+  --peligro: #e8857a;
+  --chip-neutro: rgba(228, 225, 215, 0.08);
+  --chip-ambar-texto: #e0b25a;
+  --chip-rojo-texto: #e8857a;
+  /* series de los gráficos, con tonos para el fondo oscuro */
+  --grafico-1: #3987e5;
+  --grafico-2: #d95926;
+  --grafico-3: #199e70;
+  --grafico-4: #c98500;
+  --grafico-5: #d55181;
+  /* sombras: sobre el fondo oscuro, negras */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  /* los controles propios del navegador (scroll, desplegables, calendario) también se ven oscuros */
+  color-scheme: dark;
+  background-color: var(--cream);
+  color: var(--pine);
 }
 
 /* reset / base */
@@ -200,219 +241,6 @@ button {
   border-color: var(--pine);
 }
 
-/* header / navegación principal */
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: rgba(220, 215, 201, 0.88);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-  transition: box-shadow 0.2s ease;
-}
-
-.header.is-scrolled {
-  box-shadow: 0 2px 18px rgba(44, 57, 48, 0.1);
-}
-
-.header-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 76px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-
-.brand-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--pine);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.nav-links {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.nav-links a {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--pine);
-  position: relative;
-  padding: 0.3rem 0;
-}
-
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 0;
-  height: 2px;
-  background: var(--leaf);
-  transition: width 0.2s ease;
-}
-
-.nav-links a:hover::after {
-  width: 100%;
-}
-
-.nav-toggle {
-  display: none;
-  background: none;
-  border: none;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-toggle span,
-.nav-toggle span::before,
-.nav-toggle span::after {
-  content: '';
-  display: block;
-  width: 22px;
-  height: 2px;
-  background: var(--pine);
-  position: relative;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.nav-toggle span::before { position: absolute; top: -7px; }
-.nav-toggle span::after { position: absolute; top: 7px; }
-
-/* menú de cuenta (header de admin / cuadrillero / vecinos) */
-.account-menu {
-  position: relative;
-}
-
-.account-menu-trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.35rem 0.9rem 0.35rem 0.35rem;
-  color: var(--pine);
-}
-
-.account-menu-trigger:hover {
-  border-color: var(--pine);
-}
-
-.account-menu-name {
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-.account-menu-drop {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.5rem);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-card);
-  min-width: 180px;
-  overflow: hidden;
-  z-index: 10;
-}
-
-.account-menu.is-open .account-menu-drop {
-  display: block;
-}
-
-.account-menu-drop a {
-  display: block;
-  padding: 0.75rem 1rem;
-  font-size: 0.9rem;
-  color: var(--pine);
-}
-
-.account-menu-drop a:hover {
-  background: rgba(78, 154, 42, 0.1);
-}
-
-.avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--leaf);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  flex: none;
-}
-
-.avatar-sm {
-  width: 28px;
-  height: 28px;
-  font-size: 0.72rem;
-}
-
-@media (max-width: 860px) {
-  .nav-links { display: none; }
-  .nav-toggle { display: flex; }
-  .header-cta { display: none; }
-  .account-menu-name { display: none; }
-
-  .nav.is-open .nav-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    background: var(--cream);
-    border-bottom: 1px solid var(--line);
-    padding: var(--space-2) var(--space-3) var(--space-3);
-  }
-
-  .nav.is-open .nav-links a {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .nav.is-open .header-cta {
-    display: inline-flex;
-    margin: var(--space-2) var(--space-3) var(--space-3);
-  }
-}
-
 /* formularios base */
 .form-row {
   display: grid;
@@ -496,45 +324,42 @@ button {
 
 .form-success.is-visible { display: flex; }
 
-/* footer (base) */
-.footer {
-  background: var(--pine);
-  color: rgba(220, 215, 201, 0.85);
-  padding: var(--space-6) 0 var(--space-3);
+/* página suelta, sin encabezado ni panel, con su contenido en una columna centrada (como el primer ingreso del empleado) */
+.pantalla-centrada {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: var(--paper);
 }
 
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  padding-top: var(--space-3);
-  font-size: 0.82rem;
-  color: rgba(220, 215, 201, 0.55);
+.pantalla-centrada > * {
+  width: 100%;
+  max-width: 440px;
 }
 
-.footer-bottom a:hover { color: var(--leaf-light); }
-
-/* modo oscuro con la clase dark-mode en <body>, que alternan perfil.js, cuadrillero.js y el botón del encabezado del panel (panel.js) */
-body.dark-mode {
-  --paper: #1b201d;
-  --line: #333b35;
-  --pine: #547a2f;
-  --moss: #589053;
-  --leaf: #5cbf3a;
-  --leaf-deep: #7fd15e;
-  --cream: #1b201d;
-
-  background-color: #0f1311;
-  color: var(--pine);
+.pantalla-centrada-logo {
+  height: 64px;
+  margin: 0 auto var(--space-4);
 }
 
-body.dark-mode .header {
-  background: rgba(15, 19, 17, 0.92);
+.view-head { margin-bottom: var(--space-3); }
+
+.view-head h2,
+.bloque-titulo h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.35rem;
 }
 
-body.dark-mode .footer {
-  background: #0f1311;
-  border-top: 1px solid var(--line);
+.view-head p {
+  color: var(--moss);
+  font-size: 0.95rem;
 }
+
+.btn-peligro {
+  background: #c0392b;
+  color: #fff;
+}
+
+.btn-peligro:hover { background: #a93226; }

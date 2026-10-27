@@ -2,7 +2,7 @@
 <html lang="es-UY">
 <?php
 $titulo = 'Crear cuenta';
-$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'inicio/registro.css', 'assets/styles/footer.css'];
+$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'inicio/registro.css', 'assets/styles/pie.css'];
 require __DIR__ . '/../templates/cabecera.php';
 ?>
 <body>

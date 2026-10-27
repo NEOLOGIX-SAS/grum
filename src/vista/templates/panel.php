@@ -77,8 +77,8 @@ $textoRol = $esRaiz ? 'Administrador raíz' : 'Administrador';
 // la página define $titulo; la opción activa del menú es la carpeta de la página, salvo que la página elija otra en $menuActivo
 $menuActivo ??= basename(dirname($_SERVER['SCRIPT_FILENAME']));
 $descripcion = 'Panel de gestión de GRUM.';
-// estilos del panel y, después, los propios que haya definido la página
-$estilos = ['assets/styles/global.css', 'assets/styles/dashboard.css', 'assets/styles/dashboard-panel.css', ...($estilos ?? [])];
+// estilos del panel, los del perfil y, después, los propios que haya definido la página
+$estilos = ['assets/styles/global.css', 'assets/styles/encabezado.css', 'assets/styles/panel-control.css', "assets/styles/$perfil.css", 'assets/styles/pie.css', ...($estilos ?? [])];
 
 // el logo del panel lateral lleva al dashboard
 $inicioPanel = OPCIONES_MENU['dashboard'];
