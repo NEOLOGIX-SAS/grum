@@ -34,6 +34,26 @@ document.addEventListener('click', (evento) => {
   evento.target.closest('.aviso-cerrar')?.closest('.aviso-cerrable')?.classList.remove('is-visible');
 });
 
+const formatearNumero = (numero) => numero.toLocaleString('es-UY');
+
+// RF-INC-04: tiempo desde la apertura de una incidencia hasta su resolución, o hasta ahora si sigue pendiente
+function formatearTiempo(minutos) {
+  if (minutos === null) return '';
+  if (minutos < 60) return `${minutos} min`;
+  if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
+  return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
+}
+
+// chip del estado de una incidencia, en las tablas del administrador y del vecino
+const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
+
+// tarjeta de .stats-grid con su etiqueta y su valor; la destacada lleva el valor en verde
+const generarTarjetaEstadistica = (tarjeta) => `
+  <div class="stat-card">
+    <div class="stat-card-label">${tarjeta.etiqueta}</div>
+    <div class="stat-card-value${tarjeta.destacada ? ' is-accent' : ''}">${formatearNumero(tarjeta.valor)}</div>
+  </div>`;
+
 function escaparHtml(texto) {
   const elemento = document.createElement('div');
   elemento.textContent = texto;

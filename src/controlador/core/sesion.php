@@ -91,7 +91,7 @@ function exigirOperario(PDO $bd, int $idUsuario): int
     return Usuario::instalacionOperario($bd, $idUsuario);
 }
 
-// para las páginas de gestión: devuelve el usuario o redirige al login o a su perfil; $raiz es la ruta hasta src/vista/
+// para las páginas del panel: devuelve el usuario o redirige al login o al inicio del vecino; $raiz es la ruta hasta src/vista/
 function exigirRolPagina(PDO $bd, string $rol, string $raiz): array
 {
     if (!tieneSesionActiva('vecino')) {
@@ -99,8 +99,9 @@ function exigirRolPagina(PDO $bd, string $rol, string $raiz): array
         exit();
     }
     $usuario = Usuario::porId($bd, (int) $_SESSION['usr_id']);
-    if (!$usuario || $usuario['rolGestion'] !== $rol) {
-        header("Location: {$raiz}vecino/perfil.php");
+    // el vecino es el perfil de todos los usuarios; los demás tienen que ser su rol de gestión
+    if (!$usuario || ($rol !== 'vecino' && $usuario['rolGestion'] !== $rol)) {
+        header('Location: ' . $raiz . ($usuario ? 'vecino/incidencias/index.php' : 'inicio/signin.php'));
         exit();
     }
     return $usuario;

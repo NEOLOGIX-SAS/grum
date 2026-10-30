@@ -1,6 +1,6 @@
 'use strict';
 
-// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación, una ruta o una incidencia y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación o una ruta y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
@@ -13,7 +13,6 @@ const CHIP_ESTADO_CAMION = {
 };
 const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
 const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
-const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
 
 // RF-CON-05: el contenedor eliminado ya no se consulta, así que su ID queda sin enlace
 const generarEnlaceContenedor = (id, estado) =>
@@ -277,8 +276,6 @@ function listarAvisosRuta(r) {
   return avisos;
 }
 
-const formatearNumero = (numero) => numero.toLocaleString('es-UY');
-
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
 
 // RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
@@ -318,13 +315,6 @@ function llenarDatos(id, pares) {
 
 // paso de la barra de avance de cada estado de la incidencia
 const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
-
-function formatearTiempo(minutos) {
-  if (minutos === null) return '';
-  if (minutos < 60) return `${minutos} min`;
-  if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
-  return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
-}
 
 // tarjeta de una de las últimas incidencias del dashboard; desde su ID se abre su consulta
 function generarTarjetaIncidencia(inc) {

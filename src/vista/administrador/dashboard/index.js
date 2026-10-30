@@ -18,15 +18,7 @@
       { etiqueta: 'Empleados', valor: d.empleados },
     ];
 
-    document.getElementById('statsGrid').innerHTML = tarjetas
-      .map(
-        (c) => `
-        <div class="stat-card">
-          <div class="stat-card-label">${c.etiqueta}</div>
-          <div class="stat-card-value${c.destacada ? ' is-accent' : ''}">${formatearNumero(c.valor)}</div>
-        </div>`
-      )
-      .join('');
+    document.getElementById('statsGrid').innerHTML = tarjetas.map(generarTarjetaEstadistica).join('');
   }
 
   // un grupo de advertencias con sus primeras filas y, si hay más, cuántas faltan y dónde verlas

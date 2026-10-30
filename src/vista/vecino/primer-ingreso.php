@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../controlador/core/sesion.php';
 // RF-USR-03: solo la abre quien entró con la contraseña que le generó el administrador y todavía no la cambió
 if (!tieneClavePendiente()) {
-  header('Location: perfil.php');
+  header('Location: incidencias/index.php');
   exit();
 }
 ?>

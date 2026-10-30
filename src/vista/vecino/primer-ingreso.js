@@ -12,7 +12,7 @@
 
       try {
         await enviarJson(API_PRIMER_INGRESO, 'POST', { nueva: formClave.usr_pass.value, confirmar: formClave.usr_pass_confirm.value });
-        window.location.href = 'perfil.php';
+        window.location.href = 'incidencias/index.php';
       } catch (error) {
         alert('No se pudo cambiar la contraseña: ' + error.message);
       }
