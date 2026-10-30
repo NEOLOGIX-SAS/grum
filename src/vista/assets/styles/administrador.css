@@ -1,34 +1,3 @@
-/* tarjetas de estadísticas */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.stat-card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3);
-}
-
-.stat-card-label {
-  font-size: 0.8rem;
-  color: var(--moss);
-  margin-bottom: 0.35rem;
-}
-
-.stat-card-value {
-  font-family: var(--font-mono);
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: var(--pine);
-  line-height: 1;
-}
-
-.stat-card-value.is-accent { color: var(--leaf-deep); }
-
 /* incidencias */
 .incident-list {
   display: flex;
