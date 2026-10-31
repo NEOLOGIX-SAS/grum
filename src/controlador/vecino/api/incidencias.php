@@ -11,5 +11,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     responderJson(['success' => true, 'data' => listarIncidenciasPropias($bd, $idUsuario)]);
 }
 
-$datos = json_decode(file_get_contents('php://input'), true) ?? [];
-responderJson(['success' => true, 'data' => reportarIncidencia($bd, $idUsuario, $datos)], 201);
+// el reporte llega como formulario (multipart) porque puede traer la foto
+responderJson(['success' => true, 'data' => reportarIncidencia($bd, $idUsuario, $_POST, $_FILES['foto'] ?? null)], 201);

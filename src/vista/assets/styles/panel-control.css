@@ -481,7 +481,7 @@ body.panel-gestion .dash-nav-item {
   background: var(--paper);
 }
 
-/* indicador de carga de los datos de un mapa (panel-admin.js lo pone arriba a la derecha): un círculo que gira con el verde del panel */
+/* indicador de carga de los datos de un mapa (panel.js lo pone arriba a la derecha): un círculo que gira con el verde del panel */
 .mapa-carga {
   width: 30px;
   height: 30px;

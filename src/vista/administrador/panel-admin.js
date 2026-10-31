@@ -75,40 +75,6 @@ const OPCIONES_MAPA_FIJO = {
   zoomControl: false,
 };
 
-// calles de OpenStreetMap debajo de un mapa de Leaflet; OpenStreetMap exige mostrar la atribución de sus datos
-const agregarMapaBase = (mapa) =>
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(mapa);
-
-// pedidos de datos que cada mapa sigue esperando, con su indicador de carga
-const cargasMapa = new WeakMap();
-
-// indicador arriba a la derecha del mapa mientras espera el pedido (de la api o de OSRM); se va cuando terminan todos los que tiene en curso. devuelve lo que trae el pedido
-async function mostrarCargaMapa(mapa, pedido) {
-  if (!mapa) return pedido;
-  if (!cargasMapa.has(mapa)) {
-    const indicador = L.control({ position: 'topright' });
-    indicador.onAdd = () => {
-      const elemento = L.DomUtil.create('div', 'mapa-carga');
-      elemento.setAttribute('role', 'status');
-      elemento.setAttribute('aria-label', 'Cargando datos del mapa');
-      return elemento;
-    };
-    cargasMapa.set(mapa, { pendientes: 0, elemento: indicador.addTo(mapa).getContainer() });
-  }
-  const carga = cargasMapa.get(mapa);
-  carga.pendientes++;
-  carga.elemento.hidden = false;
-  try {
-    return await pedido;
-  } finally {
-    carga.pendientes--;
-    carga.elemento.hidden = carga.pendientes === 0;
-  }
-}
-
 // mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo; crearMarca arma
 // la marca de la ubicación (por defecto, el pin de Leaflet); devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita), centrar el mapa y redibujar la marca
 function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion)) {
@@ -192,11 +158,6 @@ function mostrarUbicacionFija(idMapa, fila, crearMarca) {
   elemento.marca = crearMarca(posicion).addTo(elemento.mapa);
 }
 
-// RF-MAP-01: en todos los mapas, el contenedor es un punto chico con el color de su tipo de residuo; su ID aparece al pasar el mouse
-const ESTILO_CONTENEDOR = { radius: 6, color: obtenerVariableCss('--contenedor-borde'), weight: 1, fillOpacity: 1 };
-
-const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...ESTILO_CONTENEDOR, fillColor: COLOR_RESIDUO[tipo] });
-
 const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
 
 // RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
@@ -217,8 +178,6 @@ const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const MAX_PUNTOS_OSRM = 25;
 // los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
 const trazados = new Map();
-
-const obtenerPosicion = (fila) => [Number(fila.latitud), Number(fila.longitud)];
 
 // cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
 const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;

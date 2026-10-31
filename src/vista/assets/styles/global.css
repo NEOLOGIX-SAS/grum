@@ -35,7 +35,7 @@
   --residuo-varios: #7b3fa0;
   /* recorrido y zona que se están dibujando en el mapa del formulario de una ruta */
   --mapa-borrador: #2c3930;
-  /* punto de un contenedor en los mapas: su borde, el centro del que ya está en otra ruta y el borde del que es parada de la ruta que se arma */
+  /* punto de un contenedor en los mapas: su borde, el centro del que ya está en otra ruta y el borde del que es parada de la ruta que se arma o el que elige el vecino al reportar */
   --contenedor-borde: #fff;
   --contenedor-otra-ruta: #fff;
   --contenedor-parada: #ffd400;

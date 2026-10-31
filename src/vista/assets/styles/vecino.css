@@ -40,10 +40,3 @@ body.dark-mode {
 }
 
 .dash-separador { border-top-color: var(--lateral-linea); }
-
-/* el isotipo es verde, así que va sobre una placa clara para no perderse en el fondo */
-.dash-logo img {
-  padding: 4px;
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-}

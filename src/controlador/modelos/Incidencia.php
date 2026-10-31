@@ -7,6 +7,8 @@ class Incidencia
     public const ESTADOS = ['Abierta', 'En curso', 'Resuelta', 'Cancelada'];
     // fuera de src/, así las fotos no se abren desde el navegador: las envía la api, que controla quién las ve
     public const CARPETA_FOTOS = __DIR__ . '/../../../uploads/';
+    // lo que puede pesar la foto que sube el vecino (RF-INC-01)
+    public const MAX_BYTES_FOTO = 10 * 1024 * 1024;
 
     // RF-INC-04: minutos desde la apertura hasta la resolución, o hasta ahora si sigue pendiente; ninguno si se canceló
     private const SQL_MINUTOS = "IF(inc.estado = 'Cancelada', NULL,
@@ -255,11 +257,12 @@ class Incidencia
         return array_map(fn($f) => ['latitud' => (float) $f['latitud'], 'longitud' => (float) $f['longitud'], 'cantidad' => (int) $f['cantidad']], $filas);
     }
 
-    public static function crear(PDO $bd, int $idUsuario, string $motivo, int $idContenedor, string $descripcion): array
+    // $foto es el nombre del archivo dentro de CARPETA_FOTOS, o null si no tiene
+    public static function crear(PDO $bd, int $idUsuario, string $motivo, int $idContenedor, string $descripcion, ?string $foto): array
     {
         $bd->prepare(
-            'INSERT INTO incidencia (motivo, descripcion, id_usuario_reporta, id_contenedor) VALUES (?, ?, ?, ?)'
-        )->execute([$motivo, $descripcion, $idUsuario, $idContenedor]);
+            'INSERT INTO incidencia (motivo, descripcion, id_usuario_reporta, id_contenedor, foto) VALUES (?, ?, ?, ?, ?)'
+        )->execute([$motivo, $descripcion, $idUsuario, $idContenedor, $foto]);
 
         $consulta = $bd->prepare(self::SQL_BASE . 'WHERE id_incidencia = ?');
         $consulta->execute([$bd->lastInsertId()]);
