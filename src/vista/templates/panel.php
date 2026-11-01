@@ -105,13 +105,16 @@ $inicioPanel = array_values(OPCIONES_MENU[$perfil])[0];
 $perfilCambio = $perfil === 'vecino' ? $usuarioPanel['rolGestion'] : 'vecino';
 $inicioCambio = isset(OPCIONES_MENU[$perfilCambio]) ? array_values(OPCIONES_MENU[$perfilCambio])[0] : null;
 $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
+// el modo oscuro y el menú colapsado que panel.js guardó en cookies: la página sale ya con ellos, sin mostrar antes el estado por defecto ni animar el cambio
+$modoOscuro = ($_COOKIE['darkMode'] ?? '') === 'true';
+$menuColapsado = ($_COOKIE['sidebarCollapsed'] ?? '') === 'true';
 ?>
 <!DOCTYPE html>
 <html lang="es-UY">
 
 <?php require __DIR__ . '/cabecera.php'; ?>
 
-<body class="panel-gestion" data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
+<body class="panel-gestion<?= $modoOscuro ? ' dark-mode' : '' ?><?= $menuColapsado ? ' sidebar-collapsed' : '' ?>" data-es-raiz="<?= $esRaiz ? '1' : '0' ?>">
 
   <!-- encabezado: colapsar el panel lateral (en celular, abrirlo), modo oscuro y cerrar sesión -->
   <header class="panel-encabezado">
@@ -152,10 +155,10 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
     <section class="dash">
       <div class="dash-overlay" id="dashOverlay"></div>
 
-      <div class="container dash-layout" id="dashLayout">
+      <div class="container dash-layout<?= $menuColapsado ? ' is-sidebar-collapsed' : '' ?>" id="dashLayout">
 
         <!-- panel lateral -->
-        <aside class="dash-sidebar" id="dashSidebar">
+        <aside class="dash-sidebar<?= $menuColapsado ? ' is-collapsed' : '' ?>" id="dashSidebar">
           <div class="dash-user">
             <a href="<?= $raiz . $inicioPanel['ruta'] ?>" class="dash-logo"
               title="Ir a <?= $inicioPanel['etiqueta'] ?>">

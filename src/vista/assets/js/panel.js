@@ -351,6 +351,11 @@ function confirmar({ titulo, boton, peligro, cancelar = 'Cancelar' }, mensaje) {
   });
 }
 
+// la preferencia también se guarda en una cookie, que viaja con cada pedido: así templates/panel.php arma la página ya con ella y no se ve primero el estado por defecto
+const guardarCookiePreferencia = (clave, valor) => {
+  document.cookie = `${clave}=${valor}; path=/; max-age=31536000; SameSite=Lax`;
+};
+
 // colapso del panel lateral a íconos (desktop)
 function iniciarColapsoSidebar() {
   const layout = document.getElementById('dashLayout');
@@ -370,12 +375,16 @@ function iniciarColapsoSidebar() {
     });
   }
 
-  aplicarColapso(localStorage.getItem('sidebarCollapsed') === 'true');
+  // al cargar, la cookie se copia de localStorage, así también la tiene quien eligió antes de que existiera
+  const estaColapsadoGuardado = localStorage.getItem('sidebarCollapsed') === 'true';
+  aplicarColapso(estaColapsadoGuardado);
+  guardarCookiePreferencia('sidebarCollapsed', estaColapsadoGuardado);
 
   btnColapsar.addEventListener('click', () => {
     const estaColapsado = !sidebar.classList.contains('is-collapsed');
     aplicarColapso(estaColapsado);
     localStorage.setItem('sidebarCollapsed', estaColapsado);
+    guardarCookiePreferencia('sidebarCollapsed', estaColapsado);
   });
 }
 
@@ -410,12 +419,15 @@ function iniciarModoOscuro() {
     btnModo.title = esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
   }
 
-  aplicarModo(localStorage.getItem('darkMode') === 'true');
+  const esOscuroGuardado = localStorage.getItem('darkMode') === 'true';
+  aplicarModo(esOscuroGuardado);
+  guardarCookiePreferencia('darkMode', esOscuroGuardado);
 
   btnModo.addEventListener('click', () => {
     const esOscuro = !document.body.classList.contains('dark-mode');
     aplicarModo(esOscuro);
     localStorage.setItem('darkMode', esOscuro);
+    guardarCookiePreferencia('darkMode', esOscuro);
   });
 }
 
