@@ -12,6 +12,8 @@
   const elegir = (id) => document.getElementById(id);
   const form = elegir('formIncidencia');
   const inputContenedor = elegir('incContenedor');
+  const inputFoto = elegir('incFoto');
+  const btnQuitarFoto = elegir('btnQuitarFoto');
 
   let mapa = null;
   // marca de cada contenedor del mapa por su ID, y la del que está elegido
@@ -64,10 +66,13 @@
     });
   }
 
+  const mostrarBtnQuitarFoto = () => {
+    btnQuitarFoto.hidden = !inputFoto.files.length;
+  };
+
   // el reporte va como formulario porque puede llevar la foto; el peso se revisa antes, así no se sube de balde una foto que el servidor rechaza
   async function reportar(evento) {
     evento.preventDefault();
-    const inputFoto = elegir('incFoto');
     const maxBytes = Number(inputFoto.dataset.maxBytes);
     if (inputFoto.files[0]?.size > maxBytes) {
       alert(`La foto puede pesar hasta ${maxBytes / 1048576} MB.`);
@@ -78,6 +83,7 @@
       mostrarAvisoExito(`Incidencia #${incidencia.id} reportada. Podés seguir su estado en Mis incidencias.`);
       form.reset();
       resaltarContenedor(0);
+      mostrarBtnQuitarFoto();
     } catch (error) {
       alert(`No se pudo enviar el reporte: ${error.message}`);
     }
@@ -86,5 +92,11 @@
   document.addEventListener('DOMContentLoaded', () => {
     iniciarMapa();
     form.addEventListener('submit', reportar);
+    inputFoto.addEventListener('change', mostrarBtnQuitarFoto);
+    // vaciar el campo deja el reporte sin foto
+    btnQuitarFoto.addEventListener('click', () => {
+      inputFoto.value = '';
+      mostrarBtnQuitarFoto();
+    });
   });
 })();

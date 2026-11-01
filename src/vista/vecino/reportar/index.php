@@ -42,7 +42,11 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
     <!-- RF-INC-01: la foto es opcional -->
     <div class="field">
       <label for="incFoto">Foto (opcional)</label>
-      <input type="file" id="incFoto" name="foto" accept="image/jpeg,image/png" data-max-bytes="<?= Incidencia::MAX_BYTES_FOTO ?>" />
+      <!-- el botón para quitar la foto aparece solo mientras hay una elegida -->
+      <div class="campo-archivo">
+        <input type="file" id="incFoto" name="foto" accept="image/jpeg,image/png" data-max-bytes="<?= Incidencia::MAX_BYTES_FOTO ?>" />
+        <button type="button" class="btn btn-ghost" id="btnQuitarFoto" hidden>Quitar foto</button>
+      </div>
       <p class="form-usuario-aviso">JPG o PNG de hasta <?= Incidencia::MAX_BYTES_FOTO / 1048576 ?> MB.</p>
     </div>
     <button type="submit" class="btn btn-accent">Enviar reporte</button>

@@ -33,6 +33,39 @@ const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...E
 
 const obtenerPosicion = (fila) => [Number(fila.latitud), Number(fila.longitud)];
 
+// zoom de calle fijo del mapa de un contenedor: no se mueve ni se acerca, para eso está el mapa global
+const ZOOM_UBICACION = 17;
+
+// mapa que no se arrastra ni cambia de zoom: solo muestra una ubicación
+const OPCIONES_MAPA_FIJO = {
+  dragging: false,
+  touchZoom: false,
+  scrollWheelZoom: false,
+  doubleClickZoom: false,
+  boxZoom: false,
+  keyboard: false,
+  zoomControl: false,
+};
+
+// mapa fijo centrado en la ubicación de la fila, con la marca que arma crearMarca; el mapa se crea la primera vez y después se reutiliza
+function mostrarUbicacionFija(idMapa, fila, crearMarca) {
+  const elemento = document.getElementById(idMapa);
+  if (typeof L === 'undefined') {
+    elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
+    return;
+  }
+  if (!elemento.mapa) {
+    elemento.mapa = L.map(elemento, OPCIONES_MAPA_FIJO);
+    agregarMapaBase(elemento.mapa);
+  }
+  const posicion = obtenerPosicion(fila);
+  elemento.mapa.setView(posicion, ZOOM_UBICACION);
+  elemento.marca?.remove();
+  elemento.marca = crearMarca(posicion).addTo(elemento.mapa);
+}
+
+const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
+
 // pedidos de datos que cada mapa sigue esperando, con su indicador de carga
 const cargasMapa = new WeakMap();
 
@@ -89,6 +122,12 @@ function formatearTiempo(minutos) {
   return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
 }
 
+// RF-INC-04: el tiempo desde la apertura, hasta la resolución si ya se resolvió
+function formatearTiempoIncidencia(i) {
+  if (i.minutos === null) return 'No se cuenta: la incidencia se canceló';
+  return i.estado === 'Resuelta' ? `Se resolvió en ${formatearTiempo(i.minutos)}` : `Abierta hace ${formatearTiempo(i.minutos)}`;
+}
+
 // chip del estado de una incidencia, en las tablas del administrador y del vecino
 const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
 
@@ -98,6 +137,16 @@ const generarTarjetaEstadistica = (tarjeta) => `
     <div class="stat-card-label">${tarjeta.etiqueta}</div>
     <div class="stat-card-value${tarjeta.destacada ? ' is-accent' : ''}">${formatearNumero(tarjeta.valor)}</div>
   </div>`;
+
+const SIN_DATOS = 'Sin datos';
+
+// páginas de consulta: cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
+// un tercer elemento opcional es la clase del dato, por ejemplo datos-fila-doble
+function llenarDatos(id, pares) {
+  document.getElementById(id).innerHTML = pares
+    .map(([titulo, valor, clase]) => `<div${clase ? ` class="${clase}"` : ''}><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`)
+    .join('');
+}
 
 function escaparHtml(texto) {
   const elemento = document.createElement('div');
