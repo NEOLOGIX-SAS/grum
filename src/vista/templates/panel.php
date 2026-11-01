@@ -127,7 +127,6 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M4 6h16M4 12h16M4 18h16" />
       </svg>
-      Menú
     </button>
     <h1 class="panel-encabezado-titulo"><?= $titulo ?></h1>
     <!-- muestra el modo actual: el sol en el claro y la luna en el oscuro -->

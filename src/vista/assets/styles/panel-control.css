@@ -81,15 +81,6 @@
   gap: 0.25rem;
 }
 
-@media (max-width: 860px) {
-  .dash-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    gap: 0.5rem;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
 .dash-nav-item {
   display: flex;
   align-items: center;
@@ -1046,6 +1037,11 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 /* tablas del módulo tabla.php: cada columna tiene el ancho que le da la página, sin depender de los datos */
 .tabla-fija { table-layout: fixed; }
+
+/* en celular cada columna tiene un ancho mínimo (tabla.php pone la cantidad en --columnas): si no entran, la tabla se desliza de costado dentro de su contenedor en vez de apretar las filas */
+@media (max-width: 860px) {
+  .tabla-fija { min-width: calc(var(--columnas) * 6.5rem); }
+}
 
 /* con el ancho fijo, los títulos y los botones de gestión bajan de línea en vez de salirse de su columna */
 .tabla-fija th { white-space: normal; }
