@@ -991,6 +991,16 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 /* pie de la tabla con el botón para pedir más filas, centrado debajo de la última */
 .data-table .tabla-mas td[colspan] { text-align: center; }
 
+/* foto de una incidencia debajo de su descripción: entra en la tarjeta sin deformarse */
+.foto-incidencia {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  margin-top: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
 /* datos de un registro como pares de título y valor, en columnas que se acomodan al ancho */
 .datos {
   display: grid;

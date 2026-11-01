@@ -61,20 +61,6 @@ const confirmarBajaUsuario = (accion, u) => confirmar(CONFIRMACIONES_BAJA_USUARI
 // un punto en Google Maps: se completa con "latitud,longitud"
 const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
 
-// zoom de calle fijo del mapa de un contenedor: no se mueve ni se acerca, para eso está el mapa global
-const ZOOM_UBICACION = 17;
-
-// mapa que no se arrastra ni cambia de zoom: solo muestra una ubicación
-const OPCIONES_MAPA_FIJO = {
-  dragging: false,
-  touchZoom: false,
-  scrollWheelZoom: false,
-  doubleClickZoom: false,
-  boxZoom: false,
-  keyboard: false,
-  zoomControl: false,
-};
-
 // mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo; crearMarca arma
 // la marca de la ubicación (por defecto, el pin de Leaflet); devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita), centrar el mapa y redibujar la marca
 function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion)) {
@@ -140,25 +126,6 @@ function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion))
     },
   };
 }
-
-// mapa fijo centrado en la ubicación de la fila, con la marca que arma crearMarca; el mapa se crea la primera vez y después se reutiliza
-function mostrarUbicacionFija(idMapa, fila, crearMarca) {
-  const elemento = document.getElementById(idMapa);
-  if (typeof L === 'undefined') {
-    elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
-    return;
-  }
-  if (!elemento.mapa) {
-    elemento.mapa = L.map(elemento, OPCIONES_MAPA_FIJO);
-    agregarMapaBase(elemento.mapa);
-  }
-  const posicion = obtenerPosicion(fila);
-  elemento.mapa.setView(posicion, ZOOM_UBICACION);
-  elemento.marca?.remove();
-  elemento.marca = crearMarca(posicion).addTo(elemento.mapa);
-}
-
-const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
 
 // RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
 // sobre el mapa (en el mapa global van todas sin destacar)
@@ -261,16 +228,6 @@ const generarIconoAccion = (accion) =>
 
 const generarBotonAccion = (accion, id, titulo, clase = '') =>
   `<button type="button" class="icon-btn${clase}" data-accion="${accion}" data-id="${id}" title="${titulo}" aria-label="${titulo}">${generarIconoAccion(accion)}</button>`;
-
-const SIN_DATOS = 'Sin datos';
-
-// páginas de consulta: cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
-// un tercer elemento opcional es la clase del dato, por ejemplo datos-fila-doble
-function llenarDatos(id, pares) {
-  document.getElementById(id).innerHTML = pares
-    .map(([titulo, valor, clase]) => `<div${clase ? ` class="${clase}"` : ''}><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`)
-    .join('');
-}
 
 // paso de la barra de avance de cada estado de la incidencia
 const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };

@@ -7,7 +7,11 @@ require_once __DIR__ . '/../incidencias.php';
 $idUsuario = requerirSesion('vecino');
 exigirMetodo('GET', 'POST');
 
+// con ?accion=detalle&id=N, una incidencia; sin acción, todas las del vecino
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    if (($_GET['accion'] ?? '') === 'detalle') {
+        responderJson(['success' => true, 'data' => obtenerIncidenciaPropia($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+    }
     responderJson(['success' => true, 'data' => listarIncidenciasPropias($bd, $idUsuario)]);
 }
 

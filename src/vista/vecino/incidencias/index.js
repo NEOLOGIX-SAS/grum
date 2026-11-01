@@ -5,7 +5,7 @@
 
   // una función por columna, en el orden de los títulos de incidencias/index.php
   const CELDAS = [
-    (i) => `<strong>#${i.id}</strong>`,
+    (i) => `<a href="ver.php?id=${i.id}" class="enlace-detalle"><strong>#${i.id}</strong></a>`,
     (i) => escaparHtml(i.motivo),
     (i) => `<span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[i.estado]}">${i.estado}</span>`,
     (i) => `#${i.idContenedor}`,

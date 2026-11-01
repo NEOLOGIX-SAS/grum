@@ -293,6 +293,78 @@ button {
   box-shadow: 0 0 0 3px var(--campo-foco);
 }
 
+/* selector de archivos: el borde punteado avisa que también se puede soltar el archivo encima, y su botón tiene el aspecto de .btn-ghost */
+.field input[type="file"] {
+  height: auto;
+  padding: 0.5rem;
+  border-style: dashed;
+  color: var(--moss);
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+  height: 36px;
+  margin-right: 0.9rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--pine);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.field input[type="file"]:hover { border-color: var(--pine); }
+
+.field input[type="file"]:hover::file-selector-button { border-color: var(--pine); }
+
+/* selector de archivos con un botón al lado, del mismo alto, para quitar lo elegido; el selector se angosta para dejarle lugar */
+.campo-archivo {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.campo-archivo input { min-width: 0; }
+
+/* el botón entra deslizándose desde la derecha mientras se abre a lo ancho, así el selector se angosta de a poco, y al ocultarse sale igual */
+.campo-archivo .btn {
+  height: auto;
+  max-width: 12rem;
+  overflow: hidden;
+  transition-property: max-width, padding, border-width, border-color, margin, opacity, transform, display;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+/* .btn define su display, así que el atributo hidden solo no lo oculta; el margen negativo descuenta el espacio entre el selector y el botón */
+.campo-archivo .btn[hidden] {
+  display: none;
+  max-width: 0;
+  padding-inline: 0;
+  border-width: 0;
+  margin-left: calc(-1 * var(--space-1));
+  opacity: 0;
+  transform: translateX(1rem);
+}
+
+@starting-style {
+  .campo-archivo .btn:not([hidden]) {
+    max-width: 0;
+    padding-inline: 0;
+    border-width: 0;
+    margin-left: calc(-1 * var(--space-1));
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campo-archivo .btn { transition: none; }
+}
+
 /* un campo bloqueado se ve apagado: muestra el dato pero no se puede cambiar; igual en inputs, desplegables y textos largos, en cualquier navegador */
 .field input:disabled,
 .field select:disabled,

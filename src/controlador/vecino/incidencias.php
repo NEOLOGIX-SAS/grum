@@ -8,6 +8,8 @@ const LADO_MAX_FOTO = 1600;
 const CALIDAD_FOTO = 85;
 // una imagen liviana puede ocupar mucha memoria al abrirla, así que se rechaza la que tenga más píxeles que estos
 const MAX_PIXELES_FOTO = 40_000_000;
+// RF-INC-02: lo que el vecino ve de una incidencia suya; las rutas, los cambios y el estado del contenedor son datos de gestión del administrador
+const DATOS_INCIDENCIA_VECINO = ['id', 'motivo', 'estado', 'descripcion', 'fecha', 'fechaResolucion', 'minutos', 'tieneFoto', 'idContenedor', 'tipoResiduo', 'latitud', 'longitud'];
 
 // RF-INC-02, RF-INC-04: el vecino solo ve sus propias incidencias, con el resumen del sistema
 function listarIncidenciasPropias(PDO $bd, int $idUsuario): array
@@ -16,6 +18,18 @@ function listarIncidenciasPropias(PDO $bd, int $idUsuario): array
         'incidencias' => Incidencia::deUsuario($bd, $idUsuario),
         'resumen' => Incidencia::resumen($bd)
     ];
+}
+
+// RF-INC-02, RF-INC-04: una incidencia que reportó el vecino; la ajena responde igual que la que no existe, así no revela cuáles hay.
+// RF-CON-05: si su contenedor se eliminó, va sin la ubicación, porque ya no se muestra en el mapa
+function obtenerIncidenciaPropia(PDO $bd, int $idUsuario, int $idIncidencia): array
+{
+    $incidencia = Incidencia::detalle($bd, $idIncidencia);
+    if (!$incidencia || $incidencia['idVecino'] !== $idUsuario) {
+        responderJson(['success' => false, 'message' => 'Incidencia no encontrada.'], 404);
+    }
+    $datos = array_intersect_key($incidencia, array_flip(DATOS_INCIDENCIA_VECINO));
+    return $incidencia['estadoContenedor'] === 'Eliminado' ? [...$datos, 'latitud' => null, 'longitud' => null] : $datos;
 }
 
 // RF-INC-01: la foto que subió el vecino, derecha y con LADO_MAX_FOTO píxeles por lado como mucho, o null si no subió ninguna; responde 400 si no sirve

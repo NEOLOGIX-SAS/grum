@@ -279,16 +279,6 @@
   font-size: 0.75rem;
 }
 
-/* foto de una incidencia debajo de su descripción: entra en la tarjeta sin deformarse */
-.foto-incidencia {
-  display: block;
-  max-width: 100%;
-  max-height: 24rem;
-  margin-top: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
 /* RF-REP-02: lienzo de un gráfico de reportes, que Chart.js estira a lo ancho de su tarjeta */
 .grafico {
   position: relative;

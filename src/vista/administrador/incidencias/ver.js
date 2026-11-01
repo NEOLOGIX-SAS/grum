@@ -7,12 +7,6 @@
 
   const generarChip = (clase, texto) => `<span class="status-chip status-chip-${clase}">${escaparHtml(texto)}</span>`;
 
-  // RF-INC-04: el tiempo desde la apertura, hasta la resolución si ya se resolvió
-  function formatearTiempoIncidencia(i) {
-    if (i.minutos === null) return 'No se cuenta: la incidencia se canceló';
-    return i.estado === 'Resuelta' ? `Se resolvió en ${formatearTiempo(i.minutos)}` : `Abierta hace ${formatearTiempo(i.minutos)}`;
-  }
-
   const CELDAS_RUTAS = [
     (r) => `<a href="../rutas/ver.php?id=${r.id}" class="enlace-detalle"><strong>${r.codigo}</strong></a>`,
     (r) => generarChip(CHIP_ESTADO_RUTA[r.estado], r.estado),
