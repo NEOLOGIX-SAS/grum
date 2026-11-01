@@ -34,10 +34,13 @@ class Usuario
         $fila['esEmpleado'] = $fila['ci'] !== null;
         $fila['esRaiz'] = (bool) $fila['esRaiz'];
         $fila['advertenciaCarne'] = null;
+        // RF-USR-02: los días que le quedan al carné si vence dentro de 30 días, o null
+        $fila['diasCarne'] = null;
         if ($fila['vencimientoIso'] !== null) {
-            // RF-USR-02: avisar si el carné vence dentro de 30 días
-            $diasRestantes = (int) (new DateTime())->diff(new DateTime($fila['vencimientoIso']))->format('%r%a');
+            // se cuenta desde hoy a las 00:00, como la fecha de vencimiento: con la hora actual, el que vence mañana daría 0 días
+            $diasRestantes = (int) (new DateTime('today'))->diff(new DateTime($fila['vencimientoIso']))->format('%r%a');
             if ($diasRestantes >= 0 && $diasRestantes <= 30) {
+                $fila['diasCarne'] = $diasRestantes;
                 $fila['advertenciaCarne'] = "El carné de salud vence en $diasRestantes día(s).";
             }
         }

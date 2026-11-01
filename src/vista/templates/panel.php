@@ -108,6 +108,9 @@ $nombreUsuario = htmlspecialchars($usuarioPanel['nombre']);
 // el modo oscuro y el menú colapsado que panel.js guardó en cookies: la página sale ya con ellos, sin mostrar antes el estado por defecto ni animar el cambio
 $modoOscuro = ($_COOKIE['darkMode'] ?? '') === 'true';
 $menuColapsado = ($_COOKIE['sidebarCollapsed'] ?? '') === 'true';
+// RF-USR-02: el empleado (cuadrillero u operario) cuyo carné vence dentro de 30 días lo ve en todas las páginas del panel, también en la primera al ingresar;
+// quien ya no tiene el rol conserva su carné guardado, pero no recibe el aviso
+$diasCarne = in_array($usuarioPanel['rolGestion'], ['cuadrillero', 'operario'], true) ? $usuarioPanel['diasCarne'] : null;
 ?>
 <!DOCTYPE html>
 <html lang="es-UY">
@@ -208,3 +211,16 @@ $menuColapsado = ($_COOKIE['sidebarCollapsed'] ?? '') === 'true';
         <?php endif; ?>
 
         <div class="dash-panel">
+          <?php if ($diasCarne !== null): ?>
+            <!-- RF-USR-04: vencido, el carné suspende la cuenta hasta que un administrador lo actualice -->
+            <p class="aviso-advertencia" role="status">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3 2 21h20L12 3Z" />
+                <path d="M12 10v4M12 17h.01" />
+              </svg>
+              <span>
+                Tu carné de salud vence <?= match ($diasCarne) { 0 => 'hoy', 1 => 'mañana', default => "en $diasCarne días" } ?> (el <?= $usuarioPanel['vencimientoCarne'] ?>).
+                Renovalo y pedile a un administrador que actualice la fecha: cuando vence, tu cuenta queda suspendida hasta que lo haga.
+              </span>
+            </p>
+          <?php endif; ?>
