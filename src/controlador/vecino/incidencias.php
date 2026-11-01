@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../modelos/Incidencia.php';
 require_once __DIR__ . '/../modelos/Contenedor.php';
 require_once __DIR__ . '/../core/sesion.php';
+require_once __DIR__ . '/../core/ubicacion.php';
 
 // RF-INC-01: la foto se guarda rehecha como JPEG, así se descarta lo que no es una imagen y los datos que trae el archivo, como la ubicación GPS de la cámara
 const LADO_MAX_FOTO = 1600;
@@ -10,6 +11,11 @@ const CALIDAD_FOTO = 85;
 const MAX_PIXELES_FOTO = 40_000_000;
 // RF-INC-02: lo que el vecino ve de una incidencia suya; las rutas, los cambios y el estado del contenedor son datos de gestión del administrador
 const DATOS_INCIDENCIA_VECINO = ['id', 'motivo', 'estado', 'descripcion', 'fecha', 'fechaResolucion', 'minutos', 'tieneFoto', 'idContenedor', 'tipoResiduo', 'latitud', 'longitud'];
+
+// RF-INC-01: servicio de direcciones de la IDE Uruguay (público, sin clave y en versión beta), que entiende "calle esquina calle"
+const URL_DIRECCIONES = 'https://direcciones.ide.uy/api/v0/geocode/BusquedaDireccion';
+// segundos que se espera al servicio, que con algunas calles no responde; sin él, el contenedor se elige en el mapa o por su ID
+const ESPERA_DIRECCIONES = 8;
 
 // RF-INC-02, RF-INC-04: el vecino solo ve sus propias incidencias, con el resumen del sistema
 function listarIncidenciasPropias(PDO $bd, int $idUsuario): array
@@ -30,6 +36,39 @@ function obtenerIncidenciaPropia(PDO $bd, int $idUsuario, int $idIncidencia): ar
     }
     $datos = array_intersect_key($incidencia, array_flip(DATOS_INCIDENCIA_VECINO));
     return $incidencia['estadoContenedor'] === 'Eliminado' ? [...$datos, 'latitud' => null, 'longitud' => null] : $datos;
+}
+
+// RF-INC-01: ubicación de una esquina de Montevideo, para elegir el contenedor más cercano a ella
+function buscarEsquina(string $calle, string $esquina): array
+{
+    if ($calle === '' || $esquina === '' || mb_strlen($calle) > 100 || mb_strlen($esquina) > 100) {
+        responderJson(['success' => false, 'message' => 'Escribí la calle y la esquina, de hasta 100 caracteres cada una.'], 400);
+    }
+    // con la misma calle dos veces, el servicio devuelve todas sus esquinas
+    if (mb_strtolower($calle) === mb_strtolower($esquina)) {
+        responderJson(['success' => false, 'message' => 'La calle y la esquina tienen que ser dos calles distintas.'], 400);
+    }
+
+    $consulta = curl_init(URL_DIRECCIONES . '?' . http_build_query(['calle' => "$calle esquina $esquina", 'departamento' => 'montevideo']));
+    curl_setopt_array($consulta, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => ESPERA_DIRECCIONES]);
+    $respuesta = curl_exec($consulta);
+    $resultados = $respuesta !== false && curl_getinfo($consulta, CURLINFO_HTTP_CODE) === 200 ? json_decode($respuesta, true) : null;
+    if (!is_array($resultados)) {
+        error_log('El servicio de direcciones no respondió: ' . curl_error($consulta));
+        responderJson([
+            'success' => false,
+            'message' => 'El servicio de direcciones no respondió. Probá escribir las calles de otra forma (por ejemplo, sin "avenida"), o elegí el contenedor en el mapa o por su ID.',
+        ], 503);
+    }
+
+    // dos calles que no se cruzan dan una lista vacía; en una avenida de doble vía pueden llegar varios puntos de la misma esquina, y alcanza con el primero
+    $punto = $resultados[0] ?? [];
+    $latitud = $punto['puntoY'] ?? false;
+    $longitud = $punto['puntoX'] ?? false;
+    if (($punto['error'] ?? '') !== '' || !esUbicacionEnMontevideo($latitud, $longitud)) {
+        responderJson(['success' => false, 'message' => 'No encontramos esa esquina en Montevideo. Revisá cómo escribiste las calles.'], 404);
+    }
+    return ['latitud' => (float) $latitud, 'longitud' => (float) $longitud];
 }
 
 // RF-INC-01: la foto que subió el vecino, derecha y con LADO_MAX_FOTO píxeles por lado como mucho, o null si no subió ninguna; responde 400 si no sirve
