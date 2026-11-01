@@ -185,9 +185,16 @@ class Usuario
         $bd->prepare('UPDATE usuario SET fecha_ultimo_acceso = NOW() WHERE id_usuario = ?')->execute([$id]);
     }
 
+    // RF-USR-04: el carné vencido solo cuenta para quien hoy es empleado (cuadrillero u operario); RF-USR-05: quien perdió el rol conserva
+    // su carné guardado, pero sigue entrando como vecino aunque haya vencido
     public static function carneVencido(PDO $bd, int $id): bool
     {
-        $consulta = $bd->prepare('SELECT vencimiento_carne_salud < CURDATE() AS vencido FROM empleado WHERE id_usuario = ?');
+        $consulta = $bd->prepare(
+            'SELECT e.vencimiento_carne_salud < CURDATE() AS vencido FROM empleado e
+             WHERE e.id_usuario = ?
+               AND (EXISTS (SELECT 1 FROM cuadrillero c WHERE c.id_usuario = e.id_usuario AND c.fecha_baja IS NULL)
+                    OR EXISTS (SELECT 1 FROM operario o WHERE o.id_usuario = e.id_usuario AND o.fecha_baja IS NULL))'
+        );
         $consulta->execute([$id]);
         $fila = $consulta->fetch();
         return $fila && (bool) $fila['vencido'];
