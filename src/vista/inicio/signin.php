@@ -3,7 +3,7 @@
 
 <?php
 $titulo = 'Iniciar sesión';
-$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'inicio/signin.css', 'assets/styles/pie.css'];
+$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'assets/styles/inicio.css', 'assets/styles/pie.css'];
 require __DIR__ . '/../templates/cabecera.php';
 ?>
 

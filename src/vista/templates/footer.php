@@ -37,7 +37,7 @@
 
     <div class="grum-footer-bottom">
       <span>© 2026 Neologix</span>
-      <a href="#">Política de privacidad</a>
+      <a href="<?= $raiz ?>inicio/privacidad.php">Política de privacidad</a>
       <span>GRUM v1.0</span>
     </div>
   </div>

@@ -11,6 +11,8 @@ require_once __DIR__ . '/raiz.php';
   <link rel="icon" href="<?= $raiz ?>assets/images/favicons/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="<?= $raiz ?>assets/images/favicons/logo-256x256.png" />
   <link rel="apple-touch-icon" href="<?= $raiz ?>assets/images/favicons/apple-touch-icon.png" />
+  <?php // los tokens van primero y en todas las páginas, así cualquier hoja de estilos puede usarlos ?>
+  <link rel="stylesheet" href="<?= $raiz ?>assets/styles/root.css" />
   <?php foreach ($estilos ?? [] as $estilo): ?>
     <link rel="stylesheet" href="<?= str_starts_with($estilo, 'https://') ? $estilo : $raiz . $estilo ?>" />
   <?php endforeach; ?>
