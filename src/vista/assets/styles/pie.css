@@ -96,6 +96,8 @@
   padding: 0.35rem 0;
   font-size: 0.9rem;
   color: rgba(220, 215, 201, 0.85);
+  /* el correo es una sola palabra larga: en pantallas angostas pasa al renglón siguiente en vez de ensanchar la página */
+  overflow-wrap: anywhere;
 }
 
 .grum-footer-col a:hover,

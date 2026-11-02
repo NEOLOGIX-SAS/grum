@@ -76,8 +76,10 @@ body {
   padding: var(--space-3);
 }
 
+/* "Registrate" es una sola palabra y no se corta: en pantallas muy angostas la letra se achica para que entre */
 .layout-registro .form-title {
   margin-bottom: var(--space-1);
+  font-size: min(50px, 13vw);
 }
 
 /* panel izquierdo */
@@ -339,27 +341,25 @@ body {
     flex-direction: column;
   }
 
-  /* en móvil queda arriba de la tarjeta para no tapar la marca */
+  /* en móvil queda arriba de la tarjeta, en su propio renglón */
   .back-link {
     position: static;
     align-self: flex-start;
     margin: 0.75rem 1rem;
   }
 
-  /* sin límite de ancho, así la tarjeta del registro también ocupa toda la pantalla */
+  /* sin límite de ancho, así la tarjeta del registro también ocupa toda la pantalla; sin sombra, porque caería sobre la franja de "Volver al inicio" */
   .layout {
     grid-template-columns: 1fr;
     max-width: none;
     border-radius: 0;
+    box-shadow: none;
     min-height: 100vh;
   }
 
+  /* en el celular el formulario ocupa toda la tarjeta, sin el panel de la foto */
   .left-panel {
-    min-height: 200px;
-  }
-
-  .left-content {
-    padding: var(--space-3);
+    display: none;
   }
 
   .right-panel {
