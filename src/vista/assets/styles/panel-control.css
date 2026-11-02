@@ -491,25 +491,6 @@ body.panel-gestion .dash-nav-item {
   .mapa-carga { animation-duration: 2.4s; }
 }
 
-/* casilla con su texto al lado, con el alto de un campo para quedar alineada con los de su fila */
-.field .campo-casilla {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 44px;
-  margin: 0;
-  color: var(--pine);
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-
-.campo-casilla input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--leaf);
-  cursor: pointer;
-}
-
 /* grupo de casillas con un título como el de los campos, por ejemplo los tipos de residuo de una instalación */
 .campo-grupo {
   min-width: 0;

@@ -1,113 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
-/* tokens: los tonos del modo claro; el modo oscuro los redefine en body.dark-mode */
-:root {
-  --pine: #2c3930;
-  --pine-soft: #3a4a3e;
-  --cream: #dcd7c9;
-  --paper: #f4f2ec;
-  --leaf: #4e9a2a;
-  --leaf-deep: #386f1d;
-  --leaf-light: #a8df65;
-  --moss: #5a6b60;
-  --line: rgba(44, 57, 48, 0.16);
-  --line-on-dark: rgba(220, 215, 201, 0.18);
-  /* fondo del botón principal al pasar el mouse */
-  --pine-intenso: #1e2922;
-  /* texto sobre el verde de acento (botón verde, opción activa del menú, filtro marcado) */
-  --sobre-acento: #fff;
-  /* campos de formulario: fondo, borde, sombra del foco y fondo bloqueado */
-  --campo: #fff;
-  --campo-borde: rgba(44, 57, 48, 0.25);
-  --campo-foco: rgba(44, 57, 48, 0.12);
-  --campo-bloqueado: rgba(44, 57, 48, 0.06);
-  --switch-apagado: rgba(44, 57, 48, 0.2);
-  /* rojo de las acciones de peligro y los avisos */
-  --peligro: #c0392b;
-  /* chips de estado: fondo del neutro y texto del ámbar y del rojo */
-  --chip-neutro: rgba(44, 57, 48, 0.08);
-  --chip-ambar-texto: #8a5a10;
-  --chip-rojo-texto: #a93226;
-  /* mapas: color de cada tipo de residuo (RF-MAP-01) y de la instalación que recibe más de uno (RF-MAP-03) */
-  --residuo-organico: #8a5a2b;
-  --residuo-reciclable: #2f6fd6;
-  --residuo-mezclado: #5f6b63;
-  --residuo-varios: #7b3fa0;
-  /* recorrido y zona que se están dibujando en el mapa del formulario de una ruta */
-  --mapa-borrador: #2c3930;
-  /* punto de un contenedor en los mapas: su borde, el centro del que ya está en otra ruta y el borde del que es parada de la ruta que se arma o el que elige el vecino al reportar */
-  --contenedor-borde: #fff;
-  --contenedor-otra-ruta: #fff;
-  --contenedor-parada: #ffd400;
-  /* gráficos de reportes y motivos de incidencia en el mapa: colores en orden fijo, que se distinguen también con daltonismo (RF-REP-02, RF-MAP-02) */
-  --grafico-1: #2a78d6;
-  --grafico-2: #eb6834;
-  --grafico-3: #1baf7a;
-  --grafico-4: #eda100;
-  --grafico-5: #e87ba4;
-
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2.5rem;
-  --space-5: 4rem;
-  --space-6: 6rem;
-  --space-7: 9rem;
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 26px;
-  --shadow-card: 0 4px 24px rgba(44, 57, 48, 0.08);
-  --shadow-pop: 0 12px 32px rgba(44, 57, 48, 0.18);
-
-  --container: 1160px;
-}
-
-/* modo oscuro: los mismos tokens que :root, con sus tonos oscuros; se aplica con la clase dark-mode del body, que alterna el botón del encabezado */
-body.dark-mode {
-  /* fondos: la página y los campos, las tarjetas y el encabezado */
-  --cream: #121614;
-  --paper: #1a201c;
-  /* textos: el principal y el secundario */
-  --pine: #e4e1d7;
-  --moss: #a3b0a7;
-  --line: rgba(228, 225, 215, 0.12);
-  /* acentos */
-  --leaf: #5cbf3a;
-  --leaf-deep: #8fd46c;
-  --pine-intenso: #ffffff;
-  --sobre-acento: #121614;
-  /* campos de formulario */
-  --campo: #121614;
-  --campo-borde: rgba(228, 225, 215, 0.2);
-  --campo-foco: rgba(228, 225, 215, 0.12);
-  --campo-bloqueado: rgba(228, 225, 215, 0.04);
-  --switch-apagado: rgba(228, 225, 215, 0.22);
-  /* rojo y chips */
-  --peligro: #e8857a;
-  --chip-neutro: rgba(228, 225, 215, 0.08);
-  --chip-ambar-texto: #e0b25a;
-  --chip-rojo-texto: #e8857a;
-  /* series de los gráficos, con tonos para el fondo oscuro */
-  --grafico-1: #3987e5;
-  --grafico-2: #d95926;
-  --grafico-3: #199e70;
-  --grafico-4: #c98500;
-  --grafico-5: #d55181;
-  /* sombras: sobre el fondo oscuro, negras */
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
-
-  /* los controles propios del navegador (scroll, desplegables, calendario) también se ven oscuros */
-  color-scheme: dark;
-  background-color: var(--cream);
-  color: var(--pine);
-}
-
 /* reset / base */
 * {
   box-sizing: border-box;
@@ -291,6 +183,31 @@ button {
 .field textarea:focus {
   border-color: var(--pine);
   box-shadow: 0 0 0 3px var(--campo-foco);
+}
+
+/* casilla con su texto al lado, con el alto de un campo para quedar alineada con los de su fila; si el texto no entra, crece */
+.field .campo-casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  color: var(--pine);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.campo-casilla input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--leaf);
+  cursor: pointer;
+}
+
+.campo-casilla a {
+  color: var(--leaf-deep);
+  text-decoration: underline;
 }
 
 /* selector de archivos: el borde punteado avisa que también se puede soltar el archivo encima, y su botón tiene el aspecto de .btn-ghost */
