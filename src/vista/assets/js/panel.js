@@ -131,6 +131,26 @@ function formatearTiempoIncidencia(i) {
 // chip del estado de una incidencia, en las tablas del administrador y del vecino
 const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
 
+// chip del estado de una ruta, en las tablas y consultas del administrador y del cuadrillero
+const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
+
+// RF-RUT-03, RF-INS-03: avisos de una ruta programada que pasó su hora sin iniciarse o que tiene un destino que no está activo
+function listarAvisosRuta(r) {
+  const avisos = [];
+  if (r.atrasada) avisos.push('Programación atrasada: la ruta no se inició a su hora');
+  if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
+  return avisos;
+}
+
+// RF-RUT-03, RF-INS-03: celda del estado de una ruta en una tabla; con avisos, lleva un "!" que los muestra al pasar el mouse, uno por línea
+function generarCeldaEstadoRuta(r) {
+  const avisos = listarAvisosRuta(r);
+  const chipEstado = `<span class="status-chip status-chip-${CHIP_ESTADO_RUTA[r.estado]}">${r.estado}</span>`;
+  if (!avisos.length) return chipEstado;
+  const texto = avisos.join('\n');
+  return `${chipEstado} <span class="status-chip status-chip-baja" title="${texto}" aria-label="${texto}">!</span>`;
+}
+
 // tarjeta de .stats-grid con su etiqueta y su valor; la destacada lleva el valor en verde
 const generarTarjetaEstadistica = (tarjeta) => `
   <div class="stat-card">

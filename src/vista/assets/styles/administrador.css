@@ -290,23 +290,3 @@
   height: auto;
   min-height: 20rem;
 }
-
-/* RF-REP-01: advertencias del dashboard, agrupadas por tema bajo su título y una por renglón */
-.avisos-dashboard h3 {
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: 1rem;
-}
-
-.avisos-dashboard h3:first-child { margin-top: 0; }
-
-.lista-avisos li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.92rem;
-}
-
-.lista-avisos li:last-child { border-bottom: none; }

@@ -12,7 +12,6 @@ const CHIP_ESTADO_CAMION = {
   'Dado de baja': 'baja',
 };
 const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
-const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
 
 // RF-CON-05: el contenedor eliminado ya no se consulta, así que su ID queda sin enlace
 const generarEnlaceContenedor = (id, estado) =>
@@ -192,14 +191,6 @@ async function trazarRecorrido(puntos) {
   }
   trazados.set(clave, resultado);
   return resultado;
-}
-
-// RF-RUT-03, RF-INS-03: avisos de una ruta programada que pasó su hora sin iniciarse o que tiene un destino que no está activo
-function listarAvisosRuta(r) {
-  const avisos = [];
-  if (r.atrasada) avisos.push('Programación atrasada: la ruta no se inició a su hora');
-  if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
-  return avisos;
 }
 
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
