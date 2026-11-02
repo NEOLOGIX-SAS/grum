@@ -16,25 +16,27 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
   <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>
 
   <form class="card-form" id="formIncidencia">
-    <div class="field">
-      <label for="incMotivo">Motivo</label>
-      <select id="incMotivo" name="motivo" required>
-        <option value="" disabled selected>Elegí una opción</option>
-        <?php foreach (Incidencia::MOTIVOS as $motivo): ?>
-          <option value="<?= $motivo ?>"><?= $motivo ?></option>
-        <?php endforeach; ?>
-      </select>
-    </div>
-
-    <!-- RF-INC-01: el contenedor se ubica en el mapa, por su ID o por calle y esquina; cada parte de abajo se muestra con las formas de su data-modo -->
-    <fieldset class="field campo-grupo">
-      <legend>Ubicar el contenedor por</legend>
-      <div class="filtro-tabla">
-        <label><input type="radio" name="modoUbicacion" value="mapa" checked />Mapa interactivo</label>
-        <label><input type="radio" name="modoUbicacion" value="id" />ID</label>
-        <label><input type="radio" name="modoUbicacion" value="esquina" />Calle y esquina</label>
+    <div class="fila-motivo">
+      <div class="field">
+        <label for="incMotivo">Motivo</label>
+        <select id="incMotivo" name="motivo" required>
+          <option value="" disabled selected>Elegí una opción</option>
+          <?php foreach (Incidencia::MOTIVOS as $motivo): ?>
+            <option value="<?= $motivo ?>"><?= $motivo ?></option>
+          <?php endforeach; ?>
+        </select>
       </div>
-    </fieldset>
+
+      <!-- RF-INC-01: el contenedor se ubica en el mapa, por su ID o por calle y esquina; cada parte de abajo se muestra con las formas de su data-modo -->
+      <fieldset class="field campo-grupo">
+        <legend>Ubicar el contenedor por</legend>
+        <div class="filtro-tabla">
+          <label><input type="radio" name="modoUbicacion" value="mapa" checked />Mapa interactivo</label>
+          <label><input type="radio" name="modoUbicacion" value="id" />ID</label>
+          <label><input type="radio" name="modoUbicacion" value="esquina" />Calle y esquina</label>
+        </div>
+      </fieldset>
+    </div>
 
     <!-- el ID es el dato que se envía, también cuando el contenedor se elige en el mapa o por la esquina -->
     <div class="field" data-modo="id" hidden>

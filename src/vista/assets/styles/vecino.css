@@ -40,3 +40,21 @@ body.dark-mode {
 }
 
 .dash-separador { border-top-color: var(--lateral-linea); }
+
+/* el motivo y la forma de ubicar el contenedor en una fila: las píldoras ocupan lo que miden y el motivo se estira en el resto; si no entran, las píldoras bajan */
+.fila-motivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 var(--space-2);
+}
+
+.fila-motivo > .field { flex: 1 1 12rem; }
+
+.fila-motivo > .campo-grupo { flex: 0 1 auto; }
+
+/* las píldoras, centradas a la altura del motivo */
+.fila-motivo .filtro-tabla {
+  min-height: 44px;
+  align-items: center;
+}
