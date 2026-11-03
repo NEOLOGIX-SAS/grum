@@ -66,6 +66,17 @@ function mostrarUbicacionFija(idMapa, fila, crearMarca) {
 
 const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
 
+// la instalación se marca con su sigla y el color de sus residuos (generarMarcaInstalacion); tiposResiduo es una lista
+const mostrarUbicacionInstalacion = (idMapa, i) =>
+  mostrarUbicacionFija(idMapa, i, (posicion) =>
+    L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
+  );
+
+// un punto en Google Maps: se completa con "latitud,longitud"
+const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
+
+const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
+
 // pedidos de datos que cada mapa sigue esperando, con su indicador de carga
 const cargasMapa = new WeakMap();
 
@@ -221,13 +232,14 @@ document.addEventListener('mouseover', (evento) => {
   else celda.removeAttribute('title');
 });
 
-// valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato
+// valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato. El número puede
+// tener puntos de miles y coma decimal, como "120.000 kg" o "8,75 km"
 function obtenerValorOrden(celda) {
   const texto = celda.textContent.trim();
   if (texto === '' || texto === '—' || texto === 'Sin datos') return null;
   const fecha = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
   if (fecha) return new Date(fecha[3], fecha[2] - 1, fecha[1], fecha[4] ?? 0, fecha[5] ?? 0).getTime();
-  if (/^-?\d/.test(texto)) return parseFloat(texto);
+  if (/^-?\d/.test(texto)) return parseFloat(texto.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
   return texto;
 }
 

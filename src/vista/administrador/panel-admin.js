@@ -49,9 +49,6 @@ const CONFIRMACIONES_BAJA_USUARIO = {
 
 const confirmarBajaUsuario = (accion, u) => confirmar(CONFIRMACIONES_BAJA_USUARIO[accion], CONFIRMACIONES_BAJA_USUARIO[accion].mensaje(u));
 
-// un punto en Google Maps: se completa con "latitud,longitud"
-const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
-
 // mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo; crearMarca arma
 // la marca de la ubicación (por defecto, el pin de Leaflet); devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita), centrar el mapa y redibujar la marca
 function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion)) {
@@ -117,13 +114,6 @@ function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion))
     },
   };
 }
-
-const mostrarUbicacionInstalacion = (idMapa, i) =>
-  mostrarUbicacionFija(idMapa, i, (posicion) =>
-    L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
-  );
-
-const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
 
 // RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
 const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja' , estable: 'resuelto'};

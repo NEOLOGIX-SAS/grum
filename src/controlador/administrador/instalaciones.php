@@ -261,12 +261,3 @@ function actualizarMaquinaria(PDO $bd, int $idOperario, array $cantidades): arra
     }
     return Instalacion::maquinaria($bd, (int) $instalacion['id']);
 }
-
-const CAMPOS_CUADRILLERO = ['id', 'nombre', 'latitud', 'longitud', 'tiposResiduo', 'capacidadTotal', 'capacidadOcupada', 'tolerancia'];
-
-// RF-INS-02: el cuadrillero consulta ubicación, tipos de residuo, capacidades y tolerancia
-function listarInstalacionesCuadrillero(PDO $bd, int $idCuadrillero): array
-{
-    exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    return array_map(fn($i) => array_intersect_key($i, array_flip(CAMPOS_CUADRILLERO)), Instalacion::buscar($bd, []));
-}
