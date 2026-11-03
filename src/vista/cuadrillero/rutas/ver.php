@@ -5,8 +5,6 @@ $perfil = 'cuadrillero';
 require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
 $titulo = $idRuta ? 'Ruta #' . Ruta::codigo($idRuta) : 'Ruta';
 $estilos = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
-// el cuadrillero llega a sus rutas desde el dashboard
-$menuActivo = 'dashboard';
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-RUT-02, RF-RUT-03, RF-RUT-04, RF-MAP-04: consulta de una ruta asignada; el coordinador la inicia y libera su camión al terminar -->
@@ -14,7 +12,7 @@ require __DIR__ . '/../../templates/panel.php';
   <div class="bloque-titulo">
     <h2>Datos de la ruta</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
-      <a href="../dashboard/index.php" class="btn btn-ghost">Volver al dashboard</a>
+      <a href="index.php" class="btn btn-ghost">Volver a mis rutas</a>
     </div>
   </div>
   <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>

@@ -63,14 +63,23 @@ function obtenerRutasCuadrillero(PDO $bd, int $idCuadrillero, ?int $idRuta = nul
     }, Ruta::deCuadrillero($bd, $idCuadrillero, $idRuta));
 }
 
-// RF-RUT-02, RF-RUT-03, RF-MAP-04: el cuadrillero consulta todas sus rutas con sus datos necesarios y opcionales
+// las tablas y los avisos no necesitan las paradas ni toda la cuadrilla: alcanza con el nombre del coordinador
+function resumirRutaCuadrillero(array $r): array
+{
+    return [
+        'id' => $r['id'], 'codigo' => $r['codigo'], 'tipo' => $r['tipo'], 'tipoResiduo' => $r['tipoResiduo'],
+        'estado' => $r['estado'], 'atrasada' => $r['atrasada'], 'proximoInicio' => $r['proximoInicio'], 'dias' => $r['dias'],
+        'matricula' => $r['matricula'], 'instalacion' => $r['instalacion'], 'estadoInstalacion' => $r['estadoInstalacion'],
+        'esCoordinador' => $r['esCoordinador'],
+        'coordinador' => array_values(array_filter($r['cuadrilleros'], fn($c) => $c['esCoordinador']))[0]['nombre'] ?? null,
+    ];
+}
+
+// RF-RUT-02, RF-RUT-03: el cuadrillero consulta todas sus rutas, incluidas las que tienen frecuencia y las canceladas; las paradas están en el detalle
 function listarRutasCuadrillero(PDO $bd, int $idCuadrillero): array
 {
     exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    return array_map(function ($ruta) {
-        unset($ruta['proximoCrudo']);
-        return $ruta;
-    }, obtenerRutasCuadrillero($bd, $idCuadrillero));
+    return array_map('resumirRutaCuadrillero', obtenerRutasCuadrillero($bd, $idCuadrillero));
 }
 
 // RF-RUT-03: el coordinador inicia la ruta desde su perfil
@@ -134,24 +143,15 @@ function obtenerDashboardCuadrillero(PDO $bd, int $idCuadrillero): array
     $porLiberar = array_filter($rutas, fn($r) => $r['puedeLiberarCamion']);
     $destinoNoActivo = array_filter($activas, fn($r) => $r['estado'] === 'Programada' && $r['estadoInstalacion'] !== 'Activa');
 
-    // la tabla y los avisos no necesitan las paradas ni toda la cuadrilla: alcanza con el nombre del coordinador
-    $resumir = fn($r) => [
-        'id' => $r['id'], 'codigo' => $r['codigo'], 'tipo' => $r['tipo'], 'tipoResiduo' => $r['tipoResiduo'],
-        'estado' => $r['estado'], 'atrasada' => $r['atrasada'], 'proximoInicio' => $r['proximoInicio'],
-        'matricula' => $r['matricula'], 'instalacion' => $r['instalacion'], 'estadoInstalacion' => $r['estadoInstalacion'],
-        'esCoordinador' => $r['esCoordinador'],
-        'coordinador' => array_values(array_filter($r['cuadrilleros'], fn($c) => $c['esCoordinador']))[0]['nombre'] ?? null,
-    ];
-
     return [
-        'rutasHoy' => array_map($resumir, array_values($deHoy)),
+        'rutasHoy' => array_map('resumirRutaCuadrillero', array_values($deHoy)),
         'rutaEnCurso' => $enCurso['codigo'] ?? null,
         'rutasActivas' => count($activas),
         // RF-RUT-03: las incidencias de sus rutas de resolución programadas o en curso que todavía no se resolvieron
         'incidenciasPorResolver' => count(array_filter($activas, fn($r) => in_array($r['estadoIncidencia'], ['Abierta', 'En curso'], true))),
         'avisos' => [
-            'camionesPorLiberar' => array_map($resumir, array_values($porLiberar)),
-            'destinosNoActivos' => array_map($resumir, array_values($destinoNoActivo)),
+            'camionesPorLiberar' => array_map('resumirRutaCuadrillero', array_values($porLiberar)),
+            'destinosNoActivos' => array_map('resumirRutaCuadrillero', array_values($destinoNoActivo)),
         ],
     ];
 }
