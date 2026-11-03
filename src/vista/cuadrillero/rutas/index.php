@@ -14,10 +14,10 @@ require __DIR__ . '/../../templates/panel.php';
       'id' => 'tablaRutas',
       'ordenInicial' => 'Próxima salida',
       'columnas' => [
-        'ID' => 8,
+        'ID' => 9,
         'Tipo' => 14,
         'Residuo' => 9,
-        'Estado' => 13,
+        'Estado' => 12,
         'Próxima salida' => 13,
         'Frecuencia' => 13,
         'Camión' => 8,
