@@ -76,6 +76,11 @@ const OPCIONES_MENU = [
       'icono' => '<rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" />'
         . '<rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" />',
     ],
+    'incidencias' => [
+      'etiqueta' => 'Incidencias',
+      'ruta' => 'cuadrillero/incidencias/index.php',
+      'icono' => '<path d="M12 3 2 21h20L12 3Z" /><path d="M12 10v4M12 17h.01" />',
+    ],
   ],
   'vecino' => [
     'incidencias' => [
