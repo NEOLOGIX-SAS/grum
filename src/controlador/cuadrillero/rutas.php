@@ -155,3 +155,30 @@ function obtenerDashboardCuadrillero(PDO $bd, int $idCuadrillero): array
         ],
     ];
 }
+
+// RF-RUT-02: el cuadrillero consulta los datos necesarios y opcionales de la ruta, más su estado, que necesita para iniciarla; quedan afuera
+// los datos que registra el sistema (creación, finalización, modificación y cancelación)
+const CAMPOS_DETALLE_CUADRILLERO = [
+    'id', 'codigo', 'tipo', 'tipoResiduo', 'estado', 'atrasada', 'fechaInicio', 'proximoInicio', 'dias', 'matricula', 'estadoCamion',
+    'instalacion', 'tipoInstalacion', 'estadoInstalacion', 'latitud', 'longitud', 'residuosDestino',
+    'idIncidencia', 'motivoIncidencia', 'estadoIncidencia', 'descripcionIncidencia', 'cuadrilla', 'paradas',
+];
+
+// RF-RUT-02, RF-RUT-03, RF-MAP-04: una ruta asignada al cuadrillero, con lo que puede hacer en ella; RF-CON-02: de cada parada ve el ID,
+// la ubicación y la última recogida
+function obtenerDetalleRutaCuadrillero(PDO $bd, int $idCuadrillero, int $idRuta): array
+{
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    $asignada = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
+    $ruta = $asignada ? Ruta::detalle($bd, $idRuta) : null;
+    if (!$ruta) {
+        responderJson(['success' => false, 'message' => 'No tenés asignada esa ruta.'], 404);
+    }
+    return [
+        ...array_intersect_key($ruta, array_flip(CAMPOS_DETALLE_CUADRILLERO)),
+        'paradas' => array_map(fn($p) => array_diff_key($p, ['estado' => true]), $ruta['paradas']),
+        'esCoordinador' => $asignada['esCoordinador'],
+        'bloqueoInicio' => $asignada['bloqueoInicio'],
+        'puedeLiberarCamion' => $asignada['puedeLiberarCamion'],
+    ];
+}

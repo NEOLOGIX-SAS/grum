@@ -7,7 +7,7 @@ require_once __DIR__ . '/../incidencias.php';
 $idUsuario = requerirSesion('vecino');
 $accion = $_GET['accion'] ?? '';
 
-// acciones del administrador y del cuadrillero
+// acciones del administrador; la foto también la piden el vecino y el cuadrillero, que tienen sus acciones en sus propias api
 // la tabla de incidencias, y el historial de un contenedor con ?contenedor=ID, piden de a tramos
 if ($accion === 'listar') {
     exigirMetodo('GET');
@@ -34,16 +34,6 @@ if ($accion === 'cancelar') {
     exigirMetodo('POST');
     $datos = json_decode(file_get_contents('php://input'), true) ?? [];
     cancelarIncidencia($bd, $idUsuario, (int) ($datos['idIncidencia'] ?? 0));
-    responderJson(['success' => true]);
-}
-if ($accion === 'asignadas') {
-    exigirMetodo('GET');
-    responderJson(['success' => true, 'data' => listarIncidenciasAsignadas($bd, $idUsuario)]);
-}
-if ($accion === 'resolver') {
-    exigirMetodo('POST');
-    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-    resolverIncidencia($bd, $idUsuario, (int) ($datos['idIncidencia'] ?? 0));
     responderJson(['success' => true]);
 }
 
