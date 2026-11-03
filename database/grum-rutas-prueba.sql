@@ -129,6 +129,9 @@ INSERT INTO ruta (id_ruta, tipo, tipo_residuo, fecha_hora_inicio, fecha_creacion
   (15, 'Recolección', 'Orgánico', TIMESTAMP(CURDATE() - INTERVAL 30 DAY, '06:00:00'), TIMESTAMP(CURDATE() - INTERVAL 32 DAY, '16:00:00'), FALSE, TIMESTAMP(CURDATE() - INTERVAL 30 DAY, '13:00:00'), 'SIM0106', 1, NULL,
     (SELECT id_usuario FROM usuario WHERE email = 'lviera@grum.uy'), TIMESTAMP(CURDATE() - INTERVAL 30 DAY, '13:00:00'), (SELECT id_usuario FROM usuario WHERE email = 'lviera@grum.uy'));
 
+-- las rutas que se cargan en curso arrancaron a su hora de inicio y van por la primera parada
+UPDATE ruta SET ultimo_inicio = fecha_hora_inicio, parada_actual = 1 WHERE iniciada;
+
 INSERT INTO ruta_dia (id_ruta, dia_semana) VALUES
   (3, 'Lunes'), (3, 'Miércoles'), (3, 'Viernes'),
   (5, 'Lunes'), (5, 'Martes'), (5, 'Miércoles'), (5, 'Jueves'), (5, 'Viernes'), (5, 'Sábado'), (5, 'Domingo'),
