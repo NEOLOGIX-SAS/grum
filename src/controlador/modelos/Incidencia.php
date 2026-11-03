@@ -15,10 +15,11 @@ class Incidencia
         TIMESTAMPDIFF(MINUTE, inc.fecha_hora_creacion, COALESCE(inc.fecha_hora_resolucion, NOW())))";
 
     // con la ubicación del contenedor para el mapa (RF-MAP-02)
-    private const SQL_BASE = "SELECT id_incidencia AS id, motivo, descripcion, inc.estado, id_contenedor AS idContenedor, latitud, longitud,
+    private const SQL_COLUMNAS = "SELECT id_incidencia AS id, motivo, descripcion, inc.estado, id_contenedor AS idContenedor, latitud, longitud,
             DATE_FORMAT(fecha_hora_creacion, '%d/%m/%Y %H:%i') AS fecha,
-            DATE_FORMAT(fecha_hora_resolucion, '%d/%m/%Y %H:%i') AS fechaResolucion, " . self::SQL_MINUTOS . " AS minutos
-         FROM incidencia inc JOIN contenedor USING (id_contenedor) ";
+            DATE_FORMAT(fecha_hora_resolucion, '%d/%m/%Y %H:%i') AS fechaResolucion, " . self::SQL_MINUTOS . " AS minutos";
+    private const SQL_TABLAS = ' FROM incidencia inc JOIN contenedor USING (id_contenedor) ';
+    private const SQL_BASE = self::SQL_COLUMNAS . self::SQL_TABLAS;
 
     // columnas por las que el administrador ordena la tabla (RF-INC-02); el estado va en su orden de avance y el motivo, alfabético
     public const ORDEN_LISTADO = [
@@ -269,16 +270,20 @@ class Incidencia
         return self::formatear($consulta->fetch());
     }
 
-    // RF-INC-02: el cuadrillero solo ve las incidencias de las rutas de resolución que tiene asignadas; la ruta cancelada ya no se la asigna
+    // RF-INC-02: el cuadrillero solo ve las incidencias de las rutas de resolución que tiene asignadas; la ruta cancelada ya no se la asigna.
+    // RF-RUT-03: cada una con su ruta asociada, la más nueva de las suyas si estuvo en más de una
     public static function deCuadrillero(PDO $bd, int $idCuadrillero): array
     {
         $consulta = $bd->prepare(
-            self::SQL_BASE . 'WHERE id_incidencia IN (SELECT r.id_incidencia FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
-                                                      WHERE rc.id_cuadrillero = ? AND r.fecha_cancelacion IS NULL)
-                              ORDER BY fecha_hora_creacion DESC, id_incidencia DESC'
+            self::SQL_COLUMNAS . ', mias.idRuta' . self::SQL_TABLAS .
+            'JOIN (SELECT r.id_incidencia AS idIncidencia, MAX(r.id_ruta) AS idRuta
+                   FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
+                   WHERE rc.id_cuadrillero = ? AND r.fecha_cancelacion IS NULL AND r.id_incidencia IS NOT NULL
+                   GROUP BY r.id_incidencia) mias ON mias.idIncidencia = inc.id_incidencia
+             ORDER BY fecha_hora_creacion DESC, id_incidencia DESC'
         );
         $consulta->execute([$idCuadrillero]);
-        return array_map([self::class, 'formatear'], $consulta->fetchAll());
+        return array_map(fn($fila) => [...self::formatear($fila), 'idRuta' => (int) $fila['idRuta']], $consulta->fetchAll());
     }
 
     // RF-INC-02: solo pasa a resuelta si está en curso y su ruta, de la que participa el cuadrillero, está iniciada
