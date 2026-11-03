@@ -499,7 +499,8 @@ const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) 
 
 const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
 
-// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta
+// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta. cortes tiene la posición de cada punto en la línea,
+// para partir el recorrido en una parada
 async function trazarRecorrido(puntos) {
   const clave = puntos.map((p) => p.join(',')).join(';');
   if (trazados.has(clave)) return trazados.get(clave);
@@ -507,6 +508,7 @@ async function trazarRecorrido(puntos) {
   let resultado;
   try {
     const linea = [];
+    const cortes = [0];
     let metros = 0;
     for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
       const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
@@ -517,15 +519,41 @@ async function trazarRecorrido(puntos) {
       clearTimeout(temporizador);
       const cuerpo = await respuesta.json();
       if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
-      linea.push(...cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]));
+      const lineaTramo = cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      // el trazado pasa, en orden, por la ubicación sobre la calle de cada punto (su waypoint); el primero ya es el último del tramo anterior
+      let desde = 0;
+      for (const { location: [lng, lat] } of cuerpo.waypoints.slice(1)) {
+        const posicion = lineaTramo.findIndex((p, j) => j >= desde && calcularDistancia(p, [lat, lng]) < 1);
+        if (posicion !== -1) desde = posicion;
+        cortes.push(linea.length + desde);
+      }
+      linea.push(...lineaTramo);
       metros += cuerpo.routes[0].distance;
     }
-    resultado = { linea, metros, porCalles: true };
+    resultado = { linea, cortes, metros, porCalles: true };
   } catch {
-    resultado = { linea: puntos, metros: calcularDistanciaRecta(puntos), porCalles: false };
+    resultado = { linea: puntos, cortes: puntos.map((_, i) => i), metros: calcularDistanciaRecta(puntos), porCalles: false };
   }
   trazados.set(clave, resultado);
   return resultado;
+}
+
+const formatearDistanciaRecorrido = ({ metros, porCalles }) => formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)');
+
+// RF-MAP-04: el recorrido de una ruta va en línea llena, con el color de la ruta
+const ESTILO_RECORRIDO = { weight: 5, opacity: 0.85, interactive: false };
+
+// RF-MAP-04: las paradas en orden de visita, con el color de la ruta, y la instalación de destino
+function agregarParadasRuta(mapa, r, color) {
+  r.paradas.forEach((p) =>
+    L.circleMarker(obtenerPosicion(p), { radius: 5, color, fillColor: color, fillOpacity: 1, weight: 1 })
+      .bindTooltip(`Parada ${p.orden} - contenedor #${p.id}`)
+      .addTo(mapa)
+  );
+  L.marker(obtenerPosicion(r), {
+    interactive: false,
+    icon: L.divIcon({ className: '', html: generarMarcaInstalacion({ tipo: r.tipoInstalacion, tiposResiduo: r.residuosDestino }), iconSize: [40, 40], iconAnchor: [20, 20] }),
+  }).addTo(mapa);
 }
 
 // días de la frecuencia; con los siete, "Todos los días"
@@ -546,19 +574,11 @@ async function mostrarRecorridoRuta(idMapa, idDistancia, r) {
   } else {
     mapa = L.map(idMapa, OPCIONES_MAPA_FIJO);
     agregarMapaBase(mapa);
-    r.paradas.forEach((p) =>
-      L.circleMarker(obtenerPosicion(p), { radius: 5, color, fillColor: color, fillOpacity: 1, weight: 1 })
-        .bindTooltip(`Parada ${p.orden} - contenedor #${p.id}`)
-        .addTo(mapa)
-    );
-    L.marker(obtenerPosicion(r), {
-      interactive: false,
-      icon: L.divIcon({ className: '', html: generarMarcaInstalacion({ tipo: r.tipoInstalacion, tiposResiduo: r.residuosDestino }), iconSize: [40, 40], iconAnchor: [20, 20] }),
-    }).addTo(mapa);
+    agregarParadasRuta(mapa, r, color);
     mapa.fitBounds(L.latLngBounds(puntos), { padding: [24, 24] });
   }
 
-  const { linea, metros, porCalles } = await mostrarCargaMapa(mapa, trazarRecorrido(puntos));
-  document.getElementById(idDistancia).textContent = formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)');
-  if (mapa) L.polyline(linea, { color, weight: 5, opacity: 0.85, interactive: false }).addTo(mapa);
+  const trazado = await mostrarCargaMapa(mapa, trazarRecorrido(puntos));
+  document.getElementById(idDistancia).textContent = formatearDistanciaRecorrido(trazado);
+  if (mapa) L.polyline(trazado.linea, { ...ESTILO_RECORRIDO, color }).addTo(mapa);
 }

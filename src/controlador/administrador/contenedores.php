@@ -121,34 +121,3 @@ function buscarContenedores(PDO $bd, int $idAdmin, array $filtros): array
     exigirRol($bd, $idAdmin, 'administrador');
     return Contenedor::buscar($bd, $filtros);
 }
-
-// RF-CON-02: el cuadrillero modifica la fecha de recogida de un contenedor de su ruta en curso
-function registrarRecogida(PDO $bd, int $idCuadrillero, array $datos): array
-{
-    exigirRol($bd, $idCuadrillero, 'cuadrillero');
-
-    $idContenedor = filter_var($datos['idContenedor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $datos['fecha'] ?? '');
-
-    if ($idContenedor === false) {
-        responderJson(['success' => false, 'message' => 'Indicá el ID del contenedor, que es un número.'], 400);
-    }
-    if (!$fecha || $fecha->format('Y-m-d\TH:i') !== $datos['fecha']) {
-        responderJson(['success' => false, 'message' => 'Indicá una fecha y hora de recogida válida.'], 400);
-    }
-    // la fecha se compara con el reloj de la base, que es el que registra el resto de las fechas
-    if ($fecha > new DateTime($bd->query('SELECT NOW()')->fetchColumn())) {
-        responderJson(['success' => false, 'message' => 'La fecha de recogida no puede ser futura.'], 400);
-    }
-    if (!Ruta::contenedorEnRutaIniciada($bd, $idCuadrillero, $idContenedor)) {
-        responderJson(['success' => false, 'message' => 'El contenedor no pertenece a ninguna de tus rutas en curso.'], 409);
-    }
-
-    try {
-        Contenedor::registrarRecogida($bd, $idContenedor, $fecha->format('Y-m-d H:i:00'), $idCuadrillero);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudo registrar la recogida.'], 500);
-    }
-    return ['idContenedor' => $idContenedor, 'ultimaRecogida' => $fecha->format('d/m/Y H:i')];
-}

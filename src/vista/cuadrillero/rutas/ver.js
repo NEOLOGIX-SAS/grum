@@ -32,6 +32,10 @@
   // una confirmación no puede tomarse como un "no"
   function generarBotones(r) {
     const botones = [];
+    // CU-09 paso 6: toda la cuadrilla registra las recogidas desde la página de la ruta en curso
+    if (r.estado === 'En curso') {
+      botones.push(`<a href="en-curso.php?id=${r.id}" class="btn btn-accent" data-accion="en-curso">Ir a la ruta en curso</a>`);
+    }
     if (r.esCoordinador && r.estado === 'Programada') {
       botones.push('<button type="button" class="btn btn-accent" data-accion="iniciar">Iniciar ruta</button>');
     }
@@ -94,7 +98,7 @@
 
     mostrarAvisoInicio(r);
     const acciones = elegir('accionesDetalle');
-    acciones.querySelectorAll('button').forEach((boton) => boton.remove());
+    acciones.querySelectorAll('[data-accion]').forEach((boton) => boton.remove());
     acciones.insertAdjacentHTML('afterbegin', generarBotones(r));
   }
 
@@ -110,16 +114,15 @@
     }
   }
 
-  // manda la acción y, si sale bien, lo avisa y actualiza la ruta
-  async function enviarAccion(accion, datos, exito, fallo) {
+  // manda la acción; devuelve si salió bien
+  async function enviarAccion(accion, datos, fallo) {
     try {
       await enviarJson(`${API_RUTAS}?accion=${accion}`, 'POST', datos);
+      return true;
     } catch (error) {
       alert(`${fallo}: ${error.message}`);
-      return;
+      return false;
     }
-    mostrarAvisoExito(exito);
-    actualizarRuta();
   }
 
   // CU-09: con los datos al momento, si algo impide iniciarla se avisa; si no, el coordinador confirma el inicio
@@ -134,7 +137,8 @@
       { titulo: 'Iniciar ruta', boton: 'Iniciar ruta', cancelar: 'Volver' },
       `La cuadrilla pasa a estar trabajando, el camión ${r.matricula} queda en circulación y ${r.instalacion} queda esperando su llegada.`
     );
-    if (confirmado) enviarAccion('iniciar', { idRuta: r.id }, `Ruta ${r.codigo} iniciada.`, 'No se pudo iniciar la ruta');
+    // al iniciar, la cuadrilla pasa a la página de la ruta en curso
+    if (confirmado && (await enviarAccion('iniciar', { idRuta: r.id }, 'No se pudo iniciar la ruta'))) location.href = `en-curso.php?id=${r.id}`;
   }
 
   // RF-RUT-04: el coordinador deja el camión "Disponible" cuando dejan de usarlo; resuelta es null si no hay incidencia en curso
@@ -146,7 +150,10 @@
       mensaje = `La incidencia #${r.idIncidencia} vuelve a "Abierta", para que un administrador planifique otra ruta, y el camión ${r.matricula} queda "Disponible".`;
     }
     const confirmado = await confirmar({ titulo: 'Liberar camión', boton: 'Liberar camión', cancelar: 'Volver' }, mensaje);
-    if (confirmado) enviarAccion('liberar-camion', { idRuta: r.id, resuelta }, `Camión ${r.matricula} liberado.`, 'No se pudo liberar el camión');
+    if (confirmado && (await enviarAccion('liberar-camion', { idRuta: r.id, resuelta }, 'No se pudo liberar el camión'))) {
+      mostrarAvisoExito(`Camión ${r.matricula} liberado.`);
+      actualizarRuta();
+    }
   }
 
   function mostrar(r) {

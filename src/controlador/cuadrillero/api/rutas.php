@@ -32,6 +32,12 @@ switch ($_GET['accion'] ?? '') {
         liberarCamion($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0), $datos['resuelta'] ?? null);
         responderJson(['success' => true]);
 
+    case 'recogida':
+        exigirMetodo('POST');
+        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+        registrarRecogida($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0), (int) ($datos['idContenedor'] ?? 0));
+        responderJson(['success' => true]);
+
     default:
         responderJson(['success' => false, 'message' => 'Acción no reconocida.'], 404);
 }

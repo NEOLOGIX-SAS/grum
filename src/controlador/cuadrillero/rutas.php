@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../modelos/Ruta.php';
+require_once __DIR__ . '/../modelos/Contenedor.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/estado-ruta.php';
 
@@ -165,7 +166,7 @@ const CAMPOS_DETALLE_CUADRILLERO = [
 ];
 
 // RF-RUT-02, RF-RUT-03, RF-MAP-04: una ruta asignada al cuadrillero, con lo que puede hacer en ella; RF-CON-02: de cada parada ve el ID,
-// la ubicación y la última recogida
+// la ubicación, la última recogida y, con la ruta en curso, la hora en que se recogió en esta salida
 function obtenerDetalleRutaCuadrillero(PDO $bd, int $idCuadrillero, int $idRuta): array
 {
     exigirRol($bd, $idCuadrillero, 'cuadrillero');
@@ -174,11 +175,28 @@ function obtenerDetalleRutaCuadrillero(PDO $bd, int $idCuadrillero, int $idRuta)
     if (!$ruta) {
         responderJson(['success' => false, 'message' => 'No tenés asignada esa ruta.'], 404);
     }
+    $recogidas = Ruta::recogidasSalida($bd, $idRuta);
     return [
         ...array_intersect_key($ruta, array_flip(CAMPOS_DETALLE_CUADRILLERO)),
-        'paradas' => array_map(fn($p) => array_diff_key($p, ['estado' => true]), $ruta['paradas']),
+        'paradas' => array_map(fn($p) => [...array_diff_key($p, ['estado' => true]), 'recogida' => $recogidas[$p['id']] ?? null], $ruta['paradas']),
         'esCoordinador' => $asignada['esCoordinador'],
         'bloqueoInicio' => $asignada['bloqueoInicio'],
         'puedeLiberarCamion' => $asignada['puedeLiberarCamion'],
     ];
+}
+
+// RF-CON-02, CU-09 paso 6: cualquier cuadrillero de la ruta en curso registra la recogida de una de sus paradas, con la hora de ahora
+function registrarRecogida(PDO $bd, int $idCuadrillero, int $idRuta, int $idContenedor): void
+{
+    exigirRol($bd, $idCuadrillero, 'cuadrillero');
+    $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
+    if (!$ruta || $ruta['estado'] !== 'En curso' || !in_array($idContenedor, array_column($ruta['contenedores'], 'id'), true)) {
+        responderJson(['success' => false, 'message' => 'El contenedor no es una parada de tu ruta en curso.'], 409);
+    }
+    try {
+        Contenedor::registrarRecogida($bd, $idContenedor, $idCuadrillero);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo registrar la recogida.'], 500);
+    }
 }

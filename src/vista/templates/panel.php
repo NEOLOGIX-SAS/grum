@@ -227,6 +227,8 @@ $diasCarne = in_array($usuarioPanel['rolGestion'], ['cuadrillero', 'operario'], 
         <script src="<?= $raiz ?>assets/js/panel.js"></script>
         <?php if ($perfil === 'administrador'): ?>
           <script src="<?= $raiz ?>administrador/panel-admin.js"></script>
+        <?php elseif ($perfil === 'cuadrillero'): ?>
+          <script src="<?= $raiz ?>cuadrillero/panel-cuadrillero.js"></script>
         <?php endif; ?>
 
         <div class="dash-panel">

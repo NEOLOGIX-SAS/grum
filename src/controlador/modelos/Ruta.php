@@ -629,18 +629,21 @@ class Ruta
         return null;
     }
 
-    // RF-CON-02: el contenedor es una parada de una ruta en curso de la que participa el cuadrillero
-    public static function contenedorEnRutaIniciada(PDO $bd, int $idCuadrillero, int $idContenedor): bool
+    // CU-09 paso 6: hora de recogida de las paradas ya recogidas en la salida en curso, por ID de contenedor. La salida empieza en la fecha de
+    // modificación que guarda iniciar(), porque mientras la ruta está en curso nada más la cambia
+    public static function recogidasSalida(PDO $bd, int $id): array
     {
         $consulta = $bd->prepare(
-            'SELECT 1 FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
-             LEFT JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia
-             WHERE rc.id_cuadrillero = ? AND r.iniciada
-               AND (inc.id_contenedor = ? OR EXISTS (SELECT 1 FROM ruta_contenedor rct WHERE rct.id_ruta = r.id_ruta AND rct.id_contenedor = ?))
-             LIMIT 1'
+            "SELECT c.id_contenedor, DATE_FORMAT(c.fecha_ultima_recogida, '%H:%i')
+             FROM ruta r JOIN ruta_contenedor rc ON rc.id_ruta = r.id_ruta JOIN contenedor c ON c.id_contenedor = rc.id_contenedor
+             WHERE r.id_ruta = ? AND r.iniciada AND c.fecha_ultima_recogida >= r.fecha_modificacion
+             UNION ALL
+             SELECT c.id_contenedor, DATE_FORMAT(c.fecha_ultima_recogida, '%H:%i')
+             FROM ruta r JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia JOIN contenedor c ON c.id_contenedor = inc.id_contenedor
+             WHERE r.id_ruta = ? AND r.iniciada AND c.fecha_ultima_recogida >= r.fecha_modificacion"
         );
-        $consulta->execute([$idCuadrillero, $idContenedor, $idContenedor]);
-        return (bool) $consulta->fetch();
+        $consulta->execute([$id, $id]);
+        return $consulta->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
     // RF-RUT-03: al iniciar, la cuadrilla pasa a trabajar, el camión a circular y la incidencia a estar en curso; la ruta cancelada no se inicia

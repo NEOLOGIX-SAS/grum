@@ -25,27 +25,14 @@
     // RF-INC-02: el cuadrillero solo la pasa a "Resuelta", mientras su ruta está en curso
     if (i.puedeResolver) {
       elegir('accionesDetalle').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-accent" id="btnResolver">Marcar como resuelta</button>');
-      elegir('btnResolver').addEventListener('click', () => resolverIncidencia(i));
-    }
-  }
-
-  async function resolverIncidencia(i) {
-    const confirmado = await confirmar(
-      { titulo: 'Marcar como resuelta', boton: 'Marcar como resuelta', cancelar: 'Volver' },
-      `La incidencia #${i.id} pasa a "Resuelta" con la fecha y hora de ahora. Después no se puede volver atrás.`
-    );
-    if (!confirmado) return;
-    try {
-      await enviarJson(`${API_INCIDENCIAS}?accion=resolver`, 'POST', { idIncidencia: i.id });
-    } catch (error) {
-      alert(`No se pudo marcar como resuelta: ${error.message}`);
-      return;
-    }
-    mostrarAvisoExito(`Incidencia #${i.id} resuelta.`);
-    try {
-      mostrarEstado(await llamarApi(URL_DETALLE));
-    } catch (error) {
-      elegir('detalleAviso').textContent = error.message;
+      elegir('btnResolver').addEventListener('click', async () => {
+        if (!(await resolverIncidencia(i.id))) return;
+        try {
+          mostrarEstado(await llamarApi(URL_DETALLE));
+        } catch (error) {
+          elegir('detalleAviso').textContent = error.message;
+        }
+      });
     }
   }
 

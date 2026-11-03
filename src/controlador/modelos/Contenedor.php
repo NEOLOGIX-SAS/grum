@@ -204,11 +204,11 @@ class Contenedor
         )->execute([$idAdmin, $id]);
     }
 
-    // RF-CON-02: el cuadrillero actualiza la fecha y hora de la última recogida
-    public static function registrarRecogida(PDO $bd, int $id, string $fecha, int $idUsuario): void
+    // RF-CON-02: el cuadrillero actualiza la fecha y hora de la última recogida con las de ahora
+    public static function registrarRecogida(PDO $bd, int $id, int $idUsuario): void
     {
         $bd->prepare(
-            'UPDATE contenedor SET fecha_ultima_recogida = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_contenedor = ?'
-        )->execute([$fecha, $idUsuario, $id]);
+            'UPDATE contenedor SET fecha_ultima_recogida = NOW(), fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_contenedor = ?'
+        )->execute([$idUsuario, $id]);
     }
 }
