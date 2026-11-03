@@ -1,17 +1,9 @@
 'use strict';
 
-// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación o una ruta y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario o un contenedor y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
-const CHIP_ESTADO_CAMION = {
-  Disponible: 'resuelto',
-  'En circulación': 'recibido',
-  'No disponible': 'revision',
-  Mantenimiento: 'revision',
-  'Dado de baja': 'baja',
-};
-const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
 
 // RF-CON-05: el contenedor eliminado ya no se consulta, así que su ID queda sin enlace
 const generarEnlaceContenedor = (id, estado) =>
@@ -126,72 +118,10 @@ function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion))
   };
 }
 
-// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
-// sobre el mapa (en el mapa global van todas sin destacar)
-function generarMarcaInstalacion(i, destacada = true) {
-  const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
-  const sigla = i.tipo === 'Vertedero' ? 'VE' : 'CA';
-  return `<span class="mapa-marca mapa-marca-instalacion${destacada ? ' mapa-marca-destacada' : ''}" style="background:${color}">${sigla}</span>`;
-}
-
 const mostrarUbicacionInstalacion = (idMapa, i) =>
   mostrarUbicacionFija(idMapa, i, (posicion) =>
     L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
   );
-
-// RF-MAP-04: recorrido de una ruta trazado por las calles con el servicio público de OSRM, que acepta hasta 25 puntos por pedido
-const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
-const MAX_PUNTOS_OSRM = 25;
-// los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
-const trazados = new Map();
-
-// cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
-const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
-
-// el recorrido sale de la primera parada, sigue el orden de visita y termina en la instalación de destino
-const obtenerPuntosRuta = (paradas, destino) => [...paradas.map(obtenerPosicion), obtenerPosicion(destino)];
-
-// distancia en metros entre dos puntos [lat, lng] sobre la superficie terrestre
-function calcularDistancia([lat1, lng1], [lat2, lng2]) {
-  const rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad;
-  const dLng = (lng2 - lng1) * rad;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(a));
-}
-
-const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + calcularDistancia(puntos[i], p), 0);
-
-const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
-
-// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta
-async function trazarRecorrido(puntos) {
-  const clave = puntos.map((p) => p.join(',')).join(';');
-  if (trazados.has(clave)) return trazados.get(clave);
-
-  let resultado;
-  try {
-    const linea = [];
-    let metros = 0;
-    for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
-      const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
-      const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
-      const control = new AbortController();
-      const temporizador = setTimeout(() => control.abort(), 8000);
-      const respuesta = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
-      clearTimeout(temporizador);
-      const cuerpo = await respuesta.json();
-      if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
-      linea.push(...cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]));
-      metros += cuerpo.routes[0].distance;
-    }
-    resultado = { linea, metros, porCalles: true };
-  } catch {
-    resultado = { linea: puntos, metros: calcularDistanciaRecta(puntos), porCalles: false };
-  }
-  trazados.set(clave, resultado);
-  return resultado;
-}
 
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
 

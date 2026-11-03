@@ -18,14 +18,6 @@
     ].join(' ');
   }
 
-  // días de la frecuencia; con los siete, "Todos los días"
-  function formatearFrecuencia(dias) {
-    if (!dias) return 'Sin frecuencia';
-    return dias.split(', ').length === 7 ? 'Todos los días' : dias;
-  }
-
-  const formatearParadas = (cantidad) => `${cantidad} ${cantidad === 1 ? 'contenedor' : 'contenedores'}`;
-
   // RF-RUT-03: la cuadrilla con su coordinador; desde el nombre se abre la consulta del empleado
   const CELDAS_CUADRILLA = [
     (c) => `<a href="../usuarios/ver.php?id=${c.id}&desde=empleados" class="enlace-detalle"><strong>${escaparHtml(c.nombre)}</strong></a>`,
@@ -40,33 +32,6 @@
     (p) => (p.estado === 'Eliminado' ? 'Eliminado' : generarChip(CHIP_ESTADO_CONTENEDOR[p.estado], p.estado)),
     (p) => p.ultimaRecogida ?? 'Sin recoger',
   ];
-
-  // RF-MAP-04: mapa fijo con las paradas y el destino, y el recorrido con la distancia total cuando llega de OSRM; para moverse está el mapa global
-  async function mostrarRecorrido(r) {
-    const puntos = obtenerPuntosRuta(r.paradas, r);
-    const color = obtenerColorRuta(r.id);
-    let mapa = null;
-    if (typeof L === 'undefined') {
-      elegir('mapaRuta').textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
-    } else {
-      mapa = L.map('mapaRuta', OPCIONES_MAPA_FIJO);
-      agregarMapaBase(mapa);
-      r.paradas.forEach((p) =>
-        L.circleMarker(obtenerPosicion(p), { radius: 5, color, fillColor: color, fillOpacity: 1, weight: 1 })
-          .bindTooltip(`Parada ${p.orden} - contenedor #${p.id}`)
-          .addTo(mapa)
-      );
-      L.marker(obtenerPosicion(r), {
-        interactive: false,
-        icon: L.divIcon({ className: '', html: generarMarcaInstalacion({ tipo: r.tipoInstalacion, tiposResiduo: r.residuosDestino }), iconSize: [40, 40], iconAnchor: [20, 20] }),
-      }).addTo(mapa);
-      mapa.fitBounds(L.latLngBounds(puntos), { padding: [24, 24] });
-    }
-
-    const { linea, metros, porCalles } = await mostrarCargaMapa(mapa, trazarRecorrido(puntos));
-    elegir('distanciaRuta').textContent = formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)');
-    if (mapa) L.polyline(linea, { color, weight: 5, opacity: 0.85, interactive: false }).addTo(mapa);
-  }
 
   // RF-RUT-04: sin operario, la ruta la finalizó el sistema al cancelarse su incidencia
   const formatearFinalizacion = (r) =>
@@ -158,7 +123,7 @@
       ['Paradas', formatearParadas(r.paradas.length)],
       ['Distancia total', '<span id="distanciaRuta">Calculando…</span>'],
     ]);
-    mostrarRecorrido(r);
+    mostrarRecorridoRuta('mapaRuta', 'distanciaRuta', r);
 
     llenarTabla('tablaParadas', r.paradas, CELDAS_PARADAS, 'La ruta no tiene paradas.');
   }

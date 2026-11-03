@@ -131,6 +131,16 @@ function formatearTiempoIncidencia(i) {
 // chip del estado de una incidencia, en las tablas del administrador y del vecino
 const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
 
+// chip del estado de un camión y de una instalación, en las consultas del administrador y del cuadrillero
+const CHIP_ESTADO_CAMION = {
+  Disponible: 'resuelto',
+  'En circulación': 'recibido',
+  'No disponible': 'revision',
+  Mantenimiento: 'revision',
+  'Dado de baja': 'baja',
+};
+const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
+
 // chip del estado de una ruta, en las tablas y consultas del administrador y del cuadrillero
 const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
 
@@ -455,3 +465,100 @@ function iniciarModoOscuro() {
 iniciarModoOscuro();
 iniciarColapsoSidebar();
 iniciarSidebarMovil();
+
+// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
+// sobre el mapa (en el mapa global van todas sin destacar)
+function generarMarcaInstalacion(i, destacada = true) {
+  const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
+  const sigla = i.tipo === 'Vertedero' ? 'VE' : 'CA';
+  return `<span class="mapa-marca mapa-marca-instalacion${destacada ? ' mapa-marca-destacada' : ''}" style="background:${color}">${sigla}</span>`;
+}
+
+// RF-MAP-04: recorrido de una ruta trazado por las calles con el servicio público de OSRM, que acepta hasta 25 puntos por pedido
+const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+const MAX_PUNTOS_OSRM = 25;
+// los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
+const trazados = new Map();
+
+// cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
+const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
+
+// el recorrido sale de la primera parada, sigue el orden de visita y termina en la instalación de destino
+const obtenerPuntosRuta = (paradas, destino) => [...paradas.map(obtenerPosicion), obtenerPosicion(destino)];
+
+// distancia en metros entre dos puntos [lat, lng] sobre la superficie terrestre
+function calcularDistancia([lat1, lng1], [lat2, lng2]) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + calcularDistancia(puntos[i], p), 0);
+
+const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
+
+// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta
+async function trazarRecorrido(puntos) {
+  const clave = puntos.map((p) => p.join(',')).join(';');
+  if (trazados.has(clave)) return trazados.get(clave);
+
+  let resultado;
+  try {
+    const linea = [];
+    let metros = 0;
+    for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
+      const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
+      const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
+      const control = new AbortController();
+      const temporizador = setTimeout(() => control.abort(), 8000);
+      const respuesta = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
+      clearTimeout(temporizador);
+      const cuerpo = await respuesta.json();
+      if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
+      linea.push(...cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]));
+      metros += cuerpo.routes[0].distance;
+    }
+    resultado = { linea, metros, porCalles: true };
+  } catch {
+    resultado = { linea: puntos, metros: calcularDistanciaRecta(puntos), porCalles: false };
+  }
+  trazados.set(clave, resultado);
+  return resultado;
+}
+
+// días de la frecuencia; con los siete, "Todos los días"
+function formatearFrecuencia(dias) {
+  if (!dias) return 'Sin frecuencia';
+  return dias.split(', ').length === 7 ? 'Todos los días' : dias;
+}
+
+const formatearParadas = (cantidad) => `${cantidad} ${cantidad === 1 ? 'contenedor' : 'contenedores'}`;
+
+// RF-MAP-04: mapa fijo con las paradas y el destino, y el recorrido con la distancia total, que se escribe en idDistancia cuando llega de OSRM
+async function mostrarRecorridoRuta(idMapa, idDistancia, r) {
+  const puntos = obtenerPuntosRuta(r.paradas, r);
+  const color = obtenerColorRuta(r.id);
+  let mapa = null;
+  if (typeof L === 'undefined') {
+    document.getElementById(idMapa).textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
+  } else {
+    mapa = L.map(idMapa, OPCIONES_MAPA_FIJO);
+    agregarMapaBase(mapa);
+    r.paradas.forEach((p) =>
+      L.circleMarker(obtenerPosicion(p), { radius: 5, color, fillColor: color, fillOpacity: 1, weight: 1 })
+        .bindTooltip(`Parada ${p.orden} - contenedor #${p.id}`)
+        .addTo(mapa)
+    );
+    L.marker(obtenerPosicion(r), {
+      interactive: false,
+      icon: L.divIcon({ className: '', html: generarMarcaInstalacion({ tipo: r.tipoInstalacion, tiposResiduo: r.residuosDestino }), iconSize: [40, 40], iconAnchor: [20, 20] }),
+    }).addTo(mapa);
+    mapa.fitBounds(L.latLngBounds(puntos), { padding: [24, 24] });
+  }
+
+  const { linea, metros, porCalles } = await mostrarCargaMapa(mapa, trazarRecorrido(puntos));
+  document.getElementById(idDistancia).textContent = formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)');
+  if (mapa) L.polyline(linea, { color, weight: 5, opacity: 0.85, interactive: false }).addTo(mapa);
+}
