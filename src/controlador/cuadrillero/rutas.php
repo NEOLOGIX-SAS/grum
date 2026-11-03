@@ -166,7 +166,7 @@ const CAMPOS_DETALLE_CUADRILLERO = [
 ];
 
 // RF-RUT-02, RF-RUT-03, RF-MAP-04: una ruta asignada al cuadrillero, con lo que puede hacer en ella; RF-CON-02: de cada parada ve el ID,
-// la ubicación, la última recogida y, con la ruta en curso, la hora en que se recogió en esta salida
+// la ubicación, la última recogida y, con la ruta en curso, la hora en que se recogió en esta salida y el orden de la parada actual
 function obtenerDetalleRutaCuadrillero(PDO $bd, int $idCuadrillero, int $idRuta): array
 {
     exigirRol($bd, $idCuadrillero, 'cuadrillero');
@@ -179,24 +179,55 @@ function obtenerDetalleRutaCuadrillero(PDO $bd, int $idCuadrillero, int $idRuta)
     return [
         ...array_intersect_key($ruta, array_flip(CAMPOS_DETALLE_CUADRILLERO)),
         'paradas' => array_map(fn($p) => [...array_diff_key($p, ['estado' => true]), 'recogida' => $recogidas[$p['id']] ?? null], $ruta['paradas']),
+        'paradaActual' => $asignada['paradaActual'],
         'esCoordinador' => $asignada['esCoordinador'],
         'bloqueoInicio' => $asignada['bloqueoInicio'],
         'puedeLiberarCamion' => $asignada['puedeLiberarCamion'],
     ];
 }
 
-// RF-CON-02, CU-09 paso 6: cualquier cuadrillero de la ruta en curso registra la recogida de una de sus paradas, con la hora de ahora
-function registrarRecogida(PDO $bd, int $idCuadrillero, int $idRuta, int $idContenedor): void
+// CU-09 paso 6: la ruta en curso del cuadrillero y el orden de una de sus paradas; responde 409 si el contenedor no es una parada de esa ruta
+function obtenerParadaEnCurso(PDO $bd, int $idCuadrillero, int $idRuta, int $idContenedor): array
 {
     exigirRol($bd, $idCuadrillero, 'cuadrillero');
     $ruta = obtenerRutasCuadrillero($bd, $idCuadrillero, $idRuta)[0] ?? null;
-    if (!$ruta || $ruta['estado'] !== 'En curso' || !in_array($idContenedor, array_column($ruta['contenedores'], 'id'), true)) {
+    $parada = $ruta && $ruta['estado'] === 'En curso' ? array_values(array_filter($ruta['contenedores'], fn($p) => $p['id'] === $idContenedor))[0] ?? null : null;
+    if (!$parada) {
         responderJson(['success' => false, 'message' => 'El contenedor no es una parada de tu ruta en curso.'], 409);
+    }
+    return [$ruta, $parada['orden']];
+}
+
+// RF-CON-02, CU-09 paso 6: cualquier cuadrillero de la ruta en curso registra, con la hora de ahora, la recogida del contenedor actual, que
+// pasa al siguiente, o la de uno salteado; los que vienen después del actual todavía no se alcanzaron
+function registrarRecogida(PDO $bd, int $idCuadrillero, int $idRuta, int $idContenedor): void
+{
+    [$ruta, $orden] = obtenerParadaEnCurso($bd, $idCuadrillero, $idRuta, $idContenedor);
+    if ($orden > $ruta['paradaActual']) {
+        responderJson(['success' => false, 'message' => 'Ese contenedor todavía no es el actual.'], 409);
     }
     try {
         Contenedor::registrarRecogida($bd, $idContenedor, $idCuadrillero);
+        if ($orden === $ruta['paradaActual']) {
+            Ruta::avanzarParada($bd, $idRuta, $orden);
+        }
     } catch (PDOException $e) {
         error_log($e->getMessage());
         responderJson(['success' => false, 'message' => 'No se pudo registrar la recogida.'], 500);
+    }
+}
+
+// la cuadrilla saltea el contenedor actual sin registrar su recogida y pasa al siguiente; el salteado se puede marcar como recogido después
+function saltearParada(PDO $bd, int $idCuadrillero, int $idRuta, int $idContenedor): void
+{
+    [$ruta, $orden] = obtenerParadaEnCurso($bd, $idCuadrillero, $idRuta, $idContenedor);
+    try {
+        $salteada = $orden === $ruta['paradaActual'] && Ruta::avanzarParada($bd, $idRuta, $orden);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        responderJson(['success' => false, 'message' => 'No se pudo saltear el contenedor.'], 500);
+    }
+    if (!$salteada) {
+        responderJson(['success' => false, 'message' => 'Ese contenedor ya no es el actual.'], 409);
     }
 }

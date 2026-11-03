@@ -8,13 +8,19 @@
   line-height: 1.1;
 }
 
-.btn-recogido {
-  width: 100%;
+/* "Recogido" es la acción de cada parada, así que ocupa el doble que "Saltear" */
+.parada-actual-botones {
+  display: flex;
+  gap: var(--space-2);
   margin-top: var(--space-3);
 }
 
-/* en una pantalla ancha, el botón de recogido ocupa el lugar que queda a la derecha de los datos del contenedor; con el botón, los datos tienen
-   un ancho fijo, así el botón no cambia de ancho con el nombre de la calle. En una más angosta, el botón va debajo, a todo el ancho */
+.btn-recogido { flex: 2; }
+
+.btn-saltear { flex: 1; }
+
+/* en una pantalla ancha, los botones ocupan el lugar que queda a la derecha de los datos del contenedor; con los botones, los datos tienen
+   un ancho fijo, así los botones no cambian de ancho con el nombre de la calle. En una más angosta, los botones van debajo, a todo el ancho */
 @media (min-width: 1100px) {
   .parada-actual-cuerpo {
     display: grid;
@@ -40,16 +46,24 @@
     text-overflow: ellipsis;
   }
 
-  .btn-recogido { margin-top: 0; }
+  .parada-actual-botones { margin-top: 0; }
 }
 
-/* en el celular, el botón es más alto, para tocarlo sin errar */
+/* en el celular, los botones van uno debajo del otro y "Recogido" es más alto, para tocarlo sin errar */
 @media (max-width: 860px) {
+  .parada-actual-botones { flex-direction: column; }
+
+  .btn-recogido,
+  .btn-saltear { flex: none; }
+
   .btn-recogido {
     height: 56px;
     font-size: 1.05rem;
   }
 }
+
+/* en la tabla de paradas, "Salteado" va con su botón "Recogido" al lado */
+.estado-parada { align-items: center; }
 
 /* "Ajustar zoom" ocupa todo el ancho que tiene al costado del mapa, o debajo en el celular */
 .btn-ajustar-zoom { flex: 1; }

@@ -38,6 +38,12 @@ switch ($_GET['accion'] ?? '') {
         registrarRecogida($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0), (int) ($datos['idContenedor'] ?? 0));
         responderJson(['success' => true]);
 
+    case 'saltear':
+        exigirMetodo('POST');
+        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
+        saltearParada($bd, $idUsuario, (int) ($datos['idRuta'] ?? 0), (int) ($datos['idContenedor'] ?? 0));
+        responderJson(['success' => true]);
+
     default:
         responderJson(['success' => false, 'message' => 'Acción no reconocida.'], 404);
 }

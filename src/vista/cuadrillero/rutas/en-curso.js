@@ -60,18 +60,21 @@
         ['Calle', `<span class="calle-actual" id="calleActual" data-id="${actual.id}" title="${escaparHtml(calles.get(actual.id) ?? '')}">${escaparHtml(calles.get(actual.id) ?? 'Buscando…')}</span>`],
         ['Recogidos', `${recogidas} de ${total}`],
       ]);
-      elegir('accionParada').innerHTML = `<button type="button" class="btn btn-accent btn-recogido" data-contenedor="${actual.id}">Recogido</button>`;
+      elegir('accionParada').innerHTML = `<div class="parada-actual-botones">
+          <button type="button" class="btn btn-accent btn-recogido" data-contenedor="${actual.id}">Recogido</button>
+          <button type="button" class="btn btn-ghost btn-saltear" data-saltear="${actual.id}">Saltear</button>
+        </div>`;
       if (!calles.has(actual.id)) mostrarCalle(actual);
       return;
     }
 
     // RF-RUT-04: después de la última parada, el camión va al destino, donde el operario finaliza la ruta
-    const pendientes = total - recogidas;
+    const salteados = total - recogidas;
     elegir('tituloActual').textContent = 'Camino al destino';
     elegir('avanceRuta').textContent = 'Llegaste a la última parada';
     llenarDatos('datosParadaActual', [
       ['Destino', `Llevá el camión a ${escaparHtml(r.instalacion)}: el operario finaliza la ruta al recibirlo`],
-      ['Sin recoger', pendientes ? `${formatearParadas(pendientes)}, se marcan en la tabla de paradas` : 'Ninguno'],
+      ['Sin recoger', salteados ? `${formatearParadas(salteados)} ${salteados === 1 ? 'salteado' : 'salteados'}, se marcan en la tabla de paradas` : 'Ninguno'],
       ['Recogidos', `${recogidas} de ${total}`],
     ]);
     elegir('accionParada').innerHTML = '';
@@ -131,12 +134,19 @@
     mostrarLineas();
   }
 
-  // CU-09 paso 6: el que no se recogió en su turno se marca en la tabla cuando se recoge
-  const CELDAS_PARADAS = [
-    (p) => p.orden,
-    (p) => `#${p.id}`,
-    (p) => p.recogida ?? `<div class="acciones-tabla"><button type="button" class="btn btn-ghost" data-contenedor="${p.id}">Recogido</button></div>`,
-  ];
+  // CU-09 paso 6: las paradas anteriores a la actual que no se recogieron son las salteadas; si se salteó una sin querer, se marca acá
+  function generarEstadoParada(p) {
+    if (p.recogida) return `Recogido a las ${p.recogida}`;
+    // los chips siguen a los de los estados de las rutas: la actual, como una en curso; la pendiente, como una programada; la salteada, en rojo
+    if (p.orden === ruta.paradaActual) return '<span class="status-chip status-chip-revision">Actual</span>';
+    if (p.orden > ruta.paradaActual) return '<span class="status-chip status-chip-recibido">Pendiente</span>';
+    return `<div class="acciones-tabla estado-parada">
+        <span class="status-chip status-chip-baja">Salteado</span>
+        <button type="button" class="btn btn-ghost" data-contenedor="${p.id}">Recogido</button>
+      </div>`;
+  }
+
+  const CELDAS_PARADAS = [(p) => p.orden, (p) => `#${p.id}`, generarEstadoParada];
 
   function mostrarEstado(r) {
     // la ruta que no salió o que ya finalizó se consulta en su página, donde el coordinador la inicia o libera el camión
@@ -145,9 +155,9 @@
       return;
     }
     ruta = r;
-    // el actual es el que sigue al último recogido: si uno no se pudo recoger, queda pendiente y el recorrido sigue
+    // las paradas van de 1 en 1 desde la primera, así que las anteriores a la actual son tantas como su orden menos uno; pasada la última, no hay actual
     const visitadasAntes = visitadas;
-    visitadas = r.paradas.findLastIndex((p) => p.recogida) + 1;
+    visitadas = Math.min(r.paradaActual - 1, r.paradas.length);
     const actual = r.paradas[visitadas] ?? null;
     mostrarParadaActual(r, actual);
     mostrarIncidencia(r);
@@ -165,15 +175,16 @@
     }
   }
 
-  // RF-CON-02: la recogida se guarda con la hora de ahora; si la ruta finalizó mientras tanto, al actualizar se pasa a su página
-  async function registrarRecogida(boton) {
-    const idContenedor = Number(boton.dataset.contenedor);
+  // RF-CON-02: la recogida se guarda con la hora de ahora; el salteo pasa al siguiente sin registrar nada. Si la ruta finalizó mientras tanto,
+  // al actualizar se pasa a su página
+  async function enviarParada(boton, accion, exito, fallo) {
+    const idContenedor = Number(boton.dataset.contenedor ?? boton.dataset.saltear);
     boton.disabled = true;
     try {
-      await enviarJson(`${API_RUTAS}?accion=recogida`, 'POST', { idRuta: ruta.id, idContenedor });
-      mostrarAvisoExito(`Contenedor #${idContenedor} recogido.`);
+      await enviarJson(`${API_RUTAS}?accion=${accion}`, 'POST', { idRuta: ruta.id, idContenedor });
+      mostrarAvisoExito(`Contenedor #${idContenedor} ${exito}.`);
     } catch (error) {
-      alert(`No se pudo registrar la recogida: ${error.message}`);
+      alert(`${fallo}: ${error.message}`);
     }
     boton.disabled = false;
     actualizar();
@@ -206,9 +217,10 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     vista.addEventListener('click', async (evento) => {
-      const boton = evento.target.closest('button[data-contenedor], button[data-accion="resolver"]');
+      const boton = evento.target.closest('button[data-contenedor], button[data-saltear], button[data-accion="resolver"]');
       if (!boton) return;
-      if (boton.dataset.contenedor) registrarRecogida(boton);
+      if (boton.dataset.contenedor) enviarParada(boton, 'recogida', 'recogido', 'No se pudo registrar la recogida');
+      else if (boton.dataset.saltear) enviarParada(boton, 'saltear', 'salteado', 'No se pudo saltear el contenedor');
       else if (await resolverIncidencia(ruta.idIncidencia)) actualizar();
     });
     elegir('btnAjustarZoom').addEventListener('click', ajustarZoom);

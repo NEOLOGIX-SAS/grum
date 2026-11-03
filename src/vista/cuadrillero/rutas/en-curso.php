@@ -58,7 +58,7 @@ require __DIR__ . '/../../templates/panel.php';
     $tabla = [
       'id' => 'tablaParadas',
       'ordenInicial' => 'Orden',
-      'columnas' => ['Orden' => 20, 'Contenedor' => 35, 'Recogido a las' => ['ancho' => 45, 'orden' => false]],
+      'columnas' => ['Orden' => 20, 'Contenedor' => 35, 'Estado' => ['ancho' => 45, 'orden' => false]],
     ];
     require __DIR__ . '/../../templates/tabla.php';
     ?>
