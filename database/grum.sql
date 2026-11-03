@@ -1,4 +1,4 @@
--- versión: 7
+-- versión: 8
 CREATE DATABASE IF NOT EXISTS grum CHARACTER SET utf8mb4; -- establece la distribución de carácteres a UTF-8, para tolerar los tíldes y caracteres especiales como Ñ
 USE grum;
 
@@ -205,6 +205,8 @@ CREATE TABLE ruta (
   fecha_hora_inicio DATETIME NOT NULL,
   fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
   iniciada BOOLEAN DEFAULT FALSE NOT NULL,
+  ultimo_inicio DATETIME NULL,
+  parada_actual SMALLINT UNSIGNED NULL,
   ultima_finalizacion DATETIME NULL,
   fecha_cancelacion DATETIME NULL,
   matricula CHAR(7) NOT NULL,
@@ -216,6 +218,8 @@ CREATE TABLE ruta (
   PRIMARY KEY (id_ruta),
   -- solo la ruta de resolución tiene incidencia
   CONSTRAINT ck_ruta_incidencia CHECK ((tipo = 'Recolección') = (id_incidencia IS NULL)),
+  -- la parada actual es el orden de una parada y solo tiene valor mientras la ruta está iniciada
+  CONSTRAINT ck_ruta_parada_actual CHECK (parada_actual IS NULL OR (iniciada AND parada_actual > 0)),
   CONSTRAINT fk_ruta_camion FOREIGN KEY (matricula) REFERENCES camion (matricula),
   CONSTRAINT fk_ruta_destino FOREIGN KEY (id_instalacion_destino) REFERENCES instalacion (id_instalacion),
   CONSTRAINT fk_ruta_incidencia FOREIGN KEY (id_incidencia) REFERENCES incidencia (id_incidencia),
