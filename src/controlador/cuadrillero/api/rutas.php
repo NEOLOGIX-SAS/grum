@@ -12,6 +12,10 @@ switch ($_GET['accion'] ?? '') {
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => obtenerDashboardCuadrillero($bd, $idUsuario)]);
 
+    case 'detalle':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => obtenerDetalleRutaCuadrillero($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+
     case 'asignadas':
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => listarRutasCuadrillero($bd, $idUsuario)]);
