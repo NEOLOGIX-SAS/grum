@@ -16,7 +16,35 @@ function listarRutasOperario(PDO $bd, int $idOperario): array
     }, Ruta::deInstalacion($bd, $idInstalacion));
 }
 
-// RF-INS-04: el operario finaliza la ruta del camión recibido y registra la nueva capacidad de su instalación
+// RF-RUT-02: lo que el operario consulta de una ruta hacia su instalación: los datos necesarios y si está iniciada, más cuándo salió la que
+// está en curso; no la frecuencia, que es opcional, ni los datos que registra el sistema
+const CAMPOS_DETALLE_OPERARIO = [
+    'id', 'codigo', 'tipo', 'tipoResiduo', 'estado', 'atrasada', 'fechaInicio', 'proximoInicio', 'ultimoInicio', 'matricula', 'estadoCamion',
+    'estadoInstalacion', 'idIncidencia', 'motivoIncidencia',
+];
+
+// RF-RUT-02, CU-10 paso 2: el operario consulta una ruta con destino a su instalación, con la ocupación actual de la instalación para la recepción
+function obtenerDetalleRutaOperario(PDO $bd, int $idOperario, int $idRuta): array
+{
+    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
+    $ruta = Ruta::deInstalacion($bd, (int) $instalacion['id'], $idRuta)[0] ?? null;
+    if (!$ruta) {
+        responderJson(['success' => false, 'message' => 'Esa ruta no tiene como destino tu instalación.'], 404);
+    }
+    $ruta = calcularEstadoRuta($ruta, obtenerFechaHoraBase($bd));
+    return [
+        ...array_intersect_key($ruta, array_flip(CAMPOS_DETALLE_OPERARIO)),
+        'cuadrilla' => array_map(fn($c) => ['nombre' => $c['nombre'], 'esCoordinador' => $c['esCoordinador']], $ruta['cuadrilleros']),
+        'paradas' => array_map(fn($p) => ['orden' => $p['orden'], 'id' => $p['id']], $ruta['contenedores']),
+        'instalacion' => [
+            'nombre' => $instalacion['nombre'], 'capacidadTotal' => $instalacion['capacidadTotal'],
+            'capacidadOcupada' => $instalacion['capacidadOcupada'], 'tolerancia' => $instalacion['tolerancia'],
+        ],
+    ];
+}
+
+// RF-INS-03, RF-INS-04, CU-10 pasos 3 a 5: el operario finaliza la ruta del camión recibido y registra la entrada de sus residuos, que se suma
+// a la capacidad ocupada de su instalación
 function finalizarRuta(PDO $bd, int $idOperario, array $datos): array
 {
     $instalacion = obtenerInstalacionOperario($bd, $idOperario);
@@ -28,10 +56,20 @@ function finalizarRuta(PDO $bd, int $idOperario, array $datos): array
     if (!$ruta['iniciada']) {
         responderJson(['success' => false, 'message' => 'Solo se puede finalizar una ruta que esté en curso.'], 409);
     }
-    $ocupacion = validarOcupacion($instalacion, $datos['capacidadOcupada'] ?? null);
+    // CU-10 4a': la entrada son kilos, de 0 en adelante (el camión puede volver vacío), y la instalación no puede pasar su capacidad total
+    // más la tolerancia
+    $entrada = filter_var($datos['entrada'] ?? null, FILTER_VALIDATE_FLOAT);
+    if ($entrada === false || $entrada < 0) {
+        responderJson(['success' => false, 'message' => 'Indicá los kilos de residuos que trajo el camión: un número de 0 en adelante.'], 400);
+    }
+    $maximo = (float) $instalacion['capacidadTotal'] + (float) $instalacion['tolerancia'];
+    if ((float) $instalacion['capacidadOcupada'] + $entrada > $maximo) {
+        $disponible = number_format(floor($maximo - (float) $instalacion['capacidadOcupada']), 0, ',', '.');
+        responderJson(['success' => false, 'message' => "Con esa entrada la instalación pasaría su capacidad total más la tolerancia: puede recibir hasta $disponible kg."], 400);
+    }
 
     try {
-        $finalizada = Ruta::finalizar($bd, $ruta, $idOperario, $ocupacion);
+        $finalizada = Ruta::finalizar($bd, $ruta, $idOperario, $entrada);
     } catch (PDOException $e) {
         error_log($e->getMessage());
         responderJson(['success' => false, 'message' => 'No se pudo finalizar la ruta.'], 500);

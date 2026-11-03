@@ -699,8 +699,8 @@ class Ruta
         }
     }
 
-    // RF-INS-04, RF-RUT-04: el operario finaliza la ruta y registra la nueva ocupación de su instalación
-    public static function finalizar(PDO $bd, array $ruta, int $idOperario, float $ocupacion): bool
+    // RF-INS-03, RF-INS-04, RF-RUT-04: el operario finaliza la ruta y suma a la ocupación de su instalación los kilos que trajo el camión
+    public static function finalizar(PDO $bd, array $ruta, int $idOperario, float $entrada): bool
     {
         $bd->beginTransaction();
         try {
@@ -708,7 +708,7 @@ class Ruta
                 $bd->rollBack();
                 return false;
             }
-            Instalacion::actualizarOcupacion($bd, $ruta['idInstalacion'], $ocupacion, $idOperario);
+            Instalacion::sumarOcupacion($bd, $ruta['idInstalacion'], $entrada, $idOperario);
 
             $bd->commit();
             return true;

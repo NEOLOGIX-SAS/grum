@@ -14,12 +14,14 @@ function obtenerInstalacionOperario(PDO $bd, int $idOperario): array
     return $instalacion;
 }
 
-// RF-INS-02, RF-INS-06: el operario consulta toda la información y la maquinaria de su instalación
+// RF-INS-02, RF-INS-03, RF-INS-06: el operario consulta toda la información de su instalación, con su porcentaje de ocupación y la advertencia
+// de capacidad, y su maquinaria
 function consultarInstalacionPropia(PDO $bd, int $idOperario): array
 {
     $instalacion = obtenerInstalacionOperario($bd, $idOperario);
     return [
         ...$instalacion,
+        ...calcularOcupacion($instalacion),
         'advertencia' => obtenerAdvertenciaCapacidad($instalacion),
         'detalleMaquinaria' => Instalacion::maquinaria($bd, (int) $instalacion['id']),
     ];

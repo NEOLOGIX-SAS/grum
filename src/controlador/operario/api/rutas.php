@@ -12,6 +12,10 @@ switch ($_GET['accion'] ?? '') {
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => obtenerDashboardOperario($bd, $idUsuario)]);
 
+    case 'detalle':
+        exigirMetodo('GET');
+        responderJson(['success' => true, 'data' => obtenerDetalleRutaOperario($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
+
     case 'recepcion':
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => listarRutasOperario($bd, $idUsuario)]);
