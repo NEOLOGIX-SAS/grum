@@ -8,16 +8,8 @@ $idUsuario = requerirSesion('vecino');
 $accion = $_GET['accion'] ?? '';
 $datos = json_decode(file_get_contents('php://input'), true) ?? [];
 
-// acciones del operario; sin acción, el administrador consulta y crea rutas. Las del cuadrillero están en cuadrillero/api/rutas.php
+// acciones del administrador; sin acción, consulta y crea rutas. Las del cuadrillero y las del operario están en sus propias api
 switch ($accion) {
-    case 'recepcion':
-        exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => listarRutasOperario($bd, $idUsuario)]);
-
-    case 'finalizar':
-        exigirMetodo('POST');
-        responderJson(['success' => true, 'data' => finalizarRuta($bd, $idUsuario, $datos)]);
-
     case 'opciones':
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => obtenerOpcionesRuta($bd, $idUsuario, $_GET['residuo'] ?? '', (int) ($_GET['id'] ?? 0))]);

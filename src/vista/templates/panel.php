@@ -93,6 +93,14 @@ const OPCIONES_MENU = [
       'icono' => '<path d="M3 21h18" /><path d="M5 21V10l7-5 7 5v11" /><path d="M9 21v-6h6v6" />',
     ],
   ],
+  'operario' => [
+    'dashboard' => [
+      'etiqueta' => 'Dashboard',
+      'ruta' => 'operario/dashboard/index.php',
+      'icono' => '<rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" />'
+        . '<rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" />',
+    ],
+  ],
   'vecino' => [
     'incidencias' => [
       'etiqueta' => 'Mis incidencias',

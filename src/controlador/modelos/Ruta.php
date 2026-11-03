@@ -502,6 +502,7 @@ class Ruta
     private const SQL_DETALLE = "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, r.matricula, r.iniciada, r.parada_actual AS paradaActual,
             DATE_FORMAT(r.fecha_hora_inicio, '%d/%m/%Y %H:%i') AS fechaInicio, r.fecha_hora_inicio AS inicioCrudo,
             DATE_FORMAT(r.ultima_finalizacion, '%d/%m/%Y %H:%i') AS ultimaFinalizacion, r.ultima_finalizacion AS finCrudo,
+            DATE_FORMAT(r.ultimo_inicio, '%d/%m/%Y %H:%i') AS ultimoInicio,
             r.fecha_cancelacion IS NOT NULL AS cancelada,
             r.id_incidencia AS idIncidencia, inc.estado AS estadoIncidencia, inc.motivo AS motivoIncidencia,
             cam.estado AS estadoCamion, cam.id_ruta_ultima AS rutaUltimaCamion,

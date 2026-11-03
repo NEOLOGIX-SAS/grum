@@ -6,8 +6,6 @@ require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
 require_once __DIR__ . '/../core/estado-ruta.php';
-// la finalización del operario valida la ocupación de su instalación con las funciones de instalaciones.php
-require_once __DIR__ . '/instalaciones.php';
 
 // RF-RUT-01: tipo, primera salida y días de la ruta; la recolección con frecuencia sale el próximo día marcado a su hora, como un despertador,
 // y la recolección sin días y la resolución salen en la fecha elegida; $ruta es la que se modifica, que conserva su inicio si el horario no cambia
@@ -271,40 +269,3 @@ function listarRecorridos(PDO $bd, int $idAdmin): array
     return Ruta::recorridos($bd);
 }
 
-// RF-RUT-02, RF-RUT-04: el operario consulta los datos necesarios de las rutas con destino a su instalación y si están iniciadas
-function listarRutasOperario(PDO $bd, int $idOperario): array
-{
-    $idInstalacion = exigirOperario($bd, $idOperario);
-    $ahora = obtenerFechaHoraBase($bd);
-    return array_map(function ($ruta) use ($ahora) {
-        $ruta = calcularEstadoRuta($ruta, $ahora);
-        unset($ruta['proximoCrudo'], $ruta['rutaUltimaCamion']);
-        return $ruta;
-    }, Ruta::deInstalacion($bd, $idInstalacion));
-}
-
-// RF-INS-04: el operario finaliza la ruta del camión recibido y registra la nueva capacidad de su instalación
-function finalizarRuta(PDO $bd, int $idOperario, array $datos): array
-{
-    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
-    $idRuta = (int) ($datos['idRuta'] ?? 0);
-    $ruta = Ruta::deInstalacion($bd, (int) $instalacion['id'], $idRuta)[0] ?? null;
-    if (!$ruta) {
-        responderJson(['success' => false, 'message' => 'Esa ruta no tiene como destino tu instalación.'], 404);
-    }
-    if (!$ruta['iniciada']) {
-        responderJson(['success' => false, 'message' => 'Solo se puede finalizar una ruta que esté en curso.'], 409);
-    }
-    $ocupacion = validarOcupacion($instalacion, $datos['capacidadOcupada'] ?? null);
-
-    try {
-        $finalizada = Ruta::finalizar($bd, $ruta, $idOperario, $ocupacion);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudo finalizar la ruta.'], 500);
-    }
-    if (!$finalizada) {
-        responderJson(['success' => false, 'message' => 'La ruta ya fue finalizada.'], 409);
-    }
-    return consultarInstalacionPropia($bd, $idOperario);
-}
