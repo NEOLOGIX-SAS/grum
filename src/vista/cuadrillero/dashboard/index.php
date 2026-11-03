@@ -20,11 +20,11 @@ require __DIR__ . '/../../templates/panel.php';
       'id' => 'tablaRutasHoy',
       'ordenInicial' => 'Inicio',
       'columnas' => [
-        'ID' => 10,
+        'ID' => 9,
         'Tipo' => 16,
         'Residuo' => 11,
         'Inicio' => 14,
-        'Estado' => 13,
+        'Estado' => 14,
         'Camión' => 10,
         'Destino' => 14,
         'Coordinador' => 12,
