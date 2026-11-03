@@ -87,6 +87,11 @@ const OPCIONES_MENU = [
       'ruta' => 'cuadrillero/incidencias/index.php',
       'icono' => '<path d="M12 3 2 21h20L12 3Z" /><path d="M12 10v4M12 17h.01" />',
     ],
+    'instalaciones' => [
+      'etiqueta' => 'Instalaciones',
+      'ruta' => 'cuadrillero/instalaciones/index.php',
+      'icono' => '<path d="M3 21h18" /><path d="M5 21V10l7-5 7 5v11" /><path d="M9 21v-6h6v6" />',
+    ],
   ],
   'vecino' => [
     'incidencias' => [

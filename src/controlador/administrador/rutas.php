@@ -6,6 +6,8 @@ require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
 require_once __DIR__ . '/../core/estado-ruta.php';
+// la finalización del operario valida la ocupación de su instalación con las funciones de instalaciones.php
+require_once __DIR__ . '/instalaciones.php';
 
 // RF-RUT-01: tipo, primera salida y días de la ruta; la recolección con frecuencia sale el próximo día marcado a su hora, como un despertador,
 // y la recolección sin días y la resolución salen en la fecha elegida; $ruta es la que se modifica, que conserva su inicio si el horario no cambia
