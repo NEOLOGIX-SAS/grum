@@ -72,6 +72,13 @@ const mostrarUbicacionInstalacion = (idMapa, i) =>
     L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
   );
 
+// RF-CAM-01: celda del vehículo en las tablas de camiones: marca y modelo, con el año entre paréntesis
+function generarCeldaVehiculo(c) {
+  const nombre = escaparHtml([c.marca, c.modelo].filter(Boolean).join(' '));
+  if (!c.anio) return nombre || '—';
+  return nombre ? `${nombre} (${c.anio})` : c.anio;
+}
+
 // RF-CAM-01: la matrícula son 3 letras y 4 números; se acepta con minúsculas, espacios o guiones y queda escrita como corresponde.
 // Devuelve la matrícula, o null si no es válida, y entonces el campo muestra el aviso
 function validarMatricula(input) {

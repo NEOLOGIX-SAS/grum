@@ -14,13 +14,6 @@
     </div>`;
   }
 
-  // marca y modelo, con el año entre paréntesis
-  function generarCeldaVehiculo(c) {
-    const nombre = escaparHtml([c.marca, c.modelo].filter(Boolean).join(' '));
-    if (!c.anio) return nombre || '—';
-    return nombre ? `${nombre} (${c.anio})` : c.anio;
-  }
-
   // una función por columna, en el orden de los títulos de camiones.php
   const CELDAS = [
     (c) => `<a href="ver.php?matricula=${c.matricula}" class="enlace-detalle"><strong>${c.matricula}</strong></a>`,

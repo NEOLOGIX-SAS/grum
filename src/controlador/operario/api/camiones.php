@@ -8,11 +8,11 @@ require_once __DIR__ . '/../camiones.php';
 $idUsuario = requerirSesion('vecino');
 
 switch ($_GET['accion'] ?? '') {
-    // la matrícula se acepta con minúsculas, espacios o guiones
-    case '':
+    // la tabla de camiones pide de a tramos, como la del administrador
+    case 'listar':
         exigirMetodo('GET');
-        $matricula = strtoupper(preg_replace('/[\s-]/', '', $_GET['matricula'] ?? ''));
-        responderJson(['success' => true, 'data' => obtenerCamionOperario($bd, $idUsuario, $matricula)]);
+        $filtros = ['texto' => trim($_GET['texto'] ?? ''), 'tipos' => listarValoresFiltro('tipo'), 'estados' => listarValoresFiltro('estado')] + obtenerPedidoTabla();
+        responderJson(['success' => true, 'data' => listarCamionesOperario($bd, $idUsuario, $filtros)]);
 
     default:
         responderJson(['success' => false, 'message' => 'Acción no reconocida.'], 404);
