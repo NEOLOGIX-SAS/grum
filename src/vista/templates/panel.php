@@ -106,6 +106,12 @@ const OPCIONES_MENU = [
       'icono' => '<circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" />'
         . '<path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16" />',
     ],
+    'camiones' => [
+      'etiqueta' => 'Camiones',
+      'ruta' => 'operario/camiones/index.php',
+      'icono' => '<rect x="2" y="8" width="12" height="8" rx="1.2" /><path d="M14 11h4l3 3v2h-7z" />'
+        . '<circle cx="7" cy="18" r="1.6" /><circle cx="17.5" cy="18" r="1.6" />',
+    ],
   ],
   'vecino' => [
     'incidencias' => [
