@@ -4,8 +4,6 @@ $idRuta = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min
 $perfil = 'operario';
 require_once __DIR__ . '/../../../controlador/modelos/Ruta.php';
 $titulo = $idRuta ? 'Ruta #' . Ruta::codigo($idRuta) : 'Ruta';
-// el operario llega a las rutas desde el dashboard
-$menuActivo = 'dashboard';
 require __DIR__ . '/../../templates/panel.php';
 ?>
 <!-- RF-RUT-02, RF-INS-03, RF-INS-04, CU-10: consulta de una ruta hacia la instalación del operario; con la ruta en curso, registra la recepción y la finaliza -->
@@ -13,7 +11,7 @@ require __DIR__ . '/../../templates/panel.php';
   <div class="bloque-titulo">
     <h2>Datos de la ruta</h2>
     <div class="bloque-titulo-acciones" id="accionesDetalle">
-      <a href="../dashboard/index.php" class="btn btn-ghost">Volver al dashboard</a>
+      <a href="index.php" class="btn btn-ghost">Volver a rutas</a>
     </div>
   </div>
   <?php require __DIR__ . '/../../templates/aviso-exito.php'; ?>

@@ -4,16 +4,23 @@ require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/estado-ruta.php';
 require_once __DIR__ . '/instalaciones.php';
 
-// RF-RUT-02, RF-RUT-04: el operario consulta los datos necesarios de las rutas con destino a su instalación y si están iniciadas
+// RF-RUT-02: en las tablas, de cada ruta van los datos necesarios para reconocer el camión que llega, sin las paradas ni toda la cuadrilla
+function resumirRutaOperario(array $r): array
+{
+    return [
+        'id' => $r['id'], 'codigo' => $r['codigo'], 'tipo' => $r['tipo'], 'tipoResiduo' => $r['tipoResiduo'], 'estado' => $r['estado'],
+        'atrasada' => $r['atrasada'], 'estadoInstalacion' => $r['estadoInstalacion'], 'proximoInicio' => $r['proximoInicio'],
+        'ultimoInicio' => $r['ultimoInicio'], 'matricula' => $r['matricula'], 'paradas' => count($r['contenedores']), 'idIncidencia' => $r['idIncidencia'],
+        'coordinador' => array_values(array_filter($r['cuadrilleros'], fn($c) => $c['esCoordinador']))[0]['nombre'] ?? null,
+    ];
+}
+
+// RF-RUT-02, RF-RUT-04: el operario consulta todas las rutas con destino a su instalación, incluidas las canceladas, y si están iniciadas
 function listarRutasOperario(PDO $bd, int $idOperario): array
 {
     $idInstalacion = exigirOperario($bd, $idOperario);
     $ahora = obtenerFechaHoraBase($bd);
-    return array_map(function ($ruta) use ($ahora) {
-        $ruta = calcularEstadoRuta($ruta, $ahora);
-        unset($ruta['proximoCrudo'], $ruta['rutaUltimaCamion']);
-        return $ruta;
-    }, Ruta::deInstalacion($bd, $idInstalacion));
+    return array_map(fn($r) => resumirRutaOperario(calcularEstadoRuta($r, $ahora)), Ruta::deInstalacion($bd, $idInstalacion));
 }
 
 // RF-RUT-02: lo que el operario consulta de una ruta hacia su instalación: los datos necesarios y si está iniciada, más cuándo salió la que
@@ -99,11 +106,6 @@ function obtenerDashboardOperario(PDO $bd, int $idOperario): array
         ],
         'advertencia' => obtenerAdvertenciaCapacidad($instalacion),
         'rutasHoy' => count($deHoy),
-        // RF-RUT-02: de cada recepción pendiente, los datos necesarios para reconocer el camión que llega
-        'recepcionesPendientes' => array_map(fn($r) => [
-            'id' => $r['id'], 'codigo' => $r['codigo'], 'tipo' => $r['tipo'], 'tipoResiduo' => $r['tipoResiduo'], 'matricula' => $r['matricula'],
-            'ultimoInicio' => $r['ultimoInicio'], 'paradas' => count($r['contenedores']), 'idIncidencia' => $r['idIncidencia'],
-            'coordinador' => array_values(array_filter($r['cuadrilleros'], fn($c) => $c['esCoordinador']))[0]['nombre'] ?? null,
-        ], $enCurso),
+        'recepcionesPendientes' => array_map('resumirRutaOperario', $enCurso),
     ];
 }

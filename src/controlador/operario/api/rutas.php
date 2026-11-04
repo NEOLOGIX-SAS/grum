@@ -16,7 +16,7 @@ switch ($_GET['accion'] ?? '') {
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => obtenerDetalleRutaOperario($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);
 
-    case 'recepcion':
+    case 'listar':
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => listarRutasOperario($bd, $idUsuario)]);
 

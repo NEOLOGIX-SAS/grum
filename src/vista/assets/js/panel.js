@@ -72,6 +72,15 @@ const mostrarUbicacionInstalacion = (idMapa, i) =>
     L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
   );
 
+// RF-CAM-01: la matrícula son 3 letras y 4 números; se acepta con minúsculas, espacios o guiones y queda escrita como corresponde.
+// Devuelve la matrícula, o null si no es válida, y entonces el campo muestra el aviso
+function validarMatricula(input) {
+  const matricula = input.value.toUpperCase().replace(/[\s-]/g, '');
+  input.value = matricula;
+  input.setCustomValidity(/^[A-Z]{3}[0-9]{4}$/.test(matricula) ? '' : 'Escribí la matrícula con 3 letras y 4 números, por ejemplo SIM0001.');
+  return input.reportValidity() ? matricula : null;
+}
+
 // un punto en Google Maps: se completa con "latitud,longitud"
 const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
 
@@ -233,8 +242,10 @@ document.addEventListener('mouseover', (evento) => {
 });
 
 // valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato. El número puede
-// tener puntos de miles y coma decimal, como "120.000 kg" o "8,75 km"
+// tener puntos de miles y coma decimal, como "120.000 kg" o "8,75 km". Una celda con un elemento data-orden se ordena por ese número
 function obtenerValorOrden(celda) {
+  const marca = celda.querySelector('[data-orden]');
+  if (marca) return Number(marca.dataset.orden);
   const texto = celda.textContent.trim();
   if (texto === '' || texto === '—' || texto === 'Sin datos') return null;
   const fecha = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
