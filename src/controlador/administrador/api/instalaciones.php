@@ -8,26 +8,8 @@ require_once __DIR__ . '/../instalaciones.php';
 $idUsuario = requerirSesion('vecino');
 $accion = $_GET['accion'] ?? '';
 
-// acciones del operario sobre su instalación y consulta del cuadrillero; sin acción, el administrador consulta y da de alta
+// acciones del administrador; sin acción, consulta y da de alta. Las del operario y la consulta del cuadrillero están en sus propias api
 switch ($accion) {
-    case 'propia':
-        exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => consultarInstalacionPropia($bd, $idUsuario)]);
-
-    case 'ocupacion':
-        exigirMetodo('POST');
-        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        responderJson(['success' => true, 'data' => actualizarOcupacion($bd, $idUsuario, $datos['capacidadOcupada'] ?? null)]);
-
-    case 'maquinaria':
-        exigirMetodo('POST');
-        $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-        responderJson(['success' => true, 'data' => actualizarMaquinaria($bd, $idUsuario, (array) ($datos['cantidades'] ?? []))]);
-
-    case 'consulta':
-        exigirMetodo('GET');
-        responderJson(['success' => true, 'data' => listarInstalacionesCuadrillero($bd, $idUsuario)]);
-
     case 'detalle':
         exigirMetodo('GET');
         responderJson(['success' => true, 'data' => obtenerDetalleInstalacion($bd, $idUsuario, (int) ($_GET['id'] ?? 0))]);

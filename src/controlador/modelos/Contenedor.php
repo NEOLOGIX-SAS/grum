@@ -33,6 +33,17 @@ class Contenedor
         return (bool) $consulta->fetch();
     }
 
+    // RF-MAP-01: ID, tipo de residuo y ubicación de los contenedores que están en la calle, para que el vecino elija uno en el mapa;
+    // no van los de repuesto, que están guardados, ni los eliminados (RF-CON-05)
+    public static function ubicaciones(PDO $bd): array
+    {
+        $filas = $bd->query(
+            "SELECT id_contenedor AS id, tipo_residuo AS tipo, latitud, longitud FROM contenedor
+             WHERE estado_operativo <> 'Eliminado' AND NOT es_repuesto ORDER BY id_contenedor"
+        )->fetchAll();
+        return array_map(fn($f) => ['id' => (int) $f['id'], 'tipo' => $f['tipo'], 'latitud' => (float) $f['latitud'], 'longitud' => (float) $f['longitud']], $filas);
+    }
+
     // RF-REP-02: cantidad de contenedores en cada estado, sin los eliminados
     public static function porEstado(PDO $bd): array
     {
@@ -193,11 +204,11 @@ class Contenedor
         )->execute([$idAdmin, $id]);
     }
 
-    // RF-CON-02: el cuadrillero actualiza la fecha y hora de la última recogida
-    public static function registrarRecogida(PDO $bd, int $id, string $fecha, int $idUsuario): void
+    // RF-CON-02: el cuadrillero actualiza la fecha y hora de la última recogida con las de ahora
+    public static function registrarRecogida(PDO $bd, int $id, int $idUsuario): void
     {
         $bd->prepare(
-            'UPDATE contenedor SET fecha_ultima_recogida = ?, fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_contenedor = ?'
-        )->execute([$fecha, $idUsuario, $id]);
+            'UPDATE contenedor SET fecha_ultima_recogida = NOW(), fecha_modificacion = NOW(), id_usuario_modificacion = ? WHERE id_contenedor = ?'
+        )->execute([$idUsuario, $id]);
     }
 }

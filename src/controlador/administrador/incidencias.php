@@ -68,19 +68,3 @@ function cancelarIncidencia(PDO $bd, int $idAdmin, int $idIncidencia): void
         responderJson(['success' => false, 'message' => 'Solo se puede cancelar una incidencia Abierta o En curso.'], 409);
     }
 }
-
-// RF-INC-02, RF-INC-04: el cuadrillero consulta solo las incidencias de sus rutas de resolución
-function listarIncidenciasAsignadas(PDO $bd, int $idCuadrillero): array
-{
-    exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    return Incidencia::deCuadrillero($bd, $idCuadrillero);
-}
-
-// RF-INC-02: el cuadrillero solo puede pasar a resuelta la incidencia de una ruta suya en curso
-function resolverIncidencia(PDO $bd, int $idCuadrillero, int $idIncidencia): void
-{
-    exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    if (!Incidencia::resolver($bd, $idIncidencia, $idCuadrillero)) {
-        responderJson(['success' => false, 'message' => 'Solo podés resolver una incidencia En curso de una ruta tuya que esté iniciada.'], 409);
-    }
-}

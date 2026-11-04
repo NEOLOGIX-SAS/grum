@@ -189,6 +189,20 @@ class Instalacion
         )->execute([$ocupacion, $ocupacion, $idUsuario, $id]);
     }
 
+    // RF-INS-03: la entrada de residuos se suma en la base, así dos recepciones a la vez no se pisan; el estado se calcula con la ocupación
+    // anterior más la entrada, y por eso va antes que el cambio de la ocupación
+    public static function sumarOcupacion(PDO $bd, int $id, float $entrada, int $idUsuario): void
+    {
+        $bd->prepare(
+            "UPDATE instalacion SET
+                    estado_operativo = CASE WHEN estado_operativo = 'Fuera de servicio' THEN estado_operativo
+                                            WHEN capacidad_ocupada + ? >= capacidad_total THEN 'Cerrado por capacidad' ELSE 'Activa' END,
+                    capacidad_ocupada = capacidad_ocupada + ?,
+                    fecha_modificacion = NOW(), id_usuario_modificacion = ?
+             WHERE id_instalacion = ?"
+        )->execute([$entrada, $entrada, $idUsuario, $id]);
+    }
+
     // RF-INS-06: cantidad de cada tipo de maquinaria del catálogo en la instalación
     public static function maquinaria(PDO $bd, int $id): array
     {

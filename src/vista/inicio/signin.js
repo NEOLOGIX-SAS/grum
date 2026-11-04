@@ -22,7 +22,7 @@ formLogin.addEventListener('submit', async (evento) => {
     const cuerpo = await respuesta.json();
 
     if (cuerpo.success) {
-      window.location.href = '../vecino/perfil.php';
+      window.location.href = cuerpo.data.cambioClave ? '../vecino/primer-ingreso.php' : '../vecino/incidencias/index.php';
     } else {
       errorMsg.textContent = cuerpo.message;
     }

@@ -4,7 +4,7 @@
 <?php
 $titulo = 'Inicio';
 $descripcion = 'GRUM coordina la recolección, clasificación y disposición de los residuos urbanos de Montevideo, barrio por barrio.';
-$estilos = ['assets/styles/global.css', 'inicio/styles.css', 'assets/styles/footer.css'];
+$estilos = ['assets/styles/global.css', 'assets/styles/encabezado.css', 'assets/styles/landing.css', 'assets/styles/pie.css'];
 require __DIR__ . '/../templates/cabecera.php';
 ?>
 
@@ -13,8 +13,9 @@ require __DIR__ . '/../templates/cabecera.php';
   <!-- encabezado -->
   <header class="header" id="header">
     <div class="container header-bar">
+      <!-- el nombre ya dice GRUM, así que el isotipo no repite el texto alternativo -->
       <a href="#top" class="brand">
-        <img src="../assets/images/grum_logos/imagotipo_monocromatico.png" alt="GRUM" class="brand-icon" />
+        <img src="../assets/images/grum_logos/isotipo_monocromatico.png" alt="" class="brand-icon" />
         <span class="brand-name">GRUM</span>
       </a>
 
@@ -40,7 +41,6 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="hero">
       <div class="container">
         <div class="hero-content" data-revelar>
-          <div class="eyebrow">Gestión de residuos urbanos · Montevideo</div>
           <h1 class="hero-title">Montevideo, más limpia<br><em>cuadra por cuadra.</em></h1>
           <p class="hero-lead">GRUM coordina la recolección, clasificación y disposición final de los residuos urbanos
             de Montevideo, con rutas puntuales por barrio y trazabilidad de punta a punta.</p>
@@ -100,7 +100,6 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="section" id="servicios">
       <div class="container">
         <div class="section-head" data-revelar>
-          <div class="eyebrow">Servicios</div>
           <h2>Todo lo que tu barrio necesita para gestionar sus residuos</h2>
           <p>Estos son servicios de ejemplo. Completalos con la oferta real de GRUM.</p>
         </div>
@@ -182,7 +181,6 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="section section-paper" id="como-funciona">
       <div class="container">
         <div class="section-head" data-revelar>
-          <div class="eyebrow">Cómo funciona</div>
           <h2>El recorrido de tu residuo, parada por parada</h2>
           <p>Un proceso simple, pensado para que cada cuadra sepa cuándo y cómo se recolectan sus residuos.</p>
         </div>
@@ -216,7 +214,6 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="section section-dark" id="impacto">
       <div class="container">
         <div class="section-head" data-revelar>
-          <div class="eyebrow">Impacto</div>
           <h2>Números que se sienten en cada cuadra</h2>
           <p>Datos actuales del sistema GRUM, calculados en el momento.</p>
         </div>
@@ -246,10 +243,8 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="section" id="cobertura">
       <div class="container coverage-layout">
         <div data-revelar>
-          <div class="eyebrow">Cobertura</div>
-          <h2 style="margin-bottom: 1rem;">Presentes en toda Montevideo</h2>
-          <p style="color: var(--moss); margin-bottom: 1.5rem;">Contenedores en funcionamiento según el tipo de
-            residuo que reciben.</p>
+          <h2>Presentes en toda Montevideo</h2>
+          <p class="coverage-lead">Contenedores en funcionamiento según el tipo de residuo que reciben.</p>
           <div class="chips" id="chipsTipos"></div>
           <p class="coverage-note">¿Tenés una consulta sobre la recolección en tu zona? Escribinos y te contamos.</p>
         </div>
@@ -265,7 +260,6 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="section section-paper" id="contacto">
       <div class="container">
         <div class="section-head" data-revelar>
-          <div class="eyebrow">Contacto</div>
           <h2>¿Tenés una consulta sobre tu recolección?</h2>
           <p>Escribinos por el medio que prefieras. Los datos de abajo son de ejemplo.</p>
         </div>
@@ -344,7 +338,7 @@ require __DIR__ . '/../templates/cabecera.php';
               <label for="message">Mensaje</label>
               <textarea id="message" name="message" placeholder="Contanos tu consulta" required></textarea>
             </div>
-            <button type="submit" class="btn btn-accent" style="width: 100%;">Enviar mensaje</button>
+            <button type="submit" class="btn btn-accent">Enviar mensaje</button>
             <p class="form-note">Este formulario todavía no está conectado a un email o CRM: hay que integrarlo antes de
               publicar la página.</p>
             <div class="form-success" id="formSuccess">✓ Mensaje enviado. GRUM te responde a la brevedad.</div>

@@ -1,4 +1,0 @@
-/* en el perfil, el modo oscuro usa un verde secundario más claro que el del resto del panel */
-body.dark-mode {
-  --moss: #80d879;
-}

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../core/respuesta.php';
 exigirMetodo('POST');
 require_once __DIR__ . '/../../core/conexion-bd.php';
 require_once __DIR__ . '/../../core/seguridad.php';
+require_once __DIR__ . '/../../core/sesion.php';
 
 $nombre = trim($_POST['usr_nombre'] ?? '');
 $email = trim($_POST['usr_email'] ?? '');
@@ -43,4 +44,9 @@ try {
     responderJson(['success' => false, 'message' => 'No se pudo crear la cuenta, intentá de nuevo.'], 500);
 }
 
-responderJson(['success' => true, 'message' => 'Cuenta creada. Ya podés iniciar sesión.'], 201);
+// CU-01: la cuenta nueva entra directo a su perfil vecino
+$idUsuario = (int) $bd->lastInsertId();
+abrirSesion($idUsuario, $email, $nombre, 'vecino', false);
+Usuario::registrarAcceso($bd, $idUsuario);
+
+responderJson(['success' => true, 'message' => 'Cuenta creada.'], 201);

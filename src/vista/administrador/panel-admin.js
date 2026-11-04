@@ -1,19 +1,9 @@
 'use strict';
 
-// tablas de gestión: chip del estado de un usuario, un contenedor, un camión, una instalación, una ruta o una incidencia y botones de acción con ícono
+// tablas de gestión: chip del estado de un usuario o un contenedor y botones de acción con ícono
 const CHIP_ESTADO_USUARIO = { Activo: 'resuelto', Suspendido: 'revision', Eliminado: 'baja' };
 // los contenedores eliminados no se muestran (RF-CON-05), así que su estado no lleva chip
 const CHIP_ESTADO_CONTENEDOR = { Funcional: 'resuelto', Mantenimiento: 'revision', Deshabilitado: 'baja' };
-const CHIP_ESTADO_CAMION = {
-  Disponible: 'resuelto',
-  'En circulación': 'recibido',
-  'No disponible': 'revision',
-  Mantenimiento: 'revision',
-  'Dado de baja': 'baja',
-};
-const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
-const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
-const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
 
 // RF-CON-05: el contenedor eliminado ya no se consulta, así que su ID queda sin enlace
 const generarEnlaceContenedor = (id, estado) =>
@@ -58,57 +48,6 @@ const CONFIRMACIONES_BAJA_USUARIO = {
 };
 
 const confirmarBajaUsuario = (accion, u) => confirmar(CONFIRMACIONES_BAJA_USUARIO[accion], CONFIRMACIONES_BAJA_USUARIO[accion].mensaje(u));
-
-// un punto en Google Maps: se completa con "latitud,longitud"
-const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
-
-// zoom de calle fijo del mapa de un contenedor: no se mueve ni se acerca, para eso está el mapa global
-const ZOOM_UBICACION = 17;
-
-// mapa que no se arrastra ni cambia de zoom: solo muestra una ubicación
-const OPCIONES_MAPA_FIJO = {
-  dragging: false,
-  touchZoom: false,
-  scrollWheelZoom: false,
-  doubleClickZoom: false,
-  boxZoom: false,
-  keyboard: false,
-  zoomControl: false,
-};
-
-// calles de OpenStreetMap debajo de un mapa de Leaflet; OpenStreetMap exige mostrar la atribución de sus datos
-const agregarMapaBase = (mapa) =>
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(mapa);
-
-// pedidos de datos que cada mapa sigue esperando, con su indicador de carga
-const cargasMapa = new WeakMap();
-
-// indicador arriba a la derecha del mapa mientras espera el pedido (de la api o de OSRM); se va cuando terminan todos los que tiene en curso. devuelve lo que trae el pedido
-async function mostrarCargaMapa(mapa, pedido) {
-  if (!mapa) return pedido;
-  if (!cargasMapa.has(mapa)) {
-    const indicador = L.control({ position: 'topright' });
-    indicador.onAdd = () => {
-      const elemento = L.DomUtil.create('div', 'mapa-carga');
-      elemento.setAttribute('role', 'status');
-      elemento.setAttribute('aria-label', 'Cargando datos del mapa');
-      return elemento;
-    };
-    cargasMapa.set(mapa, { pendientes: 0, elemento: indicador.addTo(mapa).getContainer() });
-  }
-  const carga = cargasMapa.get(mapa);
-  carga.pendientes++;
-  carga.elemento.hidden = false;
-  try {
-    return await pedido;
-  } finally {
-    carga.pendientes--;
-    carga.elemento.hidden = carga.pendientes === 0;
-  }
-}
 
 // mapa de templates/selector-ubicacion.php: el clic o las coordenadas escritas a mano eligen la ubicación, dentro de Montevideo; crearMarca arma
 // la marca de la ubicación (por defecto, el pin de Leaflet); devuelve cómo mostrar un aviso, poner una ubicación (vacía, la quita), centrar el mapa y redibujar la marca
@@ -176,120 +115,6 @@ function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion))
   };
 }
 
-// mapa fijo centrado en la ubicación de la fila, con la marca que arma crearMarca; el mapa se crea la primera vez y después se reutiliza
-function mostrarUbicacionFija(idMapa, fila, crearMarca) {
-  const elemento = document.getElementById(idMapa);
-  if (typeof L === 'undefined') {
-    elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
-    return;
-  }
-  if (!elemento.mapa) {
-    elemento.mapa = L.map(elemento, OPCIONES_MAPA_FIJO);
-    agregarMapaBase(elemento.mapa);
-  }
-  const posicion = obtenerPosicion(fila);
-  elemento.mapa.setView(posicion, ZOOM_UBICACION);
-  elemento.marca?.remove();
-  elemento.marca = crearMarca(posicion).addTo(elemento.mapa);
-}
-
-// RF-MAP-01: en todos los mapas, el contenedor es un punto chico con el color de su tipo de residuo; su ID aparece al pasar el mouse
-const ESTILO_CONTENEDOR = { radius: 6, color: obtenerVariableCss('--contenedor-borde'), weight: 1, fillOpacity: 1 };
-
-const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...ESTILO_CONTENEDOR, fillColor: COLOR_RESIDUO[tipo] });
-
-const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
-
-// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
-// sobre el mapa (en el mapa global van todas sin destacar)
-function generarMarcaInstalacion(i, destacada = true) {
-  const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
-  const sigla = i.tipo === 'Vertedero' ? 'VE' : 'CA';
-  return `<span class="mapa-marca mapa-marca-instalacion${destacada ? ' mapa-marca-destacada' : ''}" style="background:${color}">${sigla}</span>`;
-}
-
-const mostrarUbicacionInstalacion = (idMapa, i) =>
-  mostrarUbicacionFija(idMapa, i, (posicion) =>
-    L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
-  );
-
-// RF-MAP-04: recorrido de una ruta trazado por las calles con el servicio público de OSRM, que acepta hasta 25 puntos por pedido
-const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
-const MAX_PUNTOS_OSRM = 25;
-// los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
-const trazados = new Map();
-
-const obtenerPosicion = (fila) => [Number(fila.latitud), Number(fila.longitud)];
-
-// cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
-const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
-
-// el recorrido sale de la primera parada, sigue el orden de visita y termina en la instalación de destino
-const obtenerPuntosRuta = (paradas, destino) => [...paradas.map(obtenerPosicion), obtenerPosicion(destino)];
-
-// distancia en metros entre dos puntos [lat, lng] sobre la superficie terrestre
-function calcularDistancia([lat1, lng1], [lat2, lng2]) {
-  const rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad;
-  const dLng = (lng2 - lng1) * rad;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(a));
-}
-
-const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + calcularDistancia(puntos[i], p), 0);
-
-const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
-
-// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta
-async function trazarRecorrido(puntos) {
-  const clave = puntos.map((p) => p.join(',')).join(';');
-  if (trazados.has(clave)) return trazados.get(clave);
-
-  let resultado;
-  try {
-    const linea = [];
-    let metros = 0;
-    for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
-      const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
-      const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
-      const control = new AbortController();
-      const temporizador = setTimeout(() => control.abort(), 8000);
-      const respuesta = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
-      clearTimeout(temporizador);
-      const cuerpo = await respuesta.json();
-      if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
-      linea.push(...cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]));
-      metros += cuerpo.routes[0].distance;
-    }
-    resultado = { linea, metros, porCalles: true };
-  } catch {
-    resultado = { linea: puntos, metros: calcularDistanciaRecta(puntos), porCalles: false };
-  }
-  trazados.set(clave, resultado);
-  return resultado;
-}
-
-// RF-RUT-03, RF-INS-03: avisos de una ruta programada que pasó su hora sin iniciarse o que tiene un destino que no está activo
-function listarAvisosRuta(r) {
-  const avisos = [];
-  if (r.atrasada) avisos.push('Programación atrasada: la ruta no se inició a su hora');
-  if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
-  return avisos;
-}
-
-const formatearNumero = (numero) => numero.toLocaleString('es-UY');
-
-const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
-
-// RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
-const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja' , estable: 'resuelto'};
-
-function generarOcupacionInstalacion(i) {
-  const porcentaje = `${i.porcentaje}%`;
-  const chip = CHIP_CAPACIDAD[i.nivelCapacidad];
-  return chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : porcentaje;
-}
-
 const ICONOS_ACCION = {
   modificar: '<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />',
   suspender: '<circle cx="12" cy="12" r="9" /><path d="M10 9v6M14 9v6" />',
@@ -306,25 +131,8 @@ const generarIconoAccion = (accion) =>
 const generarBotonAccion = (accion, id, titulo, clase = '') =>
   `<button type="button" class="icon-btn${clase}" data-accion="${accion}" data-id="${id}" title="${titulo}" aria-label="${titulo}">${generarIconoAccion(accion)}</button>`;
 
-const SIN_DATOS = 'Sin datos';
-
-// páginas de consulta: cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
-// un tercer elemento opcional es la clase del dato, por ejemplo datos-fila-doble
-function llenarDatos(id, pares) {
-  document.getElementById(id).innerHTML = pares
-    .map(([titulo, valor, clase]) => `<div${clase ? ` class="${clase}"` : ''}><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`)
-    .join('');
-}
-
 // paso de la barra de avance de cada estado de la incidencia
 const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
-
-function formatearTiempo(minutos) {
-  if (minutos === null) return '';
-  if (minutos < 60) return `${minutos} min`;
-  if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
-  return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
-}
 
 // tarjeta de una de las últimas incidencias del dashboard; desde su ID se abre su consulta
 function generarTarjetaIncidencia(inc) {

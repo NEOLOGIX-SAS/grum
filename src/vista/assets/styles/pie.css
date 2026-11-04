@@ -96,6 +96,8 @@
   padding: 0.35rem 0;
   font-size: 0.9rem;
   color: rgba(220, 215, 201, 0.85);
+  /* el correo es una sola palabra larga: en pantallas angostas pasa al renglón siguiente en vez de ensanchar la página */
+  overflow-wrap: anywhere;
 }
 
 .grum-footer-col a:hover,
@@ -116,4 +118,31 @@
 
 .grum-footer-bottom a {
   color: inherit;
+}
+
+/* pie del panel: la misma altura que su encabezado, a la derecha del sidebar */
+.panel-pie {
+  display: flex;
+  align-items: center;
+  min-height: var(--alto-barra);
+  padding: 0 var(--space-3);
+  background: var(--paper);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--moss);
+  font-size: 0.82rem;
+}
+
+.panel-pie a:hover { color: var(--leaf); }
+
+/* en escritorio, el pie empieza donde termina el sidebar y se corre con él al colapsarlo */
+@media (min-width: 861px) {
+  .panel-pie {
+    margin-left: 260px;
+    transition: margin-left 0.2s ease;
+  }
+
+  body.sidebar-collapsed .panel-pie { margin-left: 72px; }
 }

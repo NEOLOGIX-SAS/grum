@@ -41,7 +41,7 @@ $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['an
   </form>
 <?php endif; ?>
 <div class="data-table-wrap">
-  <table class="data-table tabla-fija">
+  <table class="data-table tabla-fija" style="--columnas: <?= count($columnasTabla) ?>">
     <colgroup>
       <?php foreach ($columnasTabla as $columna): ?>
         <col style="width: <?= $columna['ancho'] ?>%" />

@@ -3,21 +3,12 @@
 
   const API_RUTAS = `${URL_APIS}rutas.php`;
 
-  // RF-RUT-03, RF-INS-03: la ruta con avisos lleva un "!" que los muestra al pasar el mouse, uno por línea
-  function generarCeldaEstado(r) {
-    const avisos = listarAvisosRuta(r);
-    const chipEstado = `<span class="status-chip status-chip-${CHIP_ESTADO_RUTA[r.estado]}">${r.estado}</span>`;
-    if (!avisos.length) return chipEstado;
-    const texto = avisos.join('\n');
-    return `${chipEstado} <span class="status-chip status-chip-baja" title="${texto}" aria-label="${texto}">!</span>`;
-  }
-
   // una función por columna, en el orden de los títulos de rutas/index.php
   const CELDAS = [
     (r) => `<a href="ver.php?id=${r.id}" class="enlace-detalle"><strong>${r.codigo}</strong></a>`,
     (r) => escaparHtml(r.tipo),
     (r) => escaparHtml(r.tipoResiduo),
-    generarCeldaEstado,
+    generarCeldaEstadoRuta,
     (r) => escaparHtml(r.matricula),
     (r) => escaparHtml(r.instalacion),
     (r) => r.inicio,

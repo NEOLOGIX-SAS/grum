@@ -1,72 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
-/* tokens: los tonos del modo claro; el modo oscuro del panel de gestión los redefine en dashboard-panel.css */
-:root {
-  --pine: #2c3930;
-  --pine-soft: #3a4a3e;
-  --cream: #dcd7c9;
-  --paper: #f4f2ec;
-  --leaf: #4e9a2a;
-  --leaf-deep: #386f1d;
-  --leaf-light: #a8df65;
-  --moss: #5a6b60;
-  --line: rgba(44, 57, 48, 0.16);
-  --line-on-dark: rgba(220, 215, 201, 0.18);
-  /* fondo del botón principal al pasar el mouse */
-  --pine-intenso: #1e2922;
-  /* texto sobre el verde de acento (botón verde, opción activa del menú, filtro marcado) */
-  --sobre-acento: #fff;
-  /* campos de formulario: fondo, borde, sombra del foco y fondo bloqueado */
-  --campo: #fff;
-  --campo-borde: rgba(44, 57, 48, 0.25);
-  --campo-foco: rgba(44, 57, 48, 0.12);
-  --campo-bloqueado: rgba(44, 57, 48, 0.06);
-  --switch-apagado: rgba(44, 57, 48, 0.2);
-  /* rojo de las acciones de peligro y los avisos */
-  --peligro: #c0392b;
-  /* chips de estado: fondo del neutro y texto del ámbar y del rojo */
-  --chip-neutro: rgba(44, 57, 48, 0.08);
-  --chip-ambar-texto: #8a5a10;
-  --chip-rojo-texto: #a93226;
-  /* mapas: color de cada tipo de residuo (RF-MAP-01) y de la instalación que recibe más de uno (RF-MAP-03) */
-  --residuo-organico: #8a5a2b;
-  --residuo-reciclable: #2f6fd6;
-  --residuo-mezclado: #5f6b63;
-  --residuo-varios: #7b3fa0;
-  /* recorrido y zona que se están dibujando en el mapa del formulario de una ruta */
-  --mapa-borrador: #2c3930;
-  /* punto de un contenedor en los mapas: su borde, el centro del que ya está en otra ruta y el borde del que es parada de la ruta que se arma */
-  --contenedor-borde: #fff;
-  --contenedor-otra-ruta: #fff;
-  --contenedor-parada: #ffd400;
-  /* gráficos de reportes y motivos de incidencia en el mapa: colores en orden fijo, que se distinguen también con daltonismo (RF-REP-02, RF-MAP-02) */
-  --grafico-1: #2a78d6;
-  --grafico-2: #eb6834;
-  --grafico-3: #1baf7a;
-  --grafico-4: #eda100;
-  --grafico-5: #e87ba4;
-
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2.5rem;
-  --space-5: 4rem;
-  --space-6: 6rem;
-  --space-7: 9rem;
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 26px;
-  --shadow-card: 0 4px 24px rgba(44, 57, 48, 0.08);
-  --shadow-pop: 0 12px 32px rgba(44, 57, 48, 0.18);
-
-  --container: 1160px;
-}
-
 /* reset / base */
 * {
   box-sizing: border-box;
@@ -122,36 +55,6 @@ button {
   padding: 0 var(--space-3);
 }
 
-/* eyebrow */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--leaf-deep);
-  margin-bottom: var(--space-2);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--leaf);
-  flex: none;
-}
-
-.eyebrow::after {
-  content: '';
-  width: 40px;
-  height: 0;
-  border-top: 2px dashed currentColor;
-  opacity: 0.5;
-}
-
 /* botones */
 .btn {
   display: inline-flex;
@@ -198,219 +101,6 @@ button {
 
 .btn-ghost:hover {
   border-color: var(--pine);
-}
-
-/* header / navegación principal */
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: rgba(220, 215, 201, 0.88);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-  transition: box-shadow 0.2s ease;
-}
-
-.header.is-scrolled {
-  box-shadow: 0 2px 18px rgba(44, 57, 48, 0.1);
-}
-
-.header-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 76px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-
-.brand-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--pine);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.nav-links {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.nav-links a {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--pine);
-  position: relative;
-  padding: 0.3rem 0;
-}
-
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 0;
-  height: 2px;
-  background: var(--leaf);
-  transition: width 0.2s ease;
-}
-
-.nav-links a:hover::after {
-  width: 100%;
-}
-
-.nav-toggle {
-  display: none;
-  background: none;
-  border: none;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-toggle span,
-.nav-toggle span::before,
-.nav-toggle span::after {
-  content: '';
-  display: block;
-  width: 22px;
-  height: 2px;
-  background: var(--pine);
-  position: relative;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.nav-toggle span::before { position: absolute; top: -7px; }
-.nav-toggle span::after { position: absolute; top: 7px; }
-
-/* menú de cuenta (header de admin / cuadrillero / vecinos) */
-.account-menu {
-  position: relative;
-}
-
-.account-menu-trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.35rem 0.9rem 0.35rem 0.35rem;
-  color: var(--pine);
-}
-
-.account-menu-trigger:hover {
-  border-color: var(--pine);
-}
-
-.account-menu-name {
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-.account-menu-drop {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.5rem);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-card);
-  min-width: 180px;
-  overflow: hidden;
-  z-index: 10;
-}
-
-.account-menu.is-open .account-menu-drop {
-  display: block;
-}
-
-.account-menu-drop a {
-  display: block;
-  padding: 0.75rem 1rem;
-  font-size: 0.9rem;
-  color: var(--pine);
-}
-
-.account-menu-drop a:hover {
-  background: rgba(78, 154, 42, 0.1);
-}
-
-.avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--leaf);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  flex: none;
-}
-
-.avatar-sm {
-  width: 28px;
-  height: 28px;
-  font-size: 0.72rem;
-}
-
-@media (max-width: 860px) {
-  .nav-links { display: none; }
-  .nav-toggle { display: flex; }
-  .header-cta { display: none; }
-  .account-menu-name { display: none; }
-
-  .nav.is-open .nav-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    background: var(--cream);
-    border-bottom: 1px solid var(--line);
-    padding: var(--space-2) var(--space-3) var(--space-3);
-  }
-
-  .nav.is-open .nav-links a {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .nav.is-open .header-cta {
-    display: inline-flex;
-    margin: var(--space-2) var(--space-3) var(--space-3);
-  }
 }
 
 /* formularios base */
@@ -465,6 +155,103 @@ button {
   box-shadow: 0 0 0 3px var(--campo-foco);
 }
 
+/* casilla con su texto al lado, con el alto de un campo para quedar alineada con los de su fila; si el texto no entra, crece */
+.field .campo-casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  color: var(--pine);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.campo-casilla input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--leaf);
+  cursor: pointer;
+}
+
+.campo-casilla a {
+  color: var(--leaf-deep);
+  text-decoration: underline;
+}
+
+/* selector de archivos: el borde punteado avisa que también se puede soltar el archivo encima, y su botón tiene el aspecto de .btn-ghost */
+.field input[type="file"] {
+  height: auto;
+  padding: 0.5rem;
+  border-style: dashed;
+  color: var(--moss);
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+  height: 36px;
+  margin-right: 0.9rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--pine);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.field input[type="file"]:hover { border-color: var(--pine); }
+
+.field input[type="file"]:hover::file-selector-button { border-color: var(--pine); }
+
+/* selector de archivos con un botón al lado, del mismo alto, para quitar lo elegido; el selector se angosta para dejarle lugar */
+.campo-archivo {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.campo-archivo input { min-width: 0; }
+
+/* el botón entra deslizándose desde la derecha mientras se abre a lo ancho, así el selector se angosta de a poco, y al ocultarse sale igual */
+.campo-archivo .btn {
+  height: auto;
+  max-width: 12rem;
+  overflow: hidden;
+  transition-property: max-width, padding, border-width, border-color, margin, opacity, transform, display;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+/* .btn define su display, así que el atributo hidden solo no lo oculta; el margen negativo descuenta el espacio entre el selector y el botón */
+.campo-archivo .btn[hidden] {
+  display: none;
+  max-width: 0;
+  padding-inline: 0;
+  border-width: 0;
+  margin-left: calc(-1 * var(--space-1));
+  opacity: 0;
+  transform: translateX(1rem);
+}
+
+@starting-style {
+  .campo-archivo .btn:not([hidden]) {
+    max-width: 0;
+    padding-inline: 0;
+    border-width: 0;
+    margin-left: calc(-1 * var(--space-1));
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campo-archivo .btn { transition: none; }
+}
+
 /* un campo bloqueado se ve apagado: muestra el dato pero no se puede cambiar; igual en inputs, desplegables y textos largos, en cualquier navegador */
 .field input:disabled,
 .field select:disabled,
@@ -496,45 +283,128 @@ button {
 
 .form-success.is-visible { display: flex; }
 
-/* footer (base) */
-.footer {
-  background: var(--pine);
-  color: rgba(220, 215, 201, 0.85);
-  padding: var(--space-6) 0 var(--space-3);
+/* página suelta, sin encabezado ni panel, con su contenido en una columna centrada (como el primer ingreso del empleado) */
+.pantalla-centrada {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: var(--paper);
 }
 
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  padding-top: var(--space-3);
-  font-size: 0.82rem;
-  color: rgba(220, 215, 201, 0.55);
+.pantalla-centrada > * {
+  width: 100%;
+  max-width: 440px;
 }
 
-.footer-bottom a:hover { color: var(--leaf-light); }
-
-/* modo oscuro con la clase dark-mode en <body>, que alternan perfil.js, cuadrillero.js y el botón del encabezado del panel (panel.js) */
-body.dark-mode {
-  --paper: #1b201d;
-  --line: #333b35;
-  --pine: #547a2f;
-  --moss: #589053;
-  --leaf: #5cbf3a;
-  --leaf-deep: #7fd15e;
-  --cream: #1b201d;
-
-  background-color: #0f1311;
-  color: var(--pine);
+.pantalla-centrada-logo {
+  height: 64px;
+  margin: 0 auto var(--space-4);
 }
 
-body.dark-mode .header {
-  background: rgba(15, 19, 17, 0.92);
+.view-head { margin-bottom: var(--space-3); }
+
+.view-head h2,
+.bloque-titulo h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.35rem;
 }
 
-body.dark-mode .footer {
-  background: #0f1311;
-  border-top: 1px solid var(--line);
+.view-head p {
+  color: var(--moss);
+  font-size: 0.95rem;
 }
+
+.btn-peligro {
+  background: #c0392b;
+  color: #fff;
+}
+
+.btn-peligro:hover { background: #a93226; }
+
+/* página de texto largo, como la política de privacidad: una columna angosta para leer cómodo, con títulos, párrafos, listas y tablas */
+.documento {
+  max-width: 780px;
+  padding-block: var(--space-3) var(--space-5);
+}
+
+.documento-encabezado { margin: var(--space-4) 0 var(--space-3); }
+
+.documento h1 {
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  margin-bottom: var(--space-1);
+}
+
+.documento h2 {
+  font-size: 1.35rem;
+  margin: var(--space-4) 0 var(--space-2);
+  scroll-margin-top: var(--space-2);
+}
+
+.documento h3 {
+  font-size: 1.05rem;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.documento p,
+.documento ul,
+.documento ol,
+.documento-tabla { margin-bottom: var(--space-2); }
+
+.documento ul,
+.documento ol { padding-left: 1.25rem; }
+
+.documento ul { list-style: disc; }
+
+.documento li + li { margin-top: 0.35rem; }
+
+.documento a:not(.btn) {
+  color: var(--leaf-deep);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.documento code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.documento-fecha {
+  color: var(--moss);
+  font-size: 0.9rem;
+}
+
+/* recuadro del resumen y del índice */
+.documento-recuadro {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.documento-recuadro h2 { margin-top: 0; }
+
+.documento-recuadro > :last-child { margin-bottom: 0; }
+
+/* en una pantalla angosta, la tabla se desliza de costado dentro de su recuadro */
+.documento-tabla { overflow-x: auto; }
+
+.documento table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.documento th,
+.documento td {
+  padding: var(--space-1) 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.documento th { font-family: var(--font-display); }

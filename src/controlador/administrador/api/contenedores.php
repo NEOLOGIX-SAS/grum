@@ -7,12 +7,7 @@ require_once __DIR__ . '/../contenedores.php';
 
 $idUsuario = requerirSesion('vecino');
 
-// el cuadrillero registra la recogida; sin acción, el administrador consulta y da de alta
-if (($_GET['accion'] ?? '') === 'recogida') {
-    exigirMetodo('POST');
-    $datos = json_decode(file_get_contents('php://input'), true) ?? [];
-    responderJson(['success' => true, 'data' => registrarRecogida($bd, $idUsuario, $datos)]);
-}
+// acciones del administrador; sin acción, consulta y da de alta. La recogida del cuadrillero está en cuadrillero/api/rutas.php
 
 // la tabla de contenedores pide de a tramos; el mapa los pide a todos con un GET sin acción
 if (($_GET['accion'] ?? '') === 'listar') {

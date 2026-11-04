@@ -18,10 +18,6 @@
   color: var(--cream);
 }
 
-.section-dark .eyebrow {
-  color: var(--leaf-light);
-}
-
 .section-dark .btn-ghost {
   border-color: var(--line-on-dark);
   color: var(--cream);
@@ -51,10 +47,10 @@
 }
 
 .section-dark .section-head p {
-  color: rgba(220, 215, 201, 0.72);
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
 }
 
-/* hero */
+/* portada; arriba deja lugar para el encabezado fijo, que mide 76px (encabezado.css) */
 .hero {
   padding: calc(76px + var(--space-6)) 0 var(--space-6);
   position: relative;
@@ -121,7 +117,7 @@
   max-width: 16ch;
 }
 
-/* ilustración de ruta en el hero */
+/* ilustración de una ruta en la portada */
 .hero-map {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -198,14 +194,14 @@
 .service-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-card);
-  border-color: rgba(78, 154, 42, 0.35);
+  border-color: color-mix(in srgb, var(--leaf) 35%, transparent);
 }
 
 .service-card-icon {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
-  background: rgba(78, 154, 42, 0.12);
+  background: color-mix(in srgb, var(--leaf) 12%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,7 +211,7 @@
 
 .service-card h3 {
   font-size: 1.08rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-1);
 }
 
 .service-card p {
@@ -223,7 +219,7 @@
   font-size: 0.94rem;
 }
 
-/* cómo funciona (ruta de proceso) */
+/* cómo funciona: el proceso como las paradas de una ruta */
 .route-steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -299,7 +295,7 @@
 .route-step:first-child .route-step-marker {
   background: var(--leaf);
   border-color: var(--leaf-deep);
-  color: #fff;
+  color: var(--sobre-acento);
 }
 
 .route-step h3 {
@@ -313,7 +309,7 @@
   max-width: 28ch;
 }
 
-/* impacto */
+/* impacto; las tarjetas son de la landing y no las de panel-control.css, que esta página no carga */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -332,7 +328,7 @@
   border: 1px solid var(--line-on-dark);
   border-radius: var(--radius-md);
   padding: var(--space-3);
-  background: rgba(220, 215, 201, 0.05);
+  background: color-mix(in srgb, var(--cream) 5%, transparent);
 }
 
 .stat-card-value {
@@ -344,7 +340,7 @@
 
 .stat-card-label {
   font-size: 0.85rem;
-  color: rgba(220, 215, 201, 0.72);
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
 }
 
 /* cobertura */
@@ -359,6 +355,15 @@
   .coverage-layout { grid-template-columns: 1fr; }
 }
 
+.coverage-layout h2 {
+  margin-bottom: var(--space-2);
+}
+
+.coverage-lead {
+  color: var(--moss);
+  margin-bottom: var(--space-3);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -368,7 +373,7 @@
 .chip {
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  padding: 0.5rem 0.9rem;
+  padding: var(--space-1) 0.9rem;
   border-radius: 999px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -378,7 +383,7 @@
 .chip-on {
   background: var(--leaf);
   border-color: var(--leaf-deep);
-  color: #fff;
+  color: var(--sobre-acento);
 }
 
 .coverage-note {
@@ -442,7 +447,7 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  background: rgba(78, 154, 42, 0.12);
+  background: color-mix(in srgb, var(--leaf) 12%, transparent);
   color: var(--leaf-deep);
   display: flex;
   align-items: center;
@@ -469,7 +474,11 @@
   padding: var(--space-4);
 }
 
-/* reveal on scroll */
+.contact-form .btn {
+  width: 100%;
+}
+
+/* aparición al hacer scroll */
 [data-revelar] {
   opacity: 0;
   transform: translateY(18px);
@@ -495,33 +504,4 @@
     opacity: 1;
     transform: none;
   }
-}
-
-/* modo oscuro propio de la landing, con colores distintos a los del panel interno */
-body.dark-mode {
-  --pine: #eef1ec;
-  --cream: #141815;
-  --paper: #1c211d;
-  --leaf: #5cbf3a;
-  --leaf-deep: #8fdc6a;
-  --leaf-light: #a8df65;
-  --moss: #a6b3a9;
-  --line: rgba(220, 215, 201, 0.14);
-  --line-on-dark: rgba(220, 215, 201, 0.18);
-}
-
-body.dark-mode .header {
-  background: rgba(20, 24, 21, 0.88);
-}
-
-body.dark-mode .service-card-icon,
-body.dark-mode .contact-info-icon {
-  background: rgba(92, 191, 58, 0.18);
-}
-
-body.dark-mode .field input,
-body.dark-mode .field textarea {
-  background: #22271f;
-  color: var(--pine);
-  border-color: var(--line);
 }

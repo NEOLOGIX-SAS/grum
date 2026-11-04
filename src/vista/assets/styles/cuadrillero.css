@@ -1,0 +1,76 @@
+/* ruta en curso: se usa en el celular durante el recorrido, así que el avance se lee de un vistazo */
+.parada-actual-avance {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--pine);
+  line-height: 1.1;
+}
+
+/* "Recogido" es la acción de cada parada, así que ocupa el doble que "Saltear" */
+.parada-actual-botones {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.btn-recogido { flex: 2; }
+
+.btn-saltear { flex: 1; }
+
+/* en una pantalla ancha, los botones ocupan el lugar que queda a la derecha de los datos del contenedor; con los botones, los datos tienen
+   un ancho fijo, así los botones no cambian de ancho con el nombre de la calle. En una más angosta, los botones van debajo, a todo el ancho */
+@media (min-width: 1100px) {
+  .parada-actual-cuerpo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .parada-actual-cuerpo .datos {
+    grid-template-columns: repeat(3, auto);
+    column-gap: var(--space-3);
+  }
+
+  .parada-actual-cuerpo:has(.btn-recogido) .datos { grid-template-columns: 6rem 14rem 6rem; }
+
+  .parada-actual-cuerpo .datos > div { min-width: 0; }
+
+  /* la calle que no entra termina en "..." y se ve completa al pasar el mouse */
+  .calle-actual {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .parada-actual-botones { margin-top: 0; }
+}
+
+/* en el celular, los botones van uno debajo del otro y "Recogido" es más alto, para tocarlo sin errar */
+@media (max-width: 860px) {
+  .parada-actual-botones { flex-direction: column; }
+
+  .btn-recogido,
+  .btn-saltear { flex: none; }
+
+  .btn-recogido {
+    height: 56px;
+    font-size: 1.05rem;
+  }
+}
+
+/* en la tabla de paradas, "Salteado" va con su botón "Recogido" al lado */
+.estado-parada { align-items: center; }
+
+/* "Ajustar zoom" ocupa todo el ancho que tiene al costado del mapa, o debajo en el celular */
+.btn-ajustar-zoom { flex: 1; }
+
+/* la parada actual resalta sobre el recorrido */
+.mapa-marca-actual {
+  border-radius: 50%;
+  background: var(--leaf);
+  box-shadow: 0 0 0 3px var(--pine), 0 2px 8px rgba(0, 0, 0, 0.5);
+}

@@ -14,9 +14,6 @@
     Vandalizado: obtenerVariableCss('--grafico-4'),
     Otro: obtenerVariableCss('--grafico-5'),
   };
-  // zona urbana en la que arranca el mapa
-  const CENTRO_CIUDAD = [-34.8836, -56.1817];
-  const ZOOM_CIUDAD = 13;
 
   let mapa = null;
   let capas = null;

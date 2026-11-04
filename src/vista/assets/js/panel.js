@@ -15,6 +15,123 @@ const COLOR_RESIDUO = {
 // color de una instalación que acepta más de un tipo de residuo (RF-MAP-03)
 const COLOR_VARIOS = obtenerVariableCss('--residuo-varios');
 
+// zona urbana en la que arrancan los mapas de toda la ciudad
+const CENTRO_CIUDAD = [-34.8836, -56.1817];
+const ZOOM_CIUDAD = 13;
+
+// calles de OpenStreetMap debajo de un mapa de Leaflet; OpenStreetMap exige mostrar la atribución de sus datos
+const agregarMapaBase = (mapa) =>
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(mapa);
+
+// RF-MAP-01: en todos los mapas, el contenedor es un punto chico con el color de su tipo de residuo; su ID aparece al pasar el mouse
+const ESTILO_CONTENEDOR = { radius: 6, color: obtenerVariableCss('--contenedor-borde'), weight: 1, fillOpacity: 1 };
+
+const crearPuntoContenedor = (posicion, tipo) => L.circleMarker(posicion, { ...ESTILO_CONTENEDOR, fillColor: COLOR_RESIDUO[tipo] });
+
+const obtenerPosicion = (fila) => [Number(fila.latitud), Number(fila.longitud)];
+
+// zoom de calle fijo del mapa de un contenedor: no se mueve ni se acerca, para eso está el mapa global
+const ZOOM_UBICACION = 17;
+
+// mapa que no se arrastra ni cambia de zoom: solo muestra una ubicación
+const OPCIONES_MAPA_FIJO = {
+  dragging: false,
+  touchZoom: false,
+  scrollWheelZoom: false,
+  doubleClickZoom: false,
+  boxZoom: false,
+  keyboard: false,
+  zoomControl: false,
+};
+
+// mapa fijo centrado en la ubicación de la fila, con la marca que arma crearMarca; el mapa se crea la primera vez y después se reutiliza
+function mostrarUbicacionFija(idMapa, fila, crearMarca) {
+  const elemento = document.getElementById(idMapa);
+  if (typeof L === 'undefined') {
+    elemento.textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
+    return;
+  }
+  if (!elemento.mapa) {
+    elemento.mapa = L.map(elemento, OPCIONES_MAPA_FIJO);
+    agregarMapaBase(elemento.mapa);
+  }
+  const posicion = obtenerPosicion(fila);
+  elemento.mapa.setView(posicion, ZOOM_UBICACION);
+  elemento.marca?.remove();
+  elemento.marca = crearMarca(posicion).addTo(elemento.mapa);
+}
+
+const mostrarUbicacionContenedor = (idMapa, c) => mostrarUbicacionFija(idMapa, c, (posicion) => crearPuntoContenedor(posicion, c.tipo).bindTooltip(`Contenedor #${c.id}`));
+
+// la instalación se marca con su sigla y el color de sus residuos (generarMarcaInstalacion); tiposResiduo es una lista
+const mostrarUbicacionInstalacion = (idMapa, i) =>
+  mostrarUbicacionFija(idMapa, i, (posicion) =>
+    L.marker(posicion, { interactive: false, icon: L.divIcon({ className: '', html: generarMarcaInstalacion(i), iconSize: [40, 40], iconAnchor: [20, 20] }) })
+  );
+
+// RF-CAM-01: celda del vehículo en las tablas de camiones: marca y modelo, con el año entre paréntesis
+function generarCeldaVehiculo(c) {
+  const nombre = escaparHtml([c.marca, c.modelo].filter(Boolean).join(' '));
+  if (!c.anio) return nombre || '—';
+  return nombre ? `${nombre} (${c.anio})` : c.anio;
+}
+
+// RF-CAM-01: la matrícula son 3 letras y 4 números; se acepta con minúsculas, espacios o guiones y queda escrita como corresponde.
+// Devuelve la matrícula, o null si no es válida, y entonces el campo muestra el aviso
+function validarMatricula(input) {
+  const matricula = input.value.toUpperCase().replace(/[\s-]/g, '');
+  input.value = matricula;
+  input.setCustomValidity(/^[A-Z]{3}[0-9]{4}$/.test(matricula) ? '' : 'Escribí la matrícula con 3 letras y 4 números, por ejemplo SIM0001.');
+  return input.reportValidity() ? matricula : null;
+}
+
+// un punto en Google Maps: se completa con "latitud,longitud"
+const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
+
+const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
+
+// la ocupación de una instalación en kilos y en porcentaje de su capacidad total, por ejemplo "131.000 kg (26%)"
+const formatearOcupacion = (kilos, total) => `${formatearKilos(kilos)} (${Math.floor((Number(kilos) / Number(total)) * 100)}%)`;
+
+// RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
+const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja', estable: 'resuelto' };
+
+function generarOcupacionInstalacion(i) {
+  const porcentaje = `${i.porcentaje}%`;
+  const chip = CHIP_CAPACIDAD[i.nivelCapacidad];
+  return chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : porcentaje;
+}
+
+// pedidos de datos que cada mapa sigue esperando, con su indicador de carga
+const cargasMapa = new WeakMap();
+
+// indicador arriba a la derecha del mapa mientras espera el pedido (de la api o de OSRM); se va cuando terminan todos los que tiene en curso. devuelve lo que trae el pedido
+async function mostrarCargaMapa(mapa, pedido) {
+  if (!mapa) return pedido;
+  if (!cargasMapa.has(mapa)) {
+    const indicador = L.control({ position: 'topright' });
+    indicador.onAdd = () => {
+      const elemento = L.DomUtil.create('div', 'mapa-carga');
+      elemento.setAttribute('role', 'status');
+      elemento.setAttribute('aria-label', 'Cargando datos del mapa');
+      return elemento;
+    };
+    cargasMapa.set(mapa, { pendientes: 0, elemento: indicador.addTo(mapa).getContainer() });
+  }
+  const carga = cargasMapa.get(mapa);
+  carga.pendientes++;
+  carga.elemento.hidden = false;
+  try {
+    return await pedido;
+  } finally {
+    carga.pendientes--;
+    carga.elemento.hidden = carga.pendientes === 0;
+  }
+}
+
 // utilidades
 function mostrarExito(elemento) {
   elemento.classList.add('is-visible');
@@ -33,6 +150,72 @@ function mostrarAvisoExito(texto) {
 document.addEventListener('click', (evento) => {
   evento.target.closest('.aviso-cerrar')?.closest('.aviso-cerrable')?.classList.remove('is-visible');
 });
+
+const formatearNumero = (numero) => numero.toLocaleString('es-UY');
+
+// RF-INC-04: tiempo desde la apertura de una incidencia hasta su resolución, o hasta ahora si sigue pendiente
+function formatearTiempo(minutos) {
+  if (minutos === null) return '';
+  if (minutos < 60) return `${minutos} min`;
+  if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
+  return `${Math.floor(minutos / 1440)} d ${Math.floor((minutos % 1440) / 60)} h`;
+}
+
+// RF-INC-04: el tiempo desde la apertura, hasta la resolución si ya se resolvió
+function formatearTiempoIncidencia(i) {
+  if (i.minutos === null) return 'No se cuenta: la incidencia se canceló';
+  return i.estado === 'Resuelta' ? `Se resolvió en ${formatearTiempo(i.minutos)}` : `Abierta hace ${formatearTiempo(i.minutos)}`;
+}
+
+// chip del estado de una incidencia, en las tablas del administrador y del vecino
+const CHIP_ESTADO_INCIDENCIA = { Abierta: 'recibido', 'En curso': 'revision', Resuelta: 'resuelto', Cancelada: 'baja' };
+
+// chip del estado de un camión y de una instalación, en las consultas del administrador y del cuadrillero
+const CHIP_ESTADO_CAMION = {
+  Disponible: 'resuelto',
+  'En circulación': 'recibido',
+  'No disponible': 'revision',
+  Mantenimiento: 'revision',
+  'Dado de baja': 'baja',
+};
+const CHIP_ESTADO_INSTALACION = { Activa: 'resuelto', 'Cerrado por capacidad': 'revision', 'Fuera de servicio': 'baja' };
+
+// chip del estado de una ruta, en las tablas y consultas del administrador y del cuadrillero
+const CHIP_ESTADO_RUTA = { Programada: 'recibido', 'En curso': 'revision', Finalizada: 'resuelto', Cancelada: 'baja' };
+
+// RF-RUT-03, RF-INS-03: avisos de una ruta programada que pasó su hora sin iniciarse o que tiene un destino que no está activo
+function listarAvisosRuta(r) {
+  const avisos = [];
+  if (r.atrasada) avisos.push('Programación atrasada: la ruta no se inició a su hora');
+  if (r.estado === 'Programada' && r.estadoInstalacion !== 'Activa') avisos.push(`Destino no activo (${r.estadoInstalacion})`);
+  return avisos;
+}
+
+// RF-RUT-03, RF-INS-03: celda del estado de una ruta en una tabla; con avisos, lleva un "!" que los muestra al pasar el mouse, uno por línea
+function generarCeldaEstadoRuta(r) {
+  const avisos = listarAvisosRuta(r);
+  const chipEstado = `<span class="status-chip status-chip-${CHIP_ESTADO_RUTA[r.estado]}">${r.estado}</span>`;
+  if (!avisos.length) return chipEstado;
+  const texto = avisos.join('\n');
+  return `${chipEstado} <span class="status-chip status-chip-baja" title="${texto}" aria-label="${texto}">!</span>`;
+}
+
+// tarjeta de .stats-grid con su etiqueta y su valor; la destacada lleva el valor en verde
+const generarTarjetaEstadistica = (tarjeta) => `
+  <div class="stat-card">
+    <div class="stat-card-label">${tarjeta.etiqueta}</div>
+    <div class="stat-card-value${tarjeta.destacada ? ' is-accent' : ''}">${formatearNumero(tarjeta.valor)}</div>
+  </div>`;
+
+const SIN_DATOS = 'Sin datos';
+
+// páginas de consulta: cada bloque es una lista de pares título y valor; un dato que no existe se muestra como "sin datos"
+// un tercer elemento opcional es la clase del dato, por ejemplo datos-fila-doble
+function llenarDatos(id, pares) {
+  document.getElementById(id).innerHTML = pares
+    .map(([titulo, valor, clase]) => `<div${clase ? ` class="${clase}"` : ''}><dt>${titulo}</dt><dd>${valor ?? SIN_DATOS}</dd></div>`)
+    .join('');
+}
 
 function escaparHtml(texto) {
   const elemento = document.createElement('div');
@@ -77,13 +260,16 @@ document.addEventListener('mouseover', (evento) => {
   else celda.removeAttribute('title');
 });
 
-// valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato
+// valor de una celda para ordenar: fecha dd/mm/aaaa (con hora opcional), número o texto; null si la celda no tiene dato. El número puede
+// tener puntos de miles y coma decimal, como "120.000 kg" o "8,75 km". Una celda con un elemento data-orden se ordena por ese número
 function obtenerValorOrden(celda) {
+  const marca = celda.querySelector('[data-orden]');
+  if (marca) return Number(marca.dataset.orden);
   const texto = celda.textContent.trim();
   if (texto === '' || texto === '—' || texto === 'Sin datos') return null;
   const fecha = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
   if (fecha) return new Date(fecha[3], fecha[2] - 1, fecha[1], fecha[4] ?? 0, fecha[5] ?? 0).getTime();
-  if (/^-?\d/.test(texto)) return parseFloat(texto);
+  if (/^-?\d/.test(texto)) return parseFloat(texto.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
   return texto;
 }
 
@@ -237,6 +423,11 @@ function confirmar({ titulo, boton, peligro, cancelar = 'Cancelar' }, mensaje) {
   });
 }
 
+// la preferencia también se guarda en una cookie, que viaja con cada pedido: así templates/panel.php arma la página ya con ella y no se ve primero el estado por defecto
+const guardarCookiePreferencia = (clave, valor) => {
+  document.cookie = `${clave}=${valor}; path=/; max-age=31536000; SameSite=Lax`;
+};
+
 // colapso del panel lateral a íconos (desktop)
 function iniciarColapsoSidebar() {
   const layout = document.getElementById('dashLayout');
@@ -256,12 +447,16 @@ function iniciarColapsoSidebar() {
     });
   }
 
-  aplicarColapso(localStorage.getItem('sidebarCollapsed') === 'true');
+  // al cargar, la cookie se copia de localStorage, así también la tiene quien eligió antes de que existiera
+  const estaColapsadoGuardado = localStorage.getItem('sidebarCollapsed') === 'true';
+  aplicarColapso(estaColapsadoGuardado);
+  guardarCookiePreferencia('sidebarCollapsed', estaColapsadoGuardado);
 
   btnColapsar.addEventListener('click', () => {
     const estaColapsado = !sidebar.classList.contains('is-collapsed');
     aplicarColapso(estaColapsado);
     localStorage.setItem('sidebarCollapsed', estaColapsado);
+    guardarCookiePreferencia('sidebarCollapsed', estaColapsado);
   });
 }
 
@@ -296,12 +491,15 @@ function iniciarModoOscuro() {
     btnModo.title = esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
   }
 
-  aplicarModo(localStorage.getItem('darkMode') === 'true');
+  const esOscuroGuardado = localStorage.getItem('darkMode') === 'true';
+  aplicarModo(esOscuroGuardado);
+  guardarCookiePreferencia('darkMode', esOscuroGuardado);
 
   btnModo.addEventListener('click', () => {
     const esOscuro = !document.body.classList.contains('dark-mode');
     aplicarModo(esOscuro);
     localStorage.setItem('darkMode', esOscuro);
+    guardarCookiePreferencia('darkMode', esOscuro);
   });
 }
 
@@ -309,3 +507,120 @@ function iniciarModoOscuro() {
 iniciarModoOscuro();
 iniciarColapsoSidebar();
 iniciarSidebarMovil();
+
+// RF-MAP-03: la instalación lleva el color de su tipo de residuo, o el de varios si acepta más de uno, y VE o CA según su tipo; destacada, resalta
+// sobre el mapa (en el mapa global van todas sin destacar)
+function generarMarcaInstalacion(i, destacada = true) {
+  const color = i.tiposResiduo.length === 1 ? COLOR_RESIDUO[i.tiposResiduo[0]] : COLOR_VARIOS;
+  const sigla = i.tipo === 'Vertedero' ? 'VE' : 'CA';
+  return `<span class="mapa-marca mapa-marca-instalacion${destacada ? ' mapa-marca-destacada' : ''}" style="background:${color}">${sigla}</span>`;
+}
+
+// RF-MAP-04: recorrido de una ruta trazado por las calles con el servicio público de OSRM, que acepta hasta 25 puntos por pedido
+const URL_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+const MAX_PUNTOS_OSRM = 25;
+// los trazados ya pedidos a OSRM se guardan por clave para no volver a pedirlos
+const trazados = new Map();
+
+// cada ruta tiene un color distinto: el tono avanza por el ángulo áureo según su número
+const obtenerColorRuta = (id) => `hsl(${Math.round((id * 137.508) % 360)}, 75%, 40%)`;
+
+// el recorrido sale de la primera parada, sigue el orden de visita y termina en la instalación de destino
+const obtenerPuntosRuta = (paradas, destino) => [...paradas.map(obtenerPosicion), obtenerPosicion(destino)];
+
+// distancia en metros entre dos puntos [lat, lng] sobre la superficie terrestre
+function calcularDistancia([lat1, lng1], [lat2, lng2]) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+const calcularDistanciaRecta = (puntos) => puntos.slice(1).reduce((total, p, i) => total + calcularDistancia(puntos[i], p), 0);
+
+const formatearKm = (metros) => `${(metros / 1000).toFixed(2).replace('.', ',')} km`;
+
+// pide a OSRM el camino por calles en tramos; si falla, el recorrido se dibuja en línea recta. cortes tiene la posición de cada punto en la línea,
+// para partir el recorrido en una parada
+async function trazarRecorrido(puntos) {
+  const clave = puntos.map((p) => p.join(',')).join(';');
+  if (trazados.has(clave)) return trazados.get(clave);
+
+  let resultado;
+  try {
+    const linea = [];
+    const cortes = [0];
+    let metros = 0;
+    for (let i = 0; i < puntos.length - 1; i += MAX_PUNTOS_OSRM - 1) {
+      const tramo = puntos.slice(i, i + MAX_PUNTOS_OSRM);
+      const coords = tramo.map(([lat, lng]) => `${lng},${lat}`).join(';');
+      const control = new AbortController();
+      const temporizador = setTimeout(() => control.abort(), 8000);
+      const respuesta = await fetch(`${URL_OSRM}${coords}?overview=full&geometries=geojson`, { signal: control.signal });
+      clearTimeout(temporizador);
+      const cuerpo = await respuesta.json();
+      if (cuerpo.code !== 'Ok') throw new Error(cuerpo.code);
+      const lineaTramo = cuerpo.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      // el trazado pasa, en orden, por la ubicación sobre la calle de cada punto (su waypoint); el primero ya es el último del tramo anterior
+      let desde = 0;
+      for (const { location: [lng, lat] } of cuerpo.waypoints.slice(1)) {
+        const posicion = lineaTramo.findIndex((p, j) => j >= desde && calcularDistancia(p, [lat, lng]) < 1);
+        if (posicion !== -1) desde = posicion;
+        cortes.push(linea.length + desde);
+      }
+      linea.push(...lineaTramo);
+      metros += cuerpo.routes[0].distance;
+    }
+    resultado = { linea, cortes, metros, porCalles: true };
+  } catch {
+    resultado = { linea: puntos, cortes: puntos.map((_, i) => i), metros: calcularDistanciaRecta(puntos), porCalles: false };
+  }
+  trazados.set(clave, resultado);
+  return resultado;
+}
+
+const formatearDistanciaRecorrido = ({ metros, porCalles }) => formatearKm(metros) + (porCalles ? '' : ' (en línea recta: no se pudo consultar el trazado por calles)');
+
+// RF-MAP-04: el recorrido de una ruta va en línea llena, con el color de la ruta
+const ESTILO_RECORRIDO = { weight: 5, opacity: 0.85, interactive: false };
+
+// RF-MAP-04: las paradas en orden de visita, con el color de la ruta, y la instalación de destino
+function agregarParadasRuta(mapa, r, color) {
+  r.paradas.forEach((p) =>
+    L.circleMarker(obtenerPosicion(p), { radius: 5, color, fillColor: color, fillOpacity: 1, weight: 1 })
+      .bindTooltip(`Parada ${p.orden} - contenedor #${p.id}`)
+      .addTo(mapa)
+  );
+  L.marker(obtenerPosicion(r), {
+    interactive: false,
+    icon: L.divIcon({ className: '', html: generarMarcaInstalacion({ tipo: r.tipoInstalacion, tiposResiduo: r.residuosDestino }), iconSize: [40, 40], iconAnchor: [20, 20] }),
+  }).addTo(mapa);
+}
+
+// días de la frecuencia; con los siete, "Todos los días"
+function formatearFrecuencia(dias) {
+  if (!dias) return 'Sin frecuencia';
+  return dias.split(', ').length === 7 ? 'Todos los días' : dias;
+}
+
+const formatearParadas = (cantidad) => `${cantidad} ${cantidad === 1 ? 'contenedor' : 'contenedores'}`;
+
+// RF-MAP-04: mapa fijo con las paradas y el destino, y el recorrido con la distancia total, que se escribe en idDistancia cuando llega de OSRM
+async function mostrarRecorridoRuta(idMapa, idDistancia, r) {
+  const puntos = obtenerPuntosRuta(r.paradas, r);
+  const color = obtenerColorRuta(r.id);
+  let mapa = null;
+  if (typeof L === 'undefined') {
+    document.getElementById(idMapa).textContent = 'No se pudo cargar el mapa. Revisá la conexión a internet.';
+  } else {
+    mapa = L.map(idMapa, OPCIONES_MAPA_FIJO);
+    agregarMapaBase(mapa);
+    agregarParadasRuta(mapa, r, color);
+    mapa.fitBounds(L.latLngBounds(puntos), { padding: [24, 24] });
+  }
+
+  const trazado = await mostrarCargaMapa(mapa, trazarRecorrido(puntos));
+  document.getElementById(idDistancia).textContent = formatearDistanciaRecorrido(trazado);
+  if (mapa) L.polyline(trazado.linea, { ...ESTILO_RECORRIDO, color }).addTo(mapa);
+}

@@ -1,0 +1,60 @@
+/* panel lateral en verde con el texto claro; la opción activa se invierte: fondo claro y texto verde */
+body {
+  --lateral-fondo: var(--leaf-deep);
+  --lateral-texto: #fff;
+  --lateral-texto-suave: rgba(255, 255, 255, 0.85);
+  --lateral-linea: rgba(255, 255, 255, 0.22);
+  --lateral-hover: rgba(255, 255, 255, 0.12);
+  --lateral-activo-fondo: var(--paper);
+  --lateral-activo-texto: var(--leaf-deep);
+}
+
+/* en el modo oscuro, un verde apagado y la opción activa como la del administrador */
+body.dark-mode {
+  --lateral-fondo: #1e3a14;
+  --lateral-texto: var(--pine);
+  --lateral-texto-suave: var(--moss);
+  --lateral-linea: var(--line);
+  --lateral-hover: rgba(228, 225, 215, 0.08);
+  --lateral-activo-fondo: var(--leaf);
+  --lateral-activo-texto: var(--sobre-acento);
+}
+
+.dash-sidebar {
+  background: var(--lateral-fondo);
+  border-color: transparent;
+  color: var(--lateral-texto);
+}
+
+.dash-user-meta,
+.dash-nav-item { color: var(--lateral-texto-suave); }
+
+.dash-nav-item:hover {
+  background: var(--lateral-hover);
+  color: var(--lateral-texto);
+}
+
+.dash-nav-item.is-active {
+  background: var(--lateral-activo-fondo);
+  color: var(--lateral-activo-texto);
+}
+
+.dash-separador { border-top-color: var(--lateral-linea); }
+
+/* el motivo y la forma de ubicar el contenedor en una fila: las píldoras ocupan lo que miden y el motivo se estira en el resto; si no entran, las píldoras bajan */
+.fila-motivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 var(--space-2);
+}
+
+.fila-motivo > .field { flex: 1 1 12rem; }
+
+.fila-motivo > .campo-grupo { flex: 0 1 auto; }
+
+/* las píldoras, centradas a la altura del motivo */
+.fila-motivo .filtro-tabla {
+  min-height: 44px;
+  align-items: center;
+}

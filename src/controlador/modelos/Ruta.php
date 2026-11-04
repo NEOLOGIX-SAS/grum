@@ -499,9 +499,10 @@ class Ruta
     }
 
     // datos de la ruta con su camión, su destino y, si es de resolución, el estado de la incidencia
-    private const SQL_DETALLE = "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, r.matricula, r.iniciada,
+    private const SQL_DETALLE = "SELECT r.id_ruta AS id, r.tipo, r.tipo_residuo AS tipoResiduo, r.matricula, r.iniciada, r.parada_actual AS paradaActual,
             DATE_FORMAT(r.fecha_hora_inicio, '%d/%m/%Y %H:%i') AS fechaInicio, r.fecha_hora_inicio AS inicioCrudo,
             DATE_FORMAT(r.ultima_finalizacion, '%d/%m/%Y %H:%i') AS ultimaFinalizacion, r.ultima_finalizacion AS finCrudo,
+            DATE_FORMAT(r.ultimo_inicio, '%d/%m/%Y %H:%i') AS ultimoInicio,
             r.fecha_cancelacion IS NOT NULL AS cancelada,
             r.id_incidencia AS idIncidencia, inc.estado AS estadoIncidencia, inc.motivo AS motivoIncidencia,
             cam.estado AS estadoCamion, cam.id_ruta_ultima AS rutaUltimaCamion,
@@ -593,6 +594,7 @@ class Ruta
             'id' => (int) $r['id'],
             'codigo' => self::codigo((int) $r['id']),
             'iniciada' => (bool) $r['iniciada'],
+            'paradaActual' => $r['paradaActual'] === null ? null : (int) $r['paradaActual'],
             'idIncidencia' => $r['idIncidencia'] === null ? null : (int) $r['idIncidencia'],
             'rutaUltimaCamion' => $r['rutaUltimaCamion'] === null ? null : (int) $r['rutaUltimaCamion'],
             'idInstalacion' => (int) $r['idInstalacion'],
@@ -629,27 +631,39 @@ class Ruta
         return null;
     }
 
-    // RF-CON-02: el contenedor es una parada de una ruta en curso de la que participa el cuadrillero
-    public static function contenedorEnRutaIniciada(PDO $bd, int $idCuadrillero, int $idContenedor): bool
+    // CU-09 paso 6: hora de recogida de las paradas ya recogidas en la salida en curso, que empezó en su último inicio, por ID de contenedor
+    public static function recogidasSalida(PDO $bd, int $id): array
     {
         $consulta = $bd->prepare(
-            'SELECT 1 FROM ruta r JOIN ruta_cuadrillero rc ON rc.id_ruta = r.id_ruta
-             LEFT JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia
-             WHERE rc.id_cuadrillero = ? AND r.iniciada
-               AND (inc.id_contenedor = ? OR EXISTS (SELECT 1 FROM ruta_contenedor rct WHERE rct.id_ruta = r.id_ruta AND rct.id_contenedor = ?))
-             LIMIT 1'
+            "SELECT c.id_contenedor, DATE_FORMAT(c.fecha_ultima_recogida, '%H:%i')
+             FROM ruta r JOIN ruta_contenedor rc ON rc.id_ruta = r.id_ruta JOIN contenedor c ON c.id_contenedor = rc.id_contenedor
+             WHERE r.id_ruta = ? AND r.iniciada AND c.fecha_ultima_recogida >= r.ultimo_inicio
+             UNION ALL
+             SELECT c.id_contenedor, DATE_FORMAT(c.fecha_ultima_recogida, '%H:%i')
+             FROM ruta r JOIN incidencia inc ON inc.id_incidencia = r.id_incidencia JOIN contenedor c ON c.id_contenedor = inc.id_contenedor
+             WHERE r.id_ruta = ? AND r.iniciada AND c.fecha_ultima_recogida >= r.ultimo_inicio"
         );
-        $consulta->execute([$idCuadrillero, $idContenedor, $idContenedor]);
-        return (bool) $consulta->fetch();
+        $consulta->execute([$id, $id]);
+        return $consulta->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
-    // RF-RUT-03: al iniciar, la cuadrilla pasa a trabajar, el camión a circular y la incidencia a estar en curso; la ruta cancelada no se inicia
+    // CU-09 paso 6: la salida en curso pasa de la parada $desde a la siguiente, si todavía está en ella (otro cuadrillero pudo haberla
+    // avanzado); pasada la última, va camino al destino. Devuelve si avanzó
+    public static function avanzarParada(PDO $bd, int $id, int $desde): bool
+    {
+        $consulta = $bd->prepare('UPDATE ruta SET parada_actual = parada_actual + 1 WHERE id_ruta = ? AND iniciada AND parada_actual = ?');
+        $consulta->execute([$id, $desde]);
+        return $consulta->rowCount() > 0;
+    }
+
+    // RF-RUT-03: al iniciar, la cuadrilla pasa a trabajar, el camión a circular y la incidencia a estar en curso; la ruta cancelada no se inicia.
+    // La salida guarda cuándo empezó y arranca en la primera parada
     public static function iniciar(PDO $bd, array $ruta, int $idUsuario): bool
     {
         $bd->beginTransaction();
         try {
             $consulta = $bd->prepare(
-                'UPDATE ruta SET iniciada = TRUE, fecha_modificacion = NOW(), id_usuario_modificacion = ?
+                'UPDATE ruta SET iniciada = TRUE, ultimo_inicio = NOW(), parada_actual = 1, fecha_modificacion = NOW(), id_usuario_modificacion = ?
                  WHERE id_ruta = ? AND NOT iniciada AND fecha_cancelacion IS NULL'
             );
             $consulta->execute([$idUsuario, $ruta['id']]);
@@ -685,8 +699,8 @@ class Ruta
         }
     }
 
-    // RF-INS-04, RF-RUT-04: el operario finaliza la ruta y registra la nueva ocupación de su instalación
-    public static function finalizar(PDO $bd, array $ruta, int $idOperario, float $ocupacion): bool
+    // RF-INS-03, RF-INS-04, RF-RUT-04: el operario finaliza la ruta y suma a la ocupación de su instalación los kilos que trajo el camión
+    public static function finalizar(PDO $bd, array $ruta, int $idOperario, float $entrada): bool
     {
         $bd->beginTransaction();
         try {
@@ -694,7 +708,7 @@ class Ruta
                 $bd->rollBack();
                 return false;
             }
-            Instalacion::actualizarOcupacion($bd, $ruta['idInstalacion'], $ocupacion, $idOperario);
+            Instalacion::sumarOcupacion($bd, $ruta['idInstalacion'], $entrada, $idOperario);
 
             $bd->commit();
             return true;
@@ -734,7 +748,7 @@ class Ruta
     private static function cerrar(PDO $bd, array $ruta, ?int $idOperario, int $idUsuario): bool
     {
         $consulta = $bd->prepare(
-            'UPDATE ruta SET iniciada = FALSE, ultima_finalizacion = NOW(), id_operario_finaliza = ?,
+            'UPDATE ruta SET iniciada = FALSE, parada_actual = NULL, ultima_finalizacion = NOW(), id_operario_finaliza = ?,
                     fecha_modificacion = NOW(), id_usuario_modificacion = ?
              WHERE id_ruta = ? AND iniciada'
         );

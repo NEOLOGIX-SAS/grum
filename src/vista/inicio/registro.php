@@ -1,128 +1,84 @@
 <!DOCTYPE html>
 <html lang="es-UY">
+
 <?php
-$titulo = 'Crear cuenta';
-$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'inicio/registro.css', 'assets/styles/footer.css'];
+$titulo = 'Registrarse';
+$estilos = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css', 'assets/styles/inicio.css', 'assets/styles/pie.css'];
 require __DIR__ . '/../templates/cabecera.php';
 ?>
+
 <body>
 
-  <div class="body-bg"></div>
+  <main class="signin-main">
+    <a href="index.php" class="back-link">
+      <i class="ti ti-arrow-left"></i>
+      Volver al inicio
+    </a>
 
-  <!-- encabezado -->
-  <header class="header">
-    <div class="header-inner">
-      </a>
-      <div class="brand">
-        <div class="brand-isotipo">
-          <img src="../assets/images/grum_logos/isotipo_monocromatico_invertido.png" alt="Neologix isotipo" class="brand-isotipo" />
-       
-        </div>
-      
-        <span class="brand-name">GRUM</span>
-      
-      </div>
-      <div class="header-right">
-        ¿Ya tenés cuenta? <a href="signin.php">Iniciá sesión</a>
-      </div>
-    </div>
-  </header>
+    <div class="layout layout-registro">
 
-  <!-- contenido -->
-  <main class="main">
-    <div class="card">
-
-      <div class="card-header">
-        <p class="card-title">Crear cuenta</p>
-        <p class="card-sub">Registrate para acceder al sistema GRUM como vecino.</p>
-      </div>
-
-      <form id="form_registro" method="POST">
-
-        <div class="field">
-          <label for="usr_nombre">
-            <i class="ti ti-user" aria-hidden="true"></i>
-            Nombre
-          </label>
-          <input
-            type="text"
-            id="usr_nombre"
-            name="usr_nombre"
-            placeholder="Tu nombre"
-            maxlength="100"
-            required
-          />
+      <!-- RF-USR-01: nombre, email y contraseña; la cuenta nueva tiene el rol Vecino -->
+      <div class="right-panel">
+        <div class="form-header">
+          <p class="form-title">Registrate</p>
+          <p class="form-subtitle">Sumate como vecino: reportá los problemas de los contenedores de tu barrio y seguí
+            cómo se resuelven.</p>
         </div>
 
-        <div class="field">
-          <label for="usr_email">
-            <i class="ti ti-mail" aria-hidden="true"></i>
-            Correo electrónico
-          </label>
-          <input
-            type="email"
-            id="usr_email"
-            name="usr_email"
-            placeholder="Tucorreo@gmail.com"
-            autocomplete="email"
-            required
-          />
-        </div>
+        <form id="form_registro">
 
-        <div class="field">
-          <div class="field-row">
+          <div class="field">
+            <label for="usr_nombre">
+              <i class="ti ti-user"></i>
+              Nombre
+            </label>
+            <input type="text" id="usr_nombre" name="usr_nombre" placeholder="Tu nombre" maxlength="100"
+              autocomplete="name" required />
+          </div>
+
+          <div class="field">
+            <label for="usr_email">
+              <i class="ti ti-mail"></i>
+              Correo electrónico
+            </label>
+            <input type="email" id="usr_email" name="usr_email" placeholder="usuario@dominio.com" maxlength="254"
+              autocomplete="email" required />
+          </div>
+
+          <div class="field">
             <label for="usr_pass">
-              <i class="ti ti-lock" aria-hidden="true"></i>
+              <i class="ti ti-lock"></i>
               Contraseña
             </label>
+            <input type="password" id="usr_pass" name="usr_pass" placeholder="••••••••" autocomplete="new-password"
+              required />
           </div>
-          <input
-            type="password"
-            id="usr_pass"
-            name="usr_pass"
-            placeholder="Mínimo 8 caracteres"
-            minlength="8"
-            autocomplete="new-password"
-            title="Al menos 8 caracteres, con una minúscula, una mayúscula y un número"
-            required
-          />
-        </div>
 
-        <div class="field">
-          <label for="usr_pass_confirm">
-            <i class="ti ti-lock-check" aria-hidden="true"></i>
-            Confirmar contraseña
+          <div class="field">
+            <label for="usr_pass_confirm">
+              <i class="ti ti-lock-check"></i>
+              Confirmar contraseña
+            </label>
+            <input type="password" id="usr_pass_confirm" name="usr_pass_confirm" placeholder="••••••••"
+              autocomplete="new-password" required />
+          </div>
+
+          <!-- se abre en otra pestaña para no perder lo que ya se escribió -->
+          <label class="casilla-privacidad">
+            <input type="checkbox" required />
+            <span>Leí y acepto la <a href="privacidad.php" target="_blank">política de privacidad</a></span>
           </label>
-          <input
-            type="password"
-            id="usr_pass_confirm"
-            name="usr_pass_confirm"
-            placeholder="Repetí tu contraseña"
-            minlength="8"
-            autocomplete="new-password"
-            required
-          />
-        </div>
 
-        <div class="terminos">
-          <input type="checkbox" id="terminos" name="terminos" required />
-          <label for="terminos">
-            Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a>
-          </label>
-        </div>
+          <p class="form-error" id="errorMsg" role="alert"></p>
 
-        <p class="form-error" id="errorMsg" role="alert"></p>
+          <button type="submit" class="btn-main">
+            <i class="ti ti-user-plus"></i>
+            Crear cuenta
+          </button>
 
-        <button type="submit" class="btn">
-          <i class="ti ti-user-plus" aria-hidden="true"></i>
-          Crear cuenta
-        </button>
+        </form>
 
-      </form>
-
-      <div class="secure">
-        <i class="ti ti-shield-check" aria-hidden="true"></i>
-        Tus datos están protegidos — SSL/TLS encriptado
+        <p class="footer-text">¿Ya tenés cuenta? <a href="signin.php">Iniciá sesión</a></p>
       </div>
 
     </div>
@@ -130,7 +86,8 @@ require __DIR__ . '/../templates/cabecera.php';
 
   <?php include __DIR__ . '/../templates/footer.php'; ?>
 
-<script src="registro.js"></script>
+  <script src="registro.js"></script>
 
 </body>
+
 </html>

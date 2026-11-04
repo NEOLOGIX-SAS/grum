@@ -3,6 +3,7 @@ require_once __DIR__ . '/../modelos/Instalacion.php';
 require_once __DIR__ . '/../core/sesion.php';
 require_once __DIR__ . '/../core/pedido-tabla.php';
 require_once __DIR__ . '/../core/ubicacion.php';
+require_once __DIR__ . '/../core/datos-instalacion.php';
 
 // RF-INS-01, RF-INS-02: datos que piden el alta y la modificación: nombre, capacidad total, tolerancia y los opcionales, con el RUT según la DGI
 function validarDatosInstalacion(array $datos): array
@@ -91,24 +92,6 @@ function obtenerDetalleInstalacion(PDO $bd, int $idAdmin, int $idInstalacion): a
     ];
 }
 
-// RF-INS-06: cantidades enteras de 0 en adelante y solo de tipos del catálogo
-function validarMaquinariaInstalacion(PDO $bd, int $idInstalacion, array $cantidades): array
-{
-    $catalogo = array_column(Instalacion::maquinaria($bd, $idInstalacion), 'id');
-    $validas = [];
-    foreach ($cantidades as $idTipo => $cantidad) {
-        $cantidad = filter_var($cantidad, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 4294967295]]);
-        if (!in_array((int) $idTipo, $catalogo, true)) {
-            responderJson(['success' => false, 'message' => 'Hay un tipo de maquinaria que no está en el catálogo.'], 400);
-        }
-        if ($cantidad === false) {
-            responderJson(['success' => false, 'message' => 'Las cantidades de maquinaria deben ser números enteros positivos.'], 400);
-        }
-        $validas[(int) $idTipo] = $cantidad;
-    }
-    return $validas;
-}
-
 // RF-INS-02: el administrador modifica el nombre, las capacidades, la tolerancia, los datos opcionales, el estado y la maquinaria;
 // el tipo, la ubicación y los tipos de residuo no cambian
 function modificarInstalacion(PDO $bd, int $idAdmin, array $datos): array
@@ -160,113 +143,8 @@ function listarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array
     return array_map(fn($i) => [...$i, ...calcularOcupacion($i)], Instalacion::listar($bd, validarPedidoTabla($filtros, Instalacion::ORDEN_LISTADO)));
 }
 
-// RF-INS-03: porcentaje de ocupación y si llegó al aviso o al 100%
-function calcularOcupacion(array $instalacion): array
-{
-    $porcentaje = (int) floor((float) $instalacion['capacidadOcupada'] / (float) $instalacion['capacidadTotal'] * 100);
-    $nivel = $porcentaje >= 100 ? 'llena' : ($porcentaje >= PORCENTAJE_ADVERTENCIA ? 'advertencia' : 'estable');
-    return ['porcentaje' => $porcentaje, 'nivelCapacidad' => $nivel];
-}
-
 function buscarInstalaciones(PDO $bd, int $idAdmin, array $filtros): array
 {
     exigirRol($bd, $idAdmin, 'administrador');
     return Instalacion::buscar($bd, $filtros);
-}
-
-// RF-INS-03: porcentaje de ocupación a partir del cual se advierte
-const PORCENTAJE_ADVERTENCIA = 80;
-
-function obtenerAdvertenciaCapacidad(array $instalacion): ?string
-{
-    $porcentaje = (float) $instalacion['capacidadOcupada'] / (float) $instalacion['capacidadTotal'] * 100;
-    if ($porcentaje >= 100) {
-        return 'La instalación alcanzó el 100% de su capacidad y quedó cerrada como destino de rutas.';
-    }
-    if ($porcentaje >= PORCENTAJE_ADVERTENCIA) {
-        return sprintf('La instalación está al %d%% de su capacidad.', floor($porcentaje));
-    }
-    return null;
-}
-
-// la ocupación va de 0 a la capacidad total más la tolerancia aceptada
-function validarOcupacion(array $instalacion, $valor): float
-{
-    $ocupacion = filter_var($valor, FILTER_VALIDATE_FLOAT);
-    $maximo = (float) $instalacion['capacidadTotal'] + (float) $instalacion['tolerancia'];
-    if ($ocupacion === false || $ocupacion < 0 || $ocupacion > $maximo) {
-        responderJson(['success' => false, 'message' => "La capacidad ocupada debe estar entre 0 y $maximo (capacidad total más la tolerancia)."], 400);
-    }
-    return $ocupacion;
-}
-
-function obtenerInstalacionOperario(PDO $bd, int $idOperario): array
-{
-    $idInstalacion = exigirOperario($bd, $idOperario);
-    $instalacion = Instalacion::buscar($bd, ['id' => $idInstalacion])[0] ?? null;
-    if (!$instalacion) {
-        responderJson(['success' => false, 'message' => 'La instalación asignada ya no existe.'], 404);
-    }
-    return $instalacion;
-}
-
-// RF-INS-02, RF-INS-06: el operario consulta toda la información y la maquinaria de su instalación
-function consultarInstalacionPropia(PDO $bd, int $idOperario): array
-{
-    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
-    return [
-        ...$instalacion,
-        'advertencia' => obtenerAdvertenciaCapacidad($instalacion),
-        'detalleMaquinaria' => Instalacion::maquinaria($bd, (int) $instalacion['id']),
-    ];
-}
-
-// RF-INS-02: el operario modifica la capacidad ocupada de su instalación
-function actualizarOcupacion(PDO $bd, int $idOperario, $valor): array
-{
-    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
-    $ocupacion = validarOcupacion($instalacion, $valor);
-    try {
-        Instalacion::actualizarOcupacion($bd, (int) $instalacion['id'], $ocupacion, $idOperario);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudo actualizar la capacidad.'], 500);
-    }
-    return consultarInstalacionPropia($bd, $idOperario);
-}
-
-// RF-INS-06: el operario modifica la cantidad de unidades de cada maquinaria de su instalación
-function actualizarMaquinaria(PDO $bd, int $idOperario, array $cantidades): array
-{
-    $instalacion = obtenerInstalacionOperario($bd, $idOperario);
-    $catalogo = array_column(Instalacion::maquinaria($bd, (int) $instalacion['id']), 'id');
-
-    $validas = [];
-    foreach ($cantidades as $idTipo => $cantidad) {
-        $cantidad = filter_var($cantidad, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 4294967295]]);
-        if (!in_array((int) $idTipo, $catalogo, true)) {
-            responderJson(['success' => false, 'message' => 'Hay un tipo de maquinaria que no está en el catálogo.'], 400);
-        }
-        if ($cantidad === false) {
-            responderJson(['success' => false, 'message' => 'Las cantidades de maquinaria deben ser números enteros positivos.'], 400);
-        }
-        $validas[(int) $idTipo] = $cantidad;
-    }
-
-    try {
-        Instalacion::actualizarMaquinaria($bd, (int) $instalacion['id'], $validas, $idOperario);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-        responderJson(['success' => false, 'message' => 'No se pudo actualizar la maquinaria.'], 500);
-    }
-    return Instalacion::maquinaria($bd, (int) $instalacion['id']);
-}
-
-const CAMPOS_CUADRILLERO = ['id', 'nombre', 'latitud', 'longitud', 'tiposResiduo', 'capacidadTotal', 'capacidadOcupada', 'tolerancia'];
-
-// RF-INS-02: el cuadrillero consulta ubicación, tipos de residuo, capacidades y tolerancia
-function listarInstalacionesCuadrillero(PDO $bd, int $idCuadrillero): array
-{
-    exigirRol($bd, $idCuadrillero, 'cuadrillero');
-    return array_map(fn($i) => array_intersect_key($i, array_flip(CAMPOS_CUADRILLERO)), Instalacion::buscar($bd, []));
 }
