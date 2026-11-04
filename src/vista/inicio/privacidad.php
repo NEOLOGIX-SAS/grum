@@ -14,7 +14,6 @@ require __DIR__ . '/../templates/cabecera.php';
     <a href="index.php" class="btn btn-ghost">Volver al inicio</a>
 
     <header class="documento-encabezado">
-      <p class="eyebrow">GRUM</p>
       <h1>Política de privacidad</h1>
       <p class="documento-fecha">Última actualización: 3 de noviembre de 2026</p>
     </header>

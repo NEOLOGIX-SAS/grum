@@ -55,36 +55,6 @@ button {
   padding: 0 var(--space-3);
 }
 
-/* eyebrow */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--leaf-deep);
-  margin-bottom: var(--space-2);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--leaf);
-  flex: none;
-}
-
-.eyebrow::after {
-  content: '';
-  width: 40px;
-  height: 0;
-  border-top: 2px dashed currentColor;
-  opacity: 0.5;
-}
-
 /* botones */
 .btn {
   display: inline-flex;
