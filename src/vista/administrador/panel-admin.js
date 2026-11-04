@@ -115,15 +115,6 @@ function iniciarSelectorUbicacion(crearMarca = (posicion) => L.marker(posicion))
   };
 }
 
-// RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
-const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja' , estable: 'resuelto'};
-
-function generarOcupacionInstalacion(i) {
-  const porcentaje = `${i.porcentaje}%`;
-  const chip = CHIP_CAPACIDAD[i.nivelCapacidad];
-  return chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : porcentaje;
-}
-
 const ICONOS_ACCION = {
   modificar: '<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />',
   suspender: '<circle cx="12" cy="12" r="9" /><path d="M10 9v6M14 9v6" />',

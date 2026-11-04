@@ -19,9 +19,6 @@
 
   const CELDAS_PARADAS = [(p) => p.orden, (p) => `#${p.id}`];
 
-  // la ocupación de la instalación en kilos y en porcentaje de su capacidad total
-  const formatearOcupacion = (kilos, total) => `${formatearKilos(kilos)} (${Math.floor((kilos / total) * 100)}%)`;
-
   function mostrarEstado(r) {
     ruta = r;
     llenarDatos('datosRuta', [

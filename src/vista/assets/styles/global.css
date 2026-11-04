@@ -352,3 +352,89 @@ button {
 }
 
 .btn-peligro:hover { background: #a93226; }
+
+/* página de texto largo, como la política de privacidad: una columna angosta para leer cómodo, con títulos, párrafos, listas y tablas */
+.documento {
+  max-width: 780px;
+  padding-block: var(--space-3) var(--space-5);
+}
+
+.documento-encabezado { margin: var(--space-4) 0 var(--space-3); }
+
+.documento h1 {
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  margin-bottom: var(--space-1);
+}
+
+.documento h2 {
+  font-size: 1.35rem;
+  margin: var(--space-4) 0 var(--space-2);
+  scroll-margin-top: var(--space-2);
+}
+
+.documento h3 {
+  font-size: 1.05rem;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.documento p,
+.documento ul,
+.documento ol,
+.documento-tabla { margin-bottom: var(--space-2); }
+
+.documento ul,
+.documento ol { padding-left: 1.25rem; }
+
+.documento ul { list-style: disc; }
+
+.documento li + li { margin-top: 0.35rem; }
+
+.documento a:not(.btn) {
+  color: var(--leaf-deep);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.documento code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.documento-fecha {
+  color: var(--moss);
+  font-size: 0.9rem;
+}
+
+/* recuadro del resumen y del índice */
+.documento-recuadro {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.documento-recuadro h2 { margin-top: 0; }
+
+.documento-recuadro > :last-child { margin-bottom: 0; }
+
+/* en una pantalla angosta, la tabla se desliza de costado dentro de su recuadro */
+.documento-tabla { overflow-x: auto; }
+
+.documento table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.documento th,
+.documento td {
+  padding: var(--space-1) 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.documento th { font-family: var(--font-display); }

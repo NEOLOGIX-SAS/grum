@@ -93,6 +93,18 @@ const URL_GOOGLE_MAPS = 'https://www.google.com/maps/search/?api=1&query=';
 
 const formatearKilos = (valor) => `${Number(valor).toLocaleString('es-UY')} kg`;
 
+// la ocupación de una instalación en kilos y en porcentaje de su capacidad total, por ejemplo "131.000 kg (26%)"
+const formatearOcupacion = (kilos, total) => `${formatearKilos(kilos)} (${Math.floor((Number(kilos) / Number(total)) * 100)}%)`;
+
+// RF-INS-03: el porcentaje de ocupación lleva aviso desde el 80% y otro color al llegar al 100%
+const CHIP_CAPACIDAD = { advertencia: 'revision', llena: 'baja', estable: 'resuelto' };
+
+function generarOcupacionInstalacion(i) {
+  const porcentaje = `${i.porcentaje}%`;
+  const chip = CHIP_CAPACIDAD[i.nivelCapacidad];
+  return chip ? `<span class="status-chip status-chip-${chip}">${porcentaje}</span>` : porcentaje;
+}
+
 // pedidos de datos que cada mapa sigue esperando, con su indicador de carga
 const cargasMapa = new WeakMap();
 

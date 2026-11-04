@@ -22,6 +22,8 @@ function consultarInstalacionPropia(PDO $bd, int $idOperario): array
     return [
         ...$instalacion,
         ...calcularOcupacion($instalacion),
+        // RF-MAP-03: la marca del mapa lleva el color de cada tipo de residuo
+        'tiposResiduo' => $instalacion['tiposResiduo'] ? explode(', ', $instalacion['tiposResiduo']) : [],
         'advertencia' => obtenerAdvertenciaCapacidad($instalacion),
         'detalleMaquinaria' => Instalacion::maquinaria($bd, (int) $instalacion['id']),
     ];
