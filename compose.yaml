@@ -1,0 +1,38 @@
+services:
+  aplicacion:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      BD_SERVIDOR: bd
+      BD_USUARIO: grum
+      BD_CLAVE: grum-clave
+    volumes:
+      - fotos:/var/www/uploads
+    depends_on:
+      - bd
+
+  bd:
+    image: mariadb:11
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: grum
+      MARIADB_USER: grum
+      MARIADB_PASSWORD: grum-clave
+      TZ: America/Montevideo
+    volumes:
+      - datos-bd:/var/lib/mysql
+      # solo se cargan la primera vez que arranca la base, en orden alfabético: por eso llevan número
+      - ./database/grum.sql:/docker-entrypoint-initdb.d/1-grum.sql:ro
+      - ./database/grum-datos-iniciales-prueba.sql:/docker-entrypoint-initdb.d/2-datos-iniciales.sql:ro
+      - ./database/grum-usuarios-prueba.sql:/docker-entrypoint-initdb.d/3-usuarios.sql:ro
+      - ./database/grum-instalaciones-prueba.sql:/docker-entrypoint-initdb.d/4-instalaciones.sql:ro
+      - ./database/grum-contenedores-prueba.sql:/docker-entrypoint-initdb.d/5-contenedores.sql:ro
+      # rutas va antes que incidencias porque crea incidencias con ID fijo
+      - ./database/grum-rutas-prueba.sql:/docker-entrypoint-initdb.d/6-rutas.sql:ro
+      - ./database/grum-incidencias-prueba.sql:/docker-entrypoint-initdb.d/7-incidencias.sql:ro
+
+volumes:
+  datos-bd:
+  fotos:
