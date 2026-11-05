@@ -64,7 +64,7 @@
 
       // CU-01: confirma el registro y lleva al panel del vecino, con la sesión ya abierta
       if (cuerpo.success) {
-        mostrarMsg('Tu cuenta se creó. Te llevamos a tu panel...', true);
+        mostrarMsg('Tu cuenta se creó con éxito. Te estamos redirigiendo a tu panel...', true);
         setTimeout(() => { window.location.href = URL_PANEL_VECINO; }, 1500);
         return;
       }
