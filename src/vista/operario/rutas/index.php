@@ -33,9 +33,9 @@ require __DIR__ . '/../../templates/panel.php';
       'ordenInicial' => 'Salida',
       'columnas' => [
         'ID' => 9,
-        'Tipo' => 16,
+        'Tipo' => 15,
         'Residuo' => 10,
-        'Estado' => 13,
+        'Estado' => 14,
         'Camión' => 9,
         'Salida' => 14,
         'Paradas' => 14,

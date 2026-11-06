@@ -15,9 +15,9 @@ require __DIR__ . '/../../templates/panel.php';
       'ordenInicial' => 'Próxima salida',
       'columnas' => [
         'ID' => 9,
-        'Tipo' => 14,
+        'Tipo' => 12,
         'Residuo' => 9,
-        'Estado' => 12,
+        'Estado' => 14,
         'Próxima salida' => 13,
         'Frecuencia' => 13,
         'Camión' => 8,
