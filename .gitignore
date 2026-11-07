@@ -16,3 +16,4 @@ docs/**/*.xml
 docs/Dia*/*.md
 **/*.old
 .env
+docs/**/*.puml
