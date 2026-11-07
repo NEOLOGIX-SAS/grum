@@ -1,6 +1,9 @@
 .git
 .claude
+.env
 src/graphify-out
 database
 docs
+grum-admin
 uploads
+logs

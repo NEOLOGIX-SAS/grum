@@ -1,38 +1,37 @@
-services:
-  aplicacion:
-    build: .
-    ports:
-      - "8080:80"
-    environment:
-      BD_SERVIDOR: bd
-      BD_USUARIO: grum
-      BD_CLAVE: grum-clave
-    volumes:
-      - fotos:/var/www/uploads
-    depends_on:
-      - bd
+# sin límite, el log de cada contenedor crece hasta llenar el disco
+x-registro: &registro
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
-  bd:
-    image: mariadb:11
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
-    environment:
-      MARIADB_RANDOM_ROOT_PASSWORD: "1"
-      MARIADB_DATABASE: grum
-      MARIADB_USER: grum
-      MARIADB_PASSWORD: grum-clave
-      TZ: America/Montevideo
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    ports:
+      - "${PUERTO_WEB:-80}:80"
     volumes:
-      - datos-bd:/var/lib/mysql
-      # solo se cargan la primera vez que arranca la base, en orden alfabético: por eso llevan número
-      - ./database/grum.sql:/docker-entrypoint-initdb.d/1-grum.sql:ro
-      - ./database/grum-datos-iniciales-prueba.sql:/docker-entrypoint-initdb.d/2-datos-iniciales.sql:ro
-      - ./database/grum-usuarios-prueba.sql:/docker-entrypoint-initdb.d/3-usuarios.sql:ro
-      - ./database/grum-instalaciones-prueba.sql:/docker-entrypoint-initdb.d/4-instalaciones.sql:ro
-      - ./database/grum-contenedores-prueba.sql:/docker-entrypoint-initdb.d/5-contenedores.sql:ro
-      # rutas va antes que incidencias porque crea incidencias con ID fijo
-      - ./database/grum-rutas-prueba.sql:/docker-entrypoint-initdb.d/6-rutas.sql:ro
-      - ./database/grum-incidencias-prueba.sql:/docker-entrypoint-initdb.d/7-incidencias.sql:ro
+      - vista:/var/www/html/vista
+      - ./logs/nginx:/var/log/nginx:z
+    depends_on:
+      - backend
+    restart: unless-stopped
+    logging: *registro
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    # datos de conexión con MySQL en el servidor bd (copiar .env.example a .env)
+    env_file: .env
+    volumes:
+      - vista:/var/www/html/vista:ro
+      - ./uploads:/var/www/uploads:z
+      - ./logs/php:/var/log/php:z
+    restart: unless-stopped
+    logging: *registro
 
 volumes:
-  datos-bd:
-  fotos:
+  vista:
