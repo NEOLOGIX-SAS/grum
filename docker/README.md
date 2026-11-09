@@ -51,9 +51,9 @@ Siempre desde `/opt/neologix/grum`:
 sudo docker compose build
 sudo docker compose up -d mysql mysql-replica
 sudo docker compose ps
-sudo docker/scripts/configurar-replica.sh
-sudo docker/scripts/crear-base.sh
-sudo docker/scripts/importar-volcado.sh
+sudo bash docker/scripts/configurar-replica.sh
+sudo bash docker/scripts/crear-base.sh
+sudo bash docker/scripts/importar-volcado.sh
 sudo docker compose up -d
 sudo docker builder prune -f
 ```
