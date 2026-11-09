@@ -3,10 +3,10 @@
 menu_firewall() {
     local op
     while true; do
-        titulo "GESTIÓN DE FIREWALL (firewalld)"
+        titulo "GESTIÓN DE FIREWALL (ufw)"
         cat <<EOF
    1) Estado del firewall
-   2) Ver reglas de la zona activa
+   2) Ver reglas numeradas
    3) Abrir puerto
    4) Cerrar puerto
    5) Permitir servicio
@@ -15,21 +15,21 @@ menu_firewall() {
    8) Desbloquear IP o red
    9) Ver IPs bloqueadas
   10) Aplicar configuración base del proyecto
-  11) Iniciar / detener firewalld
+  11) Activar / desactivar ufw
    0) Volver
 EOF
         read -rp "Opción: " op
         case $op in
             1) fw_estado ;;
-            2) fw_activo && firewall-cmd --list-all ;;
-            3) fw_puerto add ;;
-            4) fw_puerto remove ;;
-            5) fw_servicio add ;;
-            6) fw_servicio remove ;;
+            2) fw_activo && fw_ufw status numbered ;;
+            3) fw_puerto allow ;;
+            4) fw_puerto delete ;;
+            5) fw_servicio allow ;;
+            6) fw_servicio delete ;;
             7) # shellcheck disable=SC2119
                fw_bloquear_ip ;;
             8) fw_desbloquear_ip ;;
-            9) fw_activo && { echo "Reglas de bloqueo:"; firewall-cmd --list-rich-rules; } ;;
+            9) fw_activo && { echo "Reglas de bloqueo:"; fw_ufw status | grep DENY; } ;;
            10) fw_config_base ;;
            11) fw_iniciar_detener ;;
             0) return ;;
@@ -39,25 +39,23 @@ EOF
     done
 }
 
-fw_activo() {
-    requerir_comando firewall-cmd || return 1
-    systemctl is-active --quiet firewalld || { error "firewalld no está activo (opción 11 para iniciarlo)"; return 1; }
-}
+# ufw traduce sus mensajes al idioma del sistema; en inglés se pueden leer igual en cualquier instalación
+fw_ufw() { LC_ALL=C ufw "$@"; }
 
-fw_recargar() { firewall-cmd --reload >/dev/null; }
+fw_esta_activo() { fw_ufw status 2>/dev/null | grep -q '^Status: active'; }
+
+fw_activo() {
+    requerir_comando ufw || return 1
+    fw_esta_activo || { error "ufw no está activo (opción 11 para activarlo)"; return 1; }
+}
 
 fw_estado() {
-    requerir_comando firewall-cmd || return 1
-    echo "Servicio firewalld: $(systemctl is-active firewalld) / arranque: $(systemctl is-enabled firewalld 2>/dev/null)"
-    if systemctl is-active --quiet firewalld; then
-        echo "Zona por defecto:   $(firewall-cmd --get-default-zone)"
-        echo "Zonas activas:";    firewall-cmd --get-active-zones
-        echo "Puertos abiertos:   $(firewall-cmd --list-ports)"
-        echo "Servicios:          $(firewall-cmd --list-services)"
-    fi
+    requerir_comando ufw || return 1
+    echo "Arranque con el sistema: $(systemctl is-enabled ufw 2>/dev/null)"
+    fw_ufw status verbose
 }
 
-# fw_puerto add|remove
+# fw_puerto allow|delete
 fw_puerto() {
     local accion=$1 puerto proto
     fw_activo || return 1
@@ -65,33 +63,34 @@ fw_puerto() {
     validar_puerto "$puerto" || { error "Puerto inválido"; return 1; }
     read -rp "Protocolo (tcp/udp) [tcp]: " proto; proto=${proto:-tcp}
     [[ $proto == tcp || $proto == udp ]] || { error "Protocolo inválido"; return 1; }
-    if [[ $accion == remove && $puerto == 22 ]] && ! firewall-cmd --query-service=ssh &>/dev/null; then
-        aviso "Cerrar el puerto 22 puede dejarlo sin acceso SSH al servidor."
+    if [[ $accion == delete && $puerto == "$PUERTO_SSH" ]]; then
+        aviso "Cerrar el puerto $puerto puede dejarlo sin acceso SSH al servidor."
         confirmar "¿Continuar de todos modos?" || return 0
     fi
-    if firewall-cmd --permanent "--${accion}-port=$puerto/$proto" >/dev/null && fw_recargar; then
-        if [[ $accion == add ]]; then ok "Puerto $puerto/$proto abierto"; else ok "Puerto $puerto/$proto cerrado"; fi
+    if [[ $accion == allow ]]; then
+        fw_ufw allow "$puerto/$proto" >/dev/null && ok "Puerto $puerto/$proto abierto"
     else
-        error "No se pudo modificar el puerto $puerto/$proto"
-    fi
+        fw_ufw delete allow "$puerto/$proto" >/dev/null && ok "Puerto $puerto/$proto cerrado"
+    fi || error "No se pudo modificar el puerto $puerto/$proto"
 }
 
-# fw_servicio add|remove
+# fw_servicio allow|delete; los servicios son los nombres de /etc/services (http, https, ssh, mysql...)
 fw_servicio() {
     local accion=$1 s
     fw_activo || return 1
-    echo "Servicios habilitados: $(firewall-cmd --list-services)"
+    echo "Reglas actuales:"; fw_ufw status | tail -n +5
     leer_no_vacio s "Servicio (ej. http, https, ssh, mysql)"
-    firewall-cmd --get-services | tr ' ' '\n' | grep -qx "$s" || { error "Servicio desconocido: $s"; return 1; }
-    if [[ $accion == remove && $s == ssh ]]; then
+    if [[ ! $s =~ ^[a-z0-9-]+$ ]] || ! getent services "$s" >/dev/null; then error "Servicio desconocido: $s"; return 1; fi
+    if [[ $accion == delete && $s == ssh ]]; then
         aviso "Quitar ssh puede dejarlo sin acceso remoto."
         confirmar "¿Continuar?" || return 0
     fi
-    firewall-cmd --permanent "--${accion}-service=$s" >/dev/null && fw_recargar \
-        && ok "Servicio $s $([[ $accion == add ]] && echo permitido || echo quitado)"
+    if [[ $accion == allow ]]; then
+        fw_ufw allow "$s" >/dev/null && ok "Servicio $s permitido"
+    else
+        fw_ufw delete allow "$s" >/dev/null && ok "Servicio $s quitado"
+    fi || error "No se pudo modificar el servicio $s"
 }
-
-fw_regla_bloqueo() { echo "rule family=\"ipv4\" source address=\"$1\" drop"; }
 
 # fw_bloquear_ip [ip]  (puede recibir la IP como parámetro, ej. desde el módulo de logs)
 # shellcheck disable=SC2120
@@ -101,63 +100,61 @@ fw_bloquear_ip() {
     [[ -n $ip ]] || leer_no_vacio ip "IP o red a bloquear (ej. 203.0.113.5 o 203.0.113.0/24)"
     validar_ip_cidr "$ip" || { error "IP/red inválida"; return 1; }
     if [[ -n $mi_ip && $ip == "$mi_ip" ]]; then error "Esa es la IP de su sesión SSH actual"; return 1; fi
-    firewall-cmd --permanent --add-rich-rule="$(fw_regla_bloqueo "$ip")" >/dev/null && fw_recargar \
+    # va primera, porque ufw aplica la primera regla que coincide; sin reglas previas no hay posición 1 y se agrega al final
+    { fw_ufw insert 1 deny from "$ip" >/dev/null 2>&1 || fw_ufw deny from "$ip" >/dev/null; } \
         && ok "IP/red $ip bloqueada"
 }
 
 fw_desbloquear_ip() {
     local ip
     fw_activo || return 1
-    echo "Bloqueos actuales:"; firewall-cmd --list-rich-rules | grep drop
+    echo "Bloqueos actuales:"; fw_ufw status | grep DENY
     leer_no_vacio ip "IP o red a desbloquear"
     validar_ip_cidr "$ip" || { error "IP/red inválida"; return 1; }
-    firewall-cmd --permanent --remove-rich-rule="$(fw_regla_bloqueo "$ip")" >/dev/null && fw_recargar \
-        && ok "IP/red $ip desbloqueada"
+    fw_ufw delete deny from "$ip" >/dev/null && ok "IP/red $ip desbloqueada"
 }
 
-# configuración base según el rol (grum.conf): app abre SSH y sus puertos públicos, bd SSH y el 3306 solo para el servidor app, respaldo solo SSH
+# configuración base según el rol (grum.conf): app y unico abren SSH y sus puertos públicos, bd SSH y el 3306 solo para el servidor app, respaldo solo SSH
 fw_config_base() {
-    local p puertos regla_mysql
-    fw_activo || return 1
+    local p puertos
+    requerir_comando ufw || return 1
     case $SERVIDOR_ROL in
-        app)      puertos=$PUERTOS_APP ;;
+        app|unico) puertos=$PUERTOS_APP ;;
         bd)       puertos=$PUERTOS_BD ;;
         respaldo) puertos=$PUERTOS_RESPALDO ;;
     esac
-    regla_mysql="rule family=\"ipv4\" source address=\"$IP_APP\" port port=\"3306\" protocol=\"tcp\" accept"
 
     echo "Servidor: $SERVIDOR_ROL"
+    echo "  - Todo lo que entra se rechaza, salvo:"
     echo "  - SSH (puerto $PUERTO_SSH)"
     [[ -n $puertos ]] && echo "  - Puertos públicos: $puertos"
     [[ $SERVIDOR_ROL == bd ]] && echo "  - MySQL 3306 solo desde $IP_APP (servidor de aplicaciones)"
     confirmar "¿Aplicar?" || return 0
 
-    if [[ $PUERTO_SSH == 22 ]]; then
-        firewall-cmd --permanent --add-service=ssh >/dev/null
-    else
-        firewall-cmd --permanent --add-port="$PUERTO_SSH/tcp" >/dev/null
-    fi
+    fw_ufw default deny incoming >/dev/null
+    fw_ufw default allow outgoing >/dev/null
+    fw_ufw allow "$PUERTO_SSH/tcp" >/dev/null
+    # Docker publica sus puertos por fuera de ufw; abrirlos igual deja registrado qué recibe el servidor
     for p in $puertos; do
-        if firewall-cmd --permanent --add-port="$p" >/dev/null; then echo "  abierto: $p"; else error "No se pudo abrir $p"; fi
+        if fw_ufw allow "$p" >/dev/null; then echo "  abierto: $p"; else error "No se pudo abrir $p"; fi
     done
     if [[ $SERVIDOR_ROL == bd ]]; then
-        firewall-cmd --permanent --remove-service=mysql &>/dev/null
-        firewall-cmd --permanent --remove-port=3306/tcp &>/dev/null
-        firewall-cmd --permanent --add-rich-rule="$regla_mysql" >/dev/null && echo "  MySQL permitido solo desde $IP_APP"
+        fw_ufw delete allow 3306/tcp &>/dev/null
+        fw_ufw allow from "$IP_APP" to any port 3306 proto tcp >/dev/null && echo "  MySQL permitido solo desde $IP_APP"
     fi
-    # servicios que no se usan en ningún servidor del proyecto
-    firewall-cmd --permanent --remove-service=cockpit &>/dev/null
-    firewall-cmd --permanent --remove-service=dhcpv6-client &>/dev/null
-    fw_recargar && ok "Configuración base del firewall ($SERVIDOR_ROL) aplicada"
-    firewall-cmd --list-all
+    # se activa recién ahora, con SSH ya permitido, para no cortar la sesión actual
+    fw_ufw --force enable >/dev/null && ok "Configuración base del firewall ($SERVIDOR_ROL) aplicada"
+    fw_ufw status verbose
 }
 
 fw_iniciar_detener() {
-    requerir_comando firewall-cmd || return 1
-    if systemctl is-active --quiet firewalld; then
-        aviso "Detener el firewall deja el servidor expuesto."
-        confirmar "¿Detener firewalld?" && systemctl stop firewalld && aviso "firewalld detenido"
+    requerir_comando ufw || return 1
+    if fw_esta_activo; then
+        aviso "Desactivar el firewall deja el servidor expuesto."
+        confirmar "¿Desactivar ufw?" && fw_ufw disable >/dev/null && aviso "ufw desactivado"
     else
-        systemctl enable --now firewalld && ok "firewalld iniciado y habilitado en el arranque"
+        # sin una regla para SSH, activar ufw cortaría la sesión actual
+        fw_ufw allow "$PUERTO_SSH/tcp" >/dev/null
+        fw_ufw --force enable >/dev/null && ok "ufw activado (SSH $PUERTO_SSH/tcp permitido) y habilitado en el arranque"
     fi
 }

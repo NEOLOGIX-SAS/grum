@@ -182,9 +182,10 @@ cont_limpiar() {
     docker_ok || return 1
     docker system df
     echo
-    confirmar "¿Eliminar contenedores detenidos, imágenes sin uso y caché de build? (no borra volúmenes)" || return 0
-    docker container prune -f >/dev/null
-    docker image prune -af >/dev/null
+    # solo lo que sobra: las versiones viejas de las imágenes y la caché de build. Los contenedores detenidos y sus imágenes se conservan,
+    # porque sin internet (por ejemplo en la ESI) no se podrían volver a descargar
+    confirmar "¿Eliminar imágenes viejas sin nombre y caché de build? (no borra contenedores, imágenes en uso ni volúmenes)" || return 0
+    docker image prune -f >/dev/null
     docker builder prune -f >/dev/null
     ok "Limpieza de Docker realizada"
     docker system df
@@ -193,18 +194,11 @@ cont_limpiar() {
 cont_instalar_docker() {
     if command -v docker &>/dev/null; then
         ok "Docker ya está instalado: $(docker --version)"
-    elif command -v dnf &>/dev/null; then
-        if ! { dnf -y install dnf-plugins-core \
-                 && dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo \
-                 && dnf -y install docker-ce docker-ce-cli containerd.io docker-compose-plugin; }; then
-            error "Falló la instalación de Docker"; return 1
-        fi
-    elif command -v apt-get &>/dev/null; then
-        if ! { apt-get update && apt-get install -y docker.io docker-compose-v2; }; then
-            error "Falló la instalación de Docker"; return 1
-        fi
     else
-        error "Gestor de paquetes no soportado"; return 1
+        # en Debian 13, el paquete docker-compose ya es la versión 2 (docker compose)
+        if ! { apt-get update && apt-get install -y docker.io docker-compose; }; then
+            error "Falló la instalación de Docker"; return 1
+        fi
     fi
     systemctl enable --now docker && ok "Docker habilitado en el arranque"
     getent group grum_dev >/dev/null && aviso "Para que grum_dev use Docker sin sudo: Grupos > agregar usuario al grupo docker"

@@ -7,8 +7,8 @@ MODULOS="comun usuarios grupos respaldos redes basedatos firewall logs contenedo
 [[ -r $CONFIG ]] || { echo "No se encuentra la configuración $CONFIG" >&2; exit 1; }
 # shellcheck source=config/grum.conf
 source "$CONFIG"
-[[ $SERVIDOR_ROL =~ ^(app|bd|respaldo)$ ]] \
-    || { echo "SERVIDOR_ROL inválido en $CONFIG: '$SERVIDOR_ROL' (app, bd o respaldo)" >&2; exit 1; }
+[[ $SERVIDOR_ROL =~ ^(unico|app|bd|respaldo)$ ]] \
+    || { echo "SERVIDOR_ROL inválido en $CONFIG: '$SERVIDOR_ROL' (unico, app, bd o respaldo)" >&2; exit 1; }
 
 # comun va primero porque los demás módulos usan sus funciones
 for modulo in $MODULOS; do

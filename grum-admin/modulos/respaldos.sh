@@ -211,7 +211,7 @@ respaldo_limpiar_antiguos() {
 
 respaldo_programar_cron() {
     local archivo=/etc/cron.d/grum-respaldos hora minuto descripcion
-    [[ -d /etc/cron.d ]] || { error "No existe /etc/cron.d: instale cronie (dnf install cronie)"; return 1; }
+    [[ -d /etc/cron.d ]] || { error "No existe /etc/cron.d: instale cron (apt install cron)"; return 1; }
     if [[ -f $archivo ]]; then
         echo "Programación actual:"; grep -v '^#' "$archivo"; echo
         if confirmar "¿Eliminar la programación existente?"; then rm -f "$archivo"; ok "Programación eliminada"; return 0; fi
@@ -222,6 +222,7 @@ respaldo_programar_cron() {
         error "Hora inválida"; return 1
     fi
     case $SERVIDOR_ROL in
+        unico)    descripcion="archivos de las aplicaciones (completo día $DIA_RESPALDO_COMPLETO, incremental el resto), volcado diario de MySQL y envío al contenedor de respaldo" ;;
         app)      descripcion="archivos de las aplicaciones (completo día $DIA_RESPALDO_COMPLETO, incremental el resto) y envío al servidor de respaldo" ;;
         bd)       descripcion="volcado diario de MySQL, configuración y envío al servidor de respaldo" ;;
         respaldo) descripcion="retención ($RETENCION_DIAS_REMOTO días) y verificación del repositorio de respaldos" ;;
@@ -234,7 +235,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 $minuto $hora * * * root $SCRIPT_DIR/admin_servidor.sh --respaldo-auto >> $DIR_LOG/respaldo_auto.log 2>&1
 EOF
     chmod 644 "$archivo"
-    systemctl enable --now crond &>/dev/null || systemctl enable --now cron &>/dev/null
+    systemctl enable --now cron &>/dev/null
     ok "Tarea automática programada todos los días a las $(printf '%02d:%02d' "$((10#$hora))" "$((10#$minuto))")"
 }
 
@@ -297,7 +298,7 @@ srv_resp_preparar() {
     echo "Se creará el usuario '$u' (sin contraseña, solo acceso por clave SSH)"
     echo "y el repositorio $DIR_REPOSITORIO_RESPALDOS."
     confirmar "¿Continuar?" || return 0
-    requerir_comando rsync || { aviso "Instale rsync (dnf install rsync)"; return 1; }
+    requerir_comando rsync || { aviso "Instale rsync (apt install rsync)"; return 1; }
 
     if ! id "$u" &>/dev/null; then
         useradd -m -d "/home/$u" -s /bin/bash -c "Receptor de respaldos GRUM" "$u" || return 1
@@ -310,14 +311,11 @@ srv_resp_preparar() {
     install -d -m 700 -o "$u" -g "$u" "$(srv_resp_home)/.ssh"
     touch "$(srv_resp_home)/.ssh/authorized_keys"
     chown "$u:$u" "$(srv_resp_home)/.ssh/authorized_keys"; chmod 600 "$(srv_resp_home)/.ssh/authorized_keys"
-    # con SELinux (Rocky), sshd solo lee authorized_keys si tiene la etiqueta que corresponde a .ssh
-    command -v restorecon &>/dev/null && restorecon -R "$(srv_resp_home)/.ssh"
     ok "Repositorio $DIR_REPOSITORIO_RESPALDOS listo (dueño $u, permisos 750)"
 
-    if systemctl is-active --quiet firewalld && confirmar "¿Limitar SSH a la red interna $RED_INTERNA?"; then
-        firewall-cmd --permanent --remove-service=ssh >/dev/null
-        firewall-cmd --permanent --add-rich-rule="rule family=\"ipv4\" source address=\"$RED_INTERNA\" service name=\"ssh\" accept" >/dev/null
-        firewall-cmd --reload >/dev/null && ok "SSH accesible solo desde $RED_INTERNA"
+    if command -v ufw &>/dev/null && fw_esta_activo && confirmar "¿Limitar SSH a la red interna $RED_INTERNA?"; then
+        fw_ufw allow from "$RED_INTERNA" to any port "$PUERTO_SSH" proto tcp >/dev/null \
+            && fw_ufw delete allow "$PUERTO_SSH/tcp" >/dev/null && ok "SSH accesible solo desde $RED_INTERNA"
     fi
     echo "Siguiente paso: en los servidores app y bd usar 'Configurar clave SSH' y autorizarla aquí (opción 2)."
 }
@@ -371,16 +369,17 @@ respaldo_automatico() {
     flock -n 9 || { error "Ya hay un respaldo automático en ejecución"; return 1; }
 
     log INFO "===== Inicio de tarea automática de respaldo ($SERVIDOR_ROL) ====="
+    # con ;;& el rol unico entra en los dos casos: respalda los archivos como app y la base como bd
     case $SERVIDOR_ROL in
-        app)
+        app|unico)
             if [[ $(date +%u) -eq $DIA_RESPALDO_COMPLETO ]]; then
                 respaldo_archivos completo || fallos=$((fallos + 1))
             else
                 respaldo_archivos incremental || fallos=$((fallos + 1))
-            fi ;;
-        bd)
+            fi ;;&
+        bd|unico)
             respaldo_bd "$DB_NOMBRE" || fallos=$((fallos + 1))
-            if [[ $(date +%u) -eq $DIA_RESPALDO_COMPLETO ]]; then
+            if [[ $SERVIDOR_ROL == bd && $(date +%u) -eq $DIA_RESPALDO_COMPLETO ]]; then
                 respaldo_archivos completo || fallos=$((fallos + 1))
             fi ;;
         respaldo)

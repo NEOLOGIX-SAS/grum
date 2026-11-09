@@ -58,8 +58,8 @@ logs_script() {
 
 logs_ssh_fallidos() {
     local datos ip
-    datos=$(journalctl -u sshd -u ssh --since "7 days ago" --no-pager 2>/dev/null)
-    [[ -z $datos && -r /var/log/secure ]] && datos=$(cat /var/log/secure)
+    datos=$(journalctl -u ssh --since "7 days ago" --no-pager 2>/dev/null)
+    [[ -z $datos && -r /var/log/auth.log ]] && datos=$(cat /var/log/auth.log)
     echo; echo "${NEGRITA}Intentos fallidos por IP (últimos 7 días):${NC}"
     grep -E 'Failed password|Invalid user|authentication failure' <<<"$datos" \
         | grep -oE 'from [0-9]{1,3}(\.[0-9]{1,3}){3}' | awk '{print $2}' \
@@ -74,14 +74,16 @@ logs_ssh_fallidos() {
 }
 
 logs_ingresos() {
-    echo; echo "${NEGRITA}Últimos ingresos correctos:${NC}"; last -n 15 -a 2>/dev/null
-    echo; echo "${NEGRITA}Últimos ingresos fallidos:${NC}"; lastb -n 10 -a 2>/dev/null || echo "(sin registro btmp)"
+    echo; echo "${NEGRITA}Últimos ingresos correctos:${NC}"; last -n 15 -a 2>/dev/null || echo "(todavía no hay ingresos registrados)"
+    # Debian 13 ya no registra los fallidos en btmp (no hay lastb): salen del journal de SSH
+    echo; echo "${NEGRITA}Últimos ingresos fallidos:${NC}"
+    journalctl -u ssh --since "7 days ago" --no-pager -q 2>/dev/null | grep -E 'Failed password|Invalid user' | tail -10
     echo; echo "${NEGRITA}Usuarios conectados ahora:${NC}"; who
 }
 
 logs_servicio() {
     local s n
-    leer_no_vacio s "Servicio (ej. sshd, firewalld, docker, crond, mysqld)"
+    leer_no_vacio s "Servicio (ej. ssh, ufw, docker, cron, mysql)"
     read -rp "Cantidad de líneas [50]: " n; n=${n:-50}
     validar_numero "$n" || n=50
     journalctl -u "$s" -n "$n" --no-pager
@@ -141,7 +143,7 @@ $DIR_LOG/*.log {
 }
 EOF
     # los logs de nginx y PHP los tienen abiertos los contenedores: se copian y se vacían en lugar de moverse
-    [[ $SERVIDOR_ROL == app ]] && cat >> "$archivo" <<EOF
+    [[ $SERVIDOR_ROL == app || $SERVIDOR_ROL == unico ]] && cat >> "$archivo" <<EOF
 $DIR_APPS/*/logs/*/*.log {
     weekly
     rotate 8
@@ -174,9 +176,9 @@ logs_reporte() {
         echo; echo "== Servicios con fallas =="; systemctl --failed --no-legend --no-pager
         echo; echo "== Errores últimas 24 h =="; echo "$(journalctl -p err --since '24 hours ago' --no-pager -q 2>/dev/null | wc -l) líneas de error"
         echo; echo "== Intentos SSH fallidos últimas 24 h =="
-        journalctl -u sshd --since '24 hours ago' --no-pager 2>/dev/null | grep -c 'Failed password'
+        journalctl -u ssh --since '24 hours ago' --no-pager 2>/dev/null | grep -c 'Failed password'
         echo; echo "== Últimos ingresos =="; last -n 10 2>/dev/null
-        echo; echo "== Firewall =="; firewall-cmd --list-all 2>/dev/null || echo "firewalld inactivo"
+        echo; echo "== Firewall =="; LC_ALL=C ufw status verbose 2>/dev/null || echo "ufw no instalado"
         echo; echo "== Rol del servidor =="; echo "$SERVIDOR_ROL"
         echo; echo "== Contenedores =="; docker ps -a --format 'table {{.Names}}\t{{.Status}}' 2>/dev/null || echo "Docker no disponible"
         echo; echo "== Respaldos =="
@@ -197,13 +199,18 @@ logs_limpiar_journal() {
 }
 
 logs_mysql() {
-    local f encontrado=0
-    for f in /var/log/mysqld.log /var/log/mysql/error.log /var/log/mysql/mysqld.log; do
-        [[ -r $f ]] || continue
+    local f=/var/log/mysql/error.log encontrado=0
+    if [[ -r $f ]]; then
         encontrado=1
         echo "${NEGRITA}== $f (últimos errores y advertencias) ==${NC}"
         grep -E '\[(ERROR|Warning)\]' "$f" | tail -30
-    done
+    fi
+    # en una sola VM, MySQL es un contenedor y escribe su log en la salida de Docker
+    if (( ! encontrado )) && docker ps --format '{{.Names}}' 2>/dev/null | grep -qx grum-mysql; then
+        encontrado=1
+        echo "${NEGRITA}== Contenedor grum-mysql (últimos errores y advertencias) ==${NC}"
+        docker logs --tail 500 grum-mysql 2>&1 | grep -E '\[(ERROR|Warning)\]' | tail -30
+    fi
     (( encontrado )) || journalctl -u "$DB_SERVICIO" -n 40 --no-pager 2>/dev/null \
         || aviso "No se encontró el log de MySQL (¿este es el servidor de base de datos?)"
     f=$(mysql --defaults-extra-file="$DB_CRED" -Nse "SELECT IF(@@slow_query_log, @@slow_query_log_file, '')" 2>/dev/null)

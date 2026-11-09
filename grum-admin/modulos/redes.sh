@@ -44,37 +44,73 @@ EOF
 
 red_interfaces() {
     echo; echo "${NEGRITA}Interfaces:${NC}"; ip -br address
-    if command -v nmcli &>/dev/null; then
-        echo; echo "${NEGRITA}Conexiones NetworkManager:${NC}"; nmcli -f NAME,DEVICE,TYPE,STATE connection show
-    fi
+    echo; echo "${NEGRITA}Configuración (/etc/network/interfaces):${NC}"
+    grep -hvE '^\s*(#|$)' /etc/network/interfaces /etc/network/interfaces.d/* 2>/dev/null
 }
 
-# pide una interfaz y devuelve el nombre de su conexión NetworkManager en $2
+# pide una interfaz y la deja en la variable indicada
 red_elegir_interfaz() {
-    local __iface __con
+    local __iface
     ip -br link | grep -v '^lo '
     read -rp "Interfaz [$INTERFAZ_DEFECTO]: " __iface
     __iface=${__iface:-$INTERFAZ_DEFECTO}
-    ip link show "$__iface" &>/dev/null || { error "La interfaz $__iface no existe"; return 1; }
-    __con=$(nmcli -g GENERAL.CONNECTION device show "$__iface" 2>/dev/null)
-    [[ -n $__con ]] || { error "La interfaz $__iface no tiene conexión de NetworkManager"; return 1; }
+    if [[ ! $__iface =~ ^[a-zA-Z0-9._-]+$ ]] || ! ip link show "$__iface" &>/dev/null; then
+        error "La interfaz $__iface no existe"; return 1
+    fi
     printf -v "$1" '%s' "$__iface"
-    printf -v "$2" '%s' "$__con"
 }
 
 red_respaldar_config() {
     local dest
     dest="$DIR_RESPALDOS/red/$(date +%Y%m%d_%H%M%S)"
     mkdir -p "$dest"
-    cp -a /etc/NetworkManager/system-connections/. "$dest/" 2>/dev/null
-    [[ -d /etc/sysconfig/network-scripts ]] && cp -a /etc/sysconfig/network-scripts/ifcfg-* "$dest/" 2>/dev/null
+    cp -a /etc/network/interfaces /etc/network/interfaces.d /etc/resolv.conf "$dest/" 2>/dev/null
     log INFO "Configuración de red respaldada en $dest"
 }
 
+# muestra /etc/network/interfaces sin la interfaz indicada: la saca de las líneas auto/allow-* y quita su bloque iface con sus opciones
+red_interfaces_sin() {
+    awk -v i="$1" '
+        $1 ~ /^(iface|mapping|auto|allow-[a-z]+|source|source-directory|rename)$/ { dentro = 0 }
+        dentro { next }
+        $1 == "iface" && $2 == i { dentro = 1; next }
+        $1 ~ /^(auto|allow-[a-z]+)$/ {
+            linea = $1; quedan = 0
+            for (k = 2; k <= NF; k++) if ($k != i) { linea = linea " " $k; quedan++ }
+            if (quedan) print linea
+            next
+        }
+        { print }
+    ' /etc/network/interfaces
+}
+
+# red_aplicar IFACE [BLOQUE]: baja la interfaz con la configuración vieja, guarda el bloque nuevo en interfaces.d/IFACE y la vuelve a levantar
+red_aplicar() {
+    local iface=$1 bloque=${2:-} dir
+    dir=$(mktemp -d)
+    if [[ -n $bloque ]]; then
+        red_interfaces_sin "$iface" > "$dir/interfaces"
+        grep -qE '^\s*source\s+/etc/network/interfaces\.d/\*' "$dir/interfaces" \
+            || printf 'source /etc/network/interfaces.d/*\n' >> "$dir/interfaces"
+        printf '%s\n' "$bloque" > "$dir/$iface"
+    fi
+    # corre en una sesión aparte (setsid) para terminar aunque el cambio de IP corte la conexión SSH
+    # shellcheck disable=SC2016
+    setsid -f bash -c '
+        ifdown "$1" 2>/dev/null; ip addr flush dev "$1"
+        if [[ -f $2/$1 ]]; then
+            install -m 644 "$2/interfaces" /etc/network/interfaces
+            install -m 644 "$2/$1" "/etc/network/interfaces.d/$1"
+        fi
+        ifup "$1"; rm -rf "$2"
+    ' red "$iface" "$dir" >>"$LOG_ADMIN" 2>&1
+    sleep 5
+}
+
 red_ip_estatica() {
-    requerir_comando nmcli || return 1
-    local iface con ip prefijo gw dns d
-    red_elegir_interfaz iface con || return 1
+    requerir_comando ifup || return 1
+    local iface ip prefijo gw dns d
+    red_elegir_interfaz iface || return 1
 
     while true; do leer_no_vacio ip "Dirección IP (ej. 192.168.1.10)"; validar_ip "$ip" && break; aviso "IP inválida"; done
     while true; do
@@ -88,28 +124,38 @@ red_ip_estatica() {
         break
     done
 
-    echo; echo "Se aplicará en $iface ($con): $ip/$prefijo  gw $gw  dns $dns"
+    echo; echo "Se aplicará en $iface: $ip/$prefijo  gw $gw  dns $dns"
     [[ -n ${SSH_CONNECTION:-} ]] && aviso "Está conectado por SSH: si cambia la IP perderá la sesión."
     confirmar "¿Aplicar?" || return 0
 
     red_respaldar_config
-    if nmcli connection modify "$con" ipv4.method manual ipv4.addresses "$ip/$prefijo" \
-            ipv4.gateway "$gw" ipv4.dns "${dns// /,}" connection.autoconnect yes \
-       && nmcli connection up "$con" >/dev/null; then
+    # sin el paquete resolvconf, ifupdown no usa dns-nameservers: los DNS van directo a /etc/resolv.conf
+    if [[ -L /etc/resolv.conf ]]; then
+        aviso "/etc/resolv.conf lo administra otro servicio: los DNS no se cambian"
+    else
+        # shellcheck disable=SC2086
+        printf 'nameserver %s\n' $dns > /etc/resolv.conf
+    fi
+    red_aplicar "$iface" "auto $iface
+iface $iface inet static
+    address $ip/$prefijo
+    gateway $gw"
+    if ip -br address show "$iface" | grep -qF " $ip/$prefijo"; then
         ok "IP estática $ip/$prefijo configurada en $iface"
     else
-        error "No se pudo aplicar la configuración (respaldo en $DIR_RESPALDOS/red)"
+        error "No se pudo aplicar la configuración (detalle en $LOG_ADMIN, respaldo en $DIR_RESPALDOS/red)"
     fi
 }
 
 red_dhcp() {
-    requerir_comando nmcli || return 1
-    local iface con
-    red_elegir_interfaz iface con || return 1
+    requerir_comando ifup || return 1
+    local iface
+    red_elegir_interfaz iface || return 1
     confirmar "¿Configurar $iface por DHCP?" || return 0
     red_respaldar_config
-    nmcli connection modify "$con" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns "" \
-        && nmcli connection up "$con" >/dev/null && ok "$iface configurada por DHCP"
+    red_aplicar "$iface" "auto $iface
+iface $iface inet dhcp"
+    ok "$iface configurada por DHCP: $(ip -br address show "$iface")"
 }
 
 red_rutas_dns() {
@@ -156,10 +202,11 @@ red_hostname() {
 }
 
 red_reaplicar() {
-    requerir_comando nmcli || return 1
-    local iface con
-    red_elegir_interfaz iface con || return 1
-    nmcli device reapply "$iface" && ok "Configuración de $iface reaplicada"
+    requerir_comando ifup || return 1
+    local iface
+    red_elegir_interfaz iface || return 1
+    red_aplicar "$iface"
+    ok "Configuración de $iface reaplicada: $(ip -br address show "$iface")"
 }
 
 red_probar_servidores() {
@@ -177,7 +224,7 @@ red_probar_servidores() {
             aviso "  $nombre puerto $puerto no accesible desde este equipo"
         fi
     done <<LISTA
-servidor-app $IP_APP 80
+servidor-app $IP_APP ${PUERTOS_APP%%/*}
 servidor-bd $IP_BD 3306
 servidor-respaldo $IP_RESPALDO $PUERTO_SSH
 LISTA
@@ -215,7 +262,7 @@ red_configurar_ssh() {
         fi
     fi
 
-    grupos="grum_admin wheel"
+    grupos="grum_admin sudo"
     [[ $SERVIDOR_ROL == respaldo ]] && grupos+=" $USUARIO_RESPALDO"
     read -rp "Grupos con acceso SSH [$grupos]: " g; grupos=${g:-$grupos}
     if [[ -n ${SUDO_USER:-} ]] && ! id -nG "$SUDO_USER" | tr ' ' '\n' | grep -qxF -f <(tr ' ' '\n' <<<"$grupos"); then
@@ -251,18 +298,18 @@ CONF
         return 1
     fi
     if [[ $puerto != 22 ]]; then
-        command -v semanage &>/dev/null && { semanage port -a -t ssh_port_t -p tcp "$puerto" 2>/dev/null \
-            || semanage port -m -t ssh_port_t -p tcp "$puerto"; }
-        systemctl is-active --quiet firewalld && firewall-cmd --permanent --add-port="$puerto/tcp" >/dev/null && firewall-cmd --reload >/dev/null
+        fw_esta_activo && fw_ufw allow "$puerto/tcp" >/dev/null
         aviso "Actualice PUERTO_SSH=$puerto en grum.conf"
     fi
-    systemctl reload sshd 2>/dev/null || systemctl reload ssh
+    if ! systemctl reload ssh; then
+        error "La configuración es válida pero no se pudo recargar ssh (systemctl status ssh)"; return 1
+    fi
     ok "SSH configurado: puerto $puerto, root deshabilitado, contraseñas=$clave_pw, grupos: $grupos"
     aviso "No cierre esta sesión hasta probar el ingreso desde otra terminal."
 }
 
 red_estado_ssh() {
-    echo "Servicio: $(systemctl is-active sshd 2>/dev/null || systemctl is-active ssh)"
+    echo "Servicio: $(systemctl is-active ssh)"
     echo; echo "${NEGRITA}Configuración efectiva:${NC}"
     sshd -T 2>/dev/null | grep -E '^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|maxauthtries|allowgroups|x11forwarding) '
     echo; echo "${NEGRITA}Sesiones SSH activas:${NC}"; who

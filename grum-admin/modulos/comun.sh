@@ -30,7 +30,10 @@ titulo() {
     echo "${AZUL}${NEGRITA}============================================================${NC}"
 }
 
-pausa() { echo; read -rp "Presione ENTER para continuar..." _; }
+# sin entrada (Ctrl+D o una tubería que se terminó) los menús repetirían "Opción inválida" para siempre: se cierra la sesión
+fin_de_entrada() { echo; log INFO "Fin de sesión del menú (se cerró la entrada)"; exit 0; }
+
+pausa() { echo; read -rp "Presione ENTER para continuar..." _ || fin_de_entrada; }
 
 # confirmar "pregunta" -> 0 si responde s/S
 confirmar() {
@@ -43,7 +46,7 @@ confirmar() {
 leer_no_vacio() {
     local __valor
     while true; do
-        read -rp "$2: " __valor
+        read -rp "$2: " __valor || fin_de_entrada
         [[ -n $__valor ]] && break
         aviso "El valor no puede estar vacío."
     done
@@ -54,8 +57,8 @@ leer_no_vacio() {
 leer_clave() {
     local c1 c2
     while true; do
-        read -rsp "Contraseña: " c1; echo
-        read -rsp "Repita la contraseña: " c2; echo
+        read -rsp "Contraseña: " c1 || fin_de_entrada; echo
+        read -rsp "Repita la contraseña: " c2 || fin_de_entrada; echo
         if   [[ -z $c1 ]];          then aviso "La contraseña no puede estar vacía."
         elif (( ${#c1} < 8 ));      then aviso "Debe tener al menos 8 caracteres."
         elif [[ $c1 != "$c2" ]];    then aviso "Las contraseñas no coinciden."
@@ -81,7 +84,7 @@ requerir_root() {
 requerir_comando() {
     local c
     for c in "$@"; do
-        command -v "$c" &>/dev/null || { error "Comando no disponible: $c (instalar con dnf)"; return 1; }
+        command -v "$c" &>/dev/null || { error "Comando no disponible: $c (instalar con apt)"; return 1; }
     done
 }
 
