@@ -1,14 +1,17 @@
 # grum-admin
 
-Script modular en Bash para administrar los tres servidores de GRUM. Se instala el mismo script en los tres, y el rol de cada uno se indica en `config/grum.conf` (`SERVIDOR_ROL`).
+Script modular en Bash para administrar los servidores de GRUM. Se instala el mismo script en cada servidor, y el rol se indica en `config/grum.conf` (`SERVIDOR_ROL`).
 
-| Rol | IP | Qué corre |
+| Rol | Dónde | Qué corre |
 |---|---|---|
-| `app` | 192.168.10.10 | Docker con los contenedores `frontend` (nginx + `src/vista/`) y `backend` (PHP + `src/controlador/`) |
+| `unico` | Una sola VM | Docker con todo el sistema: aplicaciones, MySQL y el contenedor de respaldo ([docker/README.md](../docker/README.md)) |
+| `app` | 192.168.10.10 | Docker con los contenedores `frontend` y `backend` |
 | `bd` | 192.168.10.20 | MySQL 8, base `grum` |
-| `respaldo` | 192.168.10.30 | Repositorio en `/srv/respaldos`, una carpeta por servidor de origen |
+| `respaldo` | 192.168.10.30, o el contenedor `respaldo` | Repositorio en `/srv/respaldos`, una carpeta por servidor de origen |
 
-Pensado para Rocky Linux 9 (familia Red Hat), con `firewalld` y `NetworkManager`.
+`config/grum.conf` viene preparado para una sola VM (`unico`). Con tres servidores se cambian el rol, las IP y los puertos, como indican sus comentarios.
+
+Pensado para Debian 13, con `ufw` como firewall y la red en `/etc/network/interfaces` (ifupdown).
 
 ## Estructura
 
@@ -23,9 +26,10 @@ grum-admin/
 ## Instalación (en cada servidor)
 
 ```bash
-sudo dnf install -y tar gzip rsync cronie firewalld NetworkManager openssh-server git
-# servidor bd:  sudo dnf install -y mysql-server && sudo systemctl enable --now mysqld
-# servidor app: Docker se instala desde el menú (Contenedores > Instalar Docker)
+sudo apt install -y rsync cron ufw openssh-server git wtmpdb
+# una sola VM y servidor app: Docker se instala desde el menú (Contenedores > Instalar Docker)
+# una sola VM: además el cliente de MySQL, sudo apt install -y default-mysql-client
+# servidor bd: MySQL 8.0 desde el repositorio APT de MySQL (Debian 13 solo trae MariaDB)
 
 sudo cp -r grum-admin /opt/
 sudo chmod 750 /opt/grum-admin/admin_servidor.sh /opt/grum-admin/modulos/*.sh
@@ -33,7 +37,11 @@ sudo nano /opt/grum-admin/config/grum.conf      # SERVIDOR_ROL, IP, interfaz
 sudo /opt/grum-admin/admin_servidor.sh
 ```
 
-## Puesta en marcha
+## Puesta en marcha en una sola VM
+
+Los pasos de Docker, las credenciales de MySQL y la clave SSH hacia el contenedor de respaldo están en [docker/README.md](../docker/README.md). Además, en la VM: Redes > IP estática y SSH, Grupos > crear los grupos base, Usuarios > alta masiva con el CSV y Firewall > configuración base.
+
+## Puesta en marcha con tres servidores
 
 1. En los tres: Redes > IP estática > registrar los servidores en `/etc/hosts` > configurar SSH. Después Grupos > crear los grupos base, Usuarios > alta masiva con el CSV y Firewall > configuración base.
 2. Servidor respaldo: Respaldos > preparar este equipo como servidor de respaldo.
@@ -52,8 +60,9 @@ sudo /opt/grum-admin/admin_servidor.sh
 
 | Rol | Qué hace cada día a la hora programada |
 |---|---|
+| `unico` | Lo mismo que `app` y `bd` juntos: archivos de `/opt/neologix` y `/etc`, y volcado de la base `grum`. Envío al contenedor de respaldo |
 | `app` | Respaldo de `/opt/neologix` (código, fotos de `uploads/`, logs de nginx y PHP, `.env`) y `/etc`: completo el domingo, incremental el resto. Limpieza local y envío |
 | `bd` | Volcado de la base `grum` (diario) y de la configuración y logs de MySQL (domingo). Limpieza local y envío |
-| `respaldo` | Borra lo que tenga más de 30 días (RNF-08) y verifica la integridad de todo el repositorio |
+| `respaldo` | Borra lo que tenga más de 30 días (RNF-08) y verifica la integridad de todo el repositorio. En el contenedor `respaldo` ya viene programado a las 02:30 |
 
 Los respaldos se guardan 14 días en el servidor de origen y 30 en el de respaldo. Se cambia en `grum.conf`.
