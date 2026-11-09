@@ -1,3 +1,5 @@
+name: grum
+
 # sin límite, el log de cada contenedor crece hasta llenar el disco
 x-registro: &registro
   driver: json-file
@@ -6,32 +8,239 @@ x-registro: &registro
     max-file: "3"
 
 services:
+  # nginx entrega lo estático de vista/ y le pasa las páginas .php al backend
   frontend:
     build:
       context: .
       dockerfile: docker/frontend/Dockerfile
+    image: grum/frontend:1.0
+    container_name: grum-frontend
+    restart: unless-stopped
     ports:
-      - "${PUERTO_WEB:-80}:80"
+      - "${PUERTO_WEB:-8080}:80"
     volumes:
       - vista:/var/www/html/vista
       - ./logs/nginx:/var/log/nginx:z
     depends_on:
-      - backend
-    restart: unless-stopped
+      backend:
+        condition: service_healthy
+    networks:
+      - red_web
+      - red_interna
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/salud"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     logging: *registro
 
   backend:
     build:
       context: .
       dockerfile: docker/backend/Dockerfile
-    # datos de conexión con MySQL en el servidor bd (copiar .env.example a .env)
-    env_file: .env
+    image: grum/backend:1.0
+    container_name: grum-backend
+    restart: unless-stopped
+    # sin "ports": solo el frontend llega al backend, por la red interna
+    environment:
+      BD_SERVIDOR: mysql
+      BD_USUARIO: ${DB_USUARIO:?falta DB_USUARIO en .env}
+      BD_CLAVE: ${DB_CLAVE:?falta DB_CLAVE en .env}
     volumes:
       - vista:/var/www/html/vista:ro
       - ./uploads:/var/www/uploads:z
       - ./logs/php:/var/log/php:z
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      red_interna:
+      red_bd:
+        # IP fija: el usuario de la base solo puede conectarse desde acá (docker/scripts/crear-base.sh)
+        ipv4_address: 172.30.0.30
+    healthcheck:
+      # apache responde y PHP entra a MySQL con el usuario del sistema
+      test:
+        - CMD-SHELL
+        - curl -s -o /dev/null http://127.0.0.1/ && php -r 'new PDO("mysql:host=mysql;dbname=grum", getenv("BD_USUARIO"), getenv("BD_CLAVE"));'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: *registro
+
+  mysql:
+    image: mysql:8.0
+    container_name: grum-mysql
     restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?falta MYSQL_ROOT_PASSWORD en .env}
+      # root solo desde la red de Docker, nunca desde afuera
+      MYSQL_ROOT_HOST: "172.30.0.%"
+      TZ: America/Montevideo
+    ports:
+      # solo dentro de la VM, para grum-admin y los respaldos; desde afuera no se llega a la base
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_datos:/var/lib/mysql
+      - ./docker/mysql/primario.cnf:/etc/mysql/conf.d/primario.cnf:ro,z
+    networks:
+      red_bd:
+        ipv4_address: 172.30.0.10
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -uroot --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    logging: *registro
+
+  # copia en vivo del primario, para no perder datos si se daña; se conecta con docker/scripts/configurar-replica.sh
+  mysql-replica:
+    image: mysql:8.0
+    container_name: grum-mysql-replica
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?falta MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_ROOT_HOST: "172.30.0.%"
+      TZ: America/Montevideo
+    ports:
+      # solo para consultas y controles locales
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_replica_datos:/var/lib/mysql
+      - ./docker/mysql/replica.cnf:/etc/mysql/conf.d/replica.cnf:ro,z
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      red_bd:
+        ipv4_address: 172.30.0.11
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -uroot --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    logging: *registro
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: grum-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      # Adminer, Prometheus y Grafana solo escuchan dentro de la VM: se usan con un túnel SSH
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - mysql
+    networks:
+      red_bd:
+        ipv4_address: 172.30.0.20
+    logging: *registro
+
+  # cAdvisor mide los contenedores, Prometheus guarda las métricas y Grafana las muestra
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: grum-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro,z
+      - prometheus_datos:/prometheus
+    networks:
+      - red_monitoreo
+    logging: *registro
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grum-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USUARIO:?falta GRAFANA_USUARIO en .env}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_CLAVE:?falta GRAFANA_CLAVE en .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_datos:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro,z
+    depends_on:
+      - prometheus
+    networks:
+      - red_monitoreo
+    logging: *registro
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: grum-cadvisor
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    # sin "ports": Prometheus lo consulta por la red de monitoreo
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks:
+      - red_monitoreo
+    logging: *registro
+
+  # recibe por rsync y SSH los respaldos que manda grum-admin desde la VM
+  respaldo:
+    build:
+      context: .
+      dockerfile: docker/respaldo/Dockerfile
+    image: grum/respaldo:1.0
+    container_name: grum-respaldo
+    restart: unless-stopped
+    environment:
+      TZ: America/Montevideo
+    volumes:
+      - respaldos:/srv/respaldos
+      - respaldo_home:/home/respaldo
+      - respaldo_claves:/etc/ssh/claves
+      - ./logs/respaldo:/var/log/grum:z
+    networks:
+      red_respaldo:
+        ipv4_address: 172.32.0.10
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/22"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     logging: *registro
 
 volumes:
   vista:
+  mysql_datos:
+  mysql_replica_datos:
+  prometheus_datos:
+  grafana_datos:
+  respaldos:
+  respaldo_home:
+  respaldo_claves:
+
+networks:
+  red_web:          # lo que se publica hacia afuera
+  red_interna:      # frontend y backend
+  red_bd:           # MySQL, réplica, Adminer y backend
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  red_monitoreo:    # Prometheus, Grafana y cAdvisor
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+  red_respaldo:     # la VM (172.32.0.1) llega al servidor de respaldo
+    ipam:
+      config:
+        - subnet: 172.32.0.0/24

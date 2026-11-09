@@ -1,0 +1,9 @@
+# MySQL réplica: aplica los cambios del primario; super_read_only se activa después, con docker/scripts/configurar-replica.sh, porque la imagen necesita escribir en su primer arranque
+[mysqld]
+server-id                = 2
+log-bin                  = mysql-bin
+relay-log                = relay-bin
+gtid_mode                = ON
+enforce_gtid_consistency = ON
+character-set-server     = utf8mb4
+collation-server         = utf8mb4_unicode_ci
