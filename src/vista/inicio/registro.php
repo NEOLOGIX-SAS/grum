@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/../../controlador/core/sesion.php';
+// con la sesión abierta no hace falta crear otra cuenta
+redirigirSesionAbierta('../');
+?>
 <!DOCTYPE html>
 <html lang="es-UY">
 

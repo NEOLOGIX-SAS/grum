@@ -59,6 +59,20 @@ function tieneClavePendiente(): bool
     return !empty($_SESSION['clave_pendiente']) && time() <= ($_SESSION['expira'] ?? 0);
 }
 
+// el inicio de sesión y el registro no son para quien ya entró: va a su panel de vecino o, si todavía no cambió la contraseña que le generó
+// el administrador (RF-USR-03), a cambiarla; $raiz es la ruta hasta src/vista/. Va antes de cualquier salida de la página, porque redirige
+function redirigirSesionAbierta(string $raiz): void
+{
+    if (tieneClavePendiente()) {
+        header('Location: ' . $raiz . 'vecino/primer-ingreso.php');
+        exit();
+    }
+    if (tieneSesionActiva('vecino')) {
+        header('Location: ' . $raiz . 'vecino/incidencias/index.php');
+        exit();
+    }
+}
+
 // para los endpoints: devuelve el id del usuario o responde 401
 function requerirSesion(string $rol): int
 {
