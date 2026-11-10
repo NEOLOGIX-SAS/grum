@@ -15,7 +15,7 @@ require __DIR__ . '/../templates/cabecera.php';
     <div class="container header-bar">
       <!-- el nombre ya dice GRUM, así que el isotipo no repite el texto alternativo -->
       <a href="#top" class="brand">
-        <img src="../assets/images/grum_logos/isotipo_monocromatico.png" alt="" class="brand-icon" />
+        <img src="../assets/images/grum_logos/isotipo.png" alt="" class="brand-icon" />
         <span class="brand-name">GRUM</span>
       </a>
 
@@ -41,7 +41,7 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="hero">
       <div class="container">
         <div class="hero-content" data-revelar>
-          <h1 class="hero-title">Montevideo, más limpia<br><em>cuadra por cuadra.</em></h1>
+          <h1 class="hero-title">Montevideo, más limpio<br><em>cuadra por cuadra.</em></h1>
           <p class="hero-lead">GRUM coordina la recolección, clasificación y disposición final de los residuos urbanos
             de Montevideo, con rutas puntuales por barrio y trazabilidad de punta a punta.</p>
           <div class="hero-actions">
@@ -50,16 +50,20 @@ require __DIR__ . '/../templates/cabecera.php';
           </div>
           <div class="hero-stats">
             <div>
-              <div class="hero-stat-value" data-cifra="contenedores">—</div>
-              <div class="hero-stat-label">contenedores en funcionamiento</div>
+              <div class="hero-stat-value" data-cifra="usuarios">-</div>
+              <div class="hero-stat-label">usuarios totales registrados</div>
             </div>
             <div>
-              <div class="hero-stat-value" data-cifra="dias">—</div>
-              <div class="hero-stat-label">días de recolección por semana</div>
+              <div class="hero-stat-value" data-cifra="camiones">-</div>
+              <div class="hero-stat-label">camiones de residuos</div>
             </div>
             <div>
-              <div class="hero-stat-value" data-cifra="instalaciones">—</div>
+              <div class="hero-stat-value" data-cifra="instalaciones">-</div>
               <div class="hero-stat-label">instalaciones de acopio y disposición</div>
+            </div>
+            <div>
+              <div class="hero-stat-value" data-cifra="personal">-</div>
+              <div class="hero-stat-label">cuadrilleros y operarios</div>
             </div>
           </div>
         </div>
@@ -220,19 +224,19 @@ require __DIR__ . '/../templates/cabecera.php';
 
         <div class="stats-grid">
           <div class="stat-card" data-revelar>
-            <div class="stat-card-value" data-cifra="contenedores">—</div>
+            <div class="stat-card-value" data-cifra="contenedores">-</div>
             <div class="stat-card-label">contenedores en funcionamiento</div>
           </div>
           <div class="stat-card" data-revelar>
-            <div class="stat-card-value" data-cifra="dias">—</div>
-            <div class="stat-card-label">días de recolección por semana</div>
+            <div class="stat-card-value" data-cifra="toneladas">-</div>
+            <div class="stat-card-label">toneladas de residuos recibidas</div>
           </div>
           <div class="stat-card" data-revelar>
-            <div class="stat-card-value" data-cifra="instalaciones">—</div>
-            <div class="stat-card-label">instalaciones de acopio y disposición</div>
+            <div class="stat-card-value" data-cifra="generadas">-</div>
+            <div class="stat-card-label">incidencias generadas</div>
           </div>
           <div class="stat-card" data-revelar>
-            <div class="stat-card-value" data-cifra="resueltas">—</div>
+            <div class="stat-card-value" data-cifra="resueltas">-</div>
             <div class="stat-card-label">de incidencias resueltas</div>
           </div>
         </div>
@@ -243,7 +247,7 @@ require __DIR__ . '/../templates/cabecera.php';
     <section class="section" id="cobertura">
       <div class="container coverage-layout">
         <div data-revelar>
-          <h2>Presentes en toda Montevideo</h2>
+          <h2>Presentes en todo Montevideo</h2>
           <p class="coverage-lead">Contenedores en funcionamiento según el tipo de residuo que reciben.</p>
           <div class="chips" id="chipsTipos"></div>
           <p class="coverage-note">¿Tenés una consulta sobre la recolección en tu zona? Escribinos y te contamos.</p>
@@ -275,7 +279,7 @@ require __DIR__ . '/../templates/cabecera.php';
               </div>
               <div>
                 <h4>Teléfono / WhatsApp</h4>
-                <p>0800 4786 · +598 99 000 000</p>
+                <p><a href="tel:08004786">0800 4786</a> / <a href="https://wa.me/59894777886" target="_blank">+598 94 777 886</a></p>
               </div>
             </div>
 
@@ -288,7 +292,7 @@ require __DIR__ . '/../templates/cabecera.php';
               </div>
               <div>
                 <h4>Email</h4>
-                <p>contacto@grum.uy</p>
+                <p><a href="mailto:neologixsas@gmail.com">neologixsas@gmail.com</a></p>
               </div>
             </div>
 
@@ -301,7 +305,7 @@ require __DIR__ . '/../templates/cabecera.php';
               </div>
               <div>
                 <h4>Horario de atención</h4>
-                <p>Lunes a viernes, 8:00 a 18:00</p>
+                <p>Lunes a viernes, 8:00 a 16:00</p>
               </div>
             </div>
 
@@ -314,7 +318,7 @@ require __DIR__ . '/../templates/cabecera.php';
               </div>
               <div>
                 <h4>Oficina</h4>
-                <p>Montevideo, Uruguay</p>
+                <p>Ejido 1275, Montevideo, Uruguay</p>
               </div>
             </div>
           </div>
@@ -339,8 +343,6 @@ require __DIR__ . '/../templates/cabecera.php';
               <textarea id="message" name="message" placeholder="Contanos tu consulta" required></textarea>
             </div>
             <button type="submit" class="btn btn-accent">Enviar mensaje</button>
-            <p class="form-note">Este formulario todavía no está conectado a un email o CRM: hay que integrarlo antes de
-              publicar la página.</p>
             <div class="form-success" id="formSuccess">✓ Mensaje enviado. GRUM te responde a la brevedad.</div>
           </form>
         </div>

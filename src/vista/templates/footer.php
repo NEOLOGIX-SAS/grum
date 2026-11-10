@@ -32,13 +32,15 @@
         <a href="mailto:neologixsas@gmail.com">neologixsas@gmail.com</a>
         <!-- número representativo: 4786 son las letras de GRUM en el teclado del teléfono (G=4, R=7, U=8, M=6) -->
         <a href="tel:08004786">0800 4786</a>
+        <!-- link de contacto de whatsapp. el numero es en base a la cantidad de toques de números por cada letra de GRUM -->
+        <a href="https://wa.me/59894777886" target="_blank">+598 94 777 886</a>
       </div>
     </div>
 
     <div class="grum-footer-bottom">
       <span>© 2026 Neologix</span>
       <a href="<?= $raiz ?>inicio/privacidad.php">Política de privacidad</a>
-      <span>GRUM v1.0</span>
+      <span>GRUM v<?= VERSION_GRUM ?></span>
     </div>
   </div>
 </footer>

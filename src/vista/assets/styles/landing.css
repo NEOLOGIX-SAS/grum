@@ -96,12 +96,19 @@
 
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: var(--space-4);
+  grid-template-columns: repeat(4, auto);
+  /* con cuatro cifras, el espacio entre ellas es menor para que entren al lado del mapa */
+  gap: var(--space-3);
 }
 
+/* en el móvil cada cifra va centrada en su mitad; la etiqueta tiene un ancho máximo, así que se centra con el margen */
 @media (max-width: 500px) {
-  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .hero-stats {
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+  }
+
+  .hero-stat-label { margin: 0 auto; }
 }
 
 .hero-stat-value {
@@ -224,35 +231,12 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
-  position: relative;
-}
-
-.route-steps::before {
-  content: '';
-  position: absolute;
-  top: 23px;
-  left: 6%;
-  right: 6%;
-  height: 0;
-  border-top: 2px dashed var(--line);
-  z-index: 0;
 }
 
 @media (max-width: 860px) {
   .route-steps {
     grid-template-columns: 1fr;
     gap: var(--space-4);
-  }
-
-  .route-steps::before {
-    top: 0;
-    bottom: 0;
-    left: 23px;
-    right: auto;
-    width: 0;
-    height: auto;
-    border-top: none;
-    border-left: 2px dashed var(--line);
   }
 }
 
@@ -262,9 +246,31 @@
   padding-left: 0;
 }
 
+/* cada paso traza el tramo hasta el centro del círculo siguiente, así la línea empieza en el 1 y termina en el 4 */
+.route-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  /* la mitad del círculo menos la mitad del borde, así la línea pasa por el centro de los números */
+  top: 22px;
+  left: 23px;
+  width: calc(100% + var(--space-3));
+  border-top: 2px dashed var(--line);
+  /* queda detrás del círculo, que la tapa con su fondo */
+  z-index: -1;
+}
+
 @media (max-width: 860px) {
   .route-step {
-    padding-left: var(--space-4);
+    padding-left: calc(46px + var(--space-2));
+  }
+
+  .route-step:not(:last-child)::after {
+    top: 23px;
+    left: 22px;
+    width: 0;
+    height: calc(100% + var(--space-4));
+    border-top: none;
+    border-left: 2px dashed var(--line);
   }
 }
 
@@ -286,16 +292,10 @@
 @media (max-width: 860px) {
   .route-step-marker {
     position: absolute;
-    left: -23px;
+    left: 0;
     top: 0;
     margin-bottom: 0;
   }
-}
-
-.route-step:first-child .route-step-marker {
-  background: var(--leaf);
-  border-color: var(--leaf-deep);
-  color: var(--sobre-acento);
 }
 
 .route-step h3 {
@@ -404,10 +404,12 @@
   margin-bottom: var(--space-2);
 }
 
+/* si los días no entran al lado del tipo de residuo, bajan enteros al renglón siguiente */
 .schedule-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem var(--space-2);
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--line);
   font-size: 0.92rem;
@@ -416,9 +418,20 @@
 .schedule-row:last-child { border-bottom: none; }
 
 .schedule-row span:last-child {
+  margin-left: auto;
+  text-align: right;
   font-family: var(--font-mono);
   color: var(--leaf-deep);
   font-weight: 500;
+}
+
+/* en el móvil los días van siempre debajo del tipo de residuo */
+@media (max-width: 767px) {
+  .schedule-row span:last-child {
+    flex-basis: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
 }
 
 /* contacto */
@@ -467,11 +480,21 @@
   font-size: 0.9rem;
 }
 
+.contact-info-item a:hover {
+  color: var(--leaf);
+}
+
 .contact-form {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
+}
+
+/* en el móvil el contenedor ya deja margen a los costados, así que el padding del cronograma y del formulario se achica para que su contenido tenga ancho */
+@media (max-width: 767px) {
+  .coverage-aside,
+  .contact-form { padding: var(--space-3) var(--space-2); }
 }
 
 .contact-form .btn {

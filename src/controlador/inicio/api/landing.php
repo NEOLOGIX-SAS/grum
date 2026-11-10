@@ -19,6 +19,19 @@ try {
         "SELECT tipo, COUNT(*) FROM instalacion WHERE estado_operativo = 'Activa' GROUP BY tipo"
     )->fetchAll(PDO::FETCH_KEY_PAIR);
 
+    // kg recibidos por todas las instalaciones, también las dadas de baja, porque esos residuos ya se procesaron
+    $kgRecibidos = $bd->query("SELECT COALESCE(SUM(capacidad_ocupada), 0) FROM instalacion")->fetchColumn();
+
+    // los usuarios suspendidos siguen registrados; los eliminados y los camiones dados de baja no
+    // el personal son los cuadrilleros y operarios con el rol vigente, contados una vez aunque tengan los dos
+    $registrados = $bd->query(
+        "SELECT (SELECT COUNT(*) FROM usuario WHERE estado <> 'Eliminado') AS usuarios,
+                (SELECT COUNT(*) FROM camion WHERE estado <> 'Dado de baja') AS camiones,
+                (SELECT COUNT(*) FROM usuario u WHERE u.estado <> 'Eliminado'
+                    AND (EXISTS (SELECT 1 FROM cuadrillero c WHERE c.id_usuario = u.id_usuario AND c.fecha_baja IS NULL)
+                         OR EXISTS (SELECT 1 FROM operario o WHERE o.id_usuario = u.id_usuario AND o.fecha_baja IS NULL))) AS personal"
+    )->fetch();
+
     // días de recolección por tipo de residuo, en el orden de la semana
     $dias = $bd->query(
         "SELECT r.tipo_residuo, d.dia_semana
@@ -33,10 +46,8 @@ try {
 }
 
 $diasPorTipo = [];
-$diasTotales = [];
 foreach ($dias as $fila) {
     $diasPorTipo[$fila['tipo_residuo']][] = $fila['dia_semana'];
-    $diasTotales[$fila['dia_semana']] = true;
 }
 
 $cronograma = [];
@@ -55,10 +66,13 @@ responderJson(['success' => true, 'data' => [
     ],
     'instalaciones' => [
         'total' => (int) array_sum($instalaciones),
-        'porTipo' => (object) array_map('intval', $instalaciones)
+        'porTipo' => (object) array_map('intval', $instalaciones),
+        'kgRecibidos' => (float) $kgRecibidos
     ],
+    'usuarios' => (int) $registrados['usuarios'],
+    'camiones' => (int) $registrados['camiones'],
+    'personal' => (int) $registrados['personal'],
     'recoleccion' => [
-        'diasPorSemana' => count($diasTotales),
         'cronograma' => $cronograma
     ]
 ]]);

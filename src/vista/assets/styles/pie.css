@@ -96,8 +96,18 @@
   padding: 0.35rem 0;
   font-size: 0.9rem;
   color: rgba(220, 215, 201, 0.85);
-  /* el correo es una sola palabra larga: en pantallas angostas pasa al renglón siguiente en vez de ensanchar la página */
-  overflow-wrap: anywhere;
+}
+
+/* sin esto la columna no se angosta menos que el correo y ensancha la página en vez de recortarlo */
+.grum-footer-col {
+  min-width: 0;
+}
+
+/* el correo es una sola palabra larga: si no entra, se corta con puntos suspensivos */
+.grum-footer-col a[href^="mailto:"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .grum-footer-col a:hover,

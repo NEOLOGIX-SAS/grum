@@ -6,7 +6,7 @@
   <footer class="panel-pie">
     <span>© 2026 Neologix</span>
     <a href="<?= $raiz ?>inicio/privacidad.php">Política de privacidad</a>
-    <span>GRUM v1.0</span>
+    <span>GRUM v<?= VERSION_GRUM ?></span>
   </footer>
 
   <!-- pop-up de confirmación de las acciones de gestión, lo abre confirmar() de panel.js -->

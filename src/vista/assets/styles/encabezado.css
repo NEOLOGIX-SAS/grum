@@ -5,10 +5,19 @@
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(220, 215, 201, 0.88);
-  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
   transition: box-shadow 0.2s ease;
+}
+
+/* el fondo desenfocado va en una capa aparte: si lo tuviera el encabezado, el menú móvil, que está adentro, no podría desenfocar la página que tiene debajo */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(220, 215, 201, 0.88);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .header.is-scrolled {
@@ -104,33 +113,67 @@
 .nav-toggle span::after { position: absolute; top: 7px; }
 
 @media (max-width: 860px) {
-  .nav-links { display: none; }
-  .nav-toggle { display: flex; }
-  .header-cta { display: none; }
   .account-menu-name { display: none; }
 
-  .nav.is-open .nav-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    background: var(--cream);
-    border-bottom: 1px solid var(--line);
-    padding: var(--space-2) var(--space-3) var(--space-3);
+  /* el menú es un renglón más del encabezado: al abrirse, el encabezado crece y su único fondo desenfocado cubre a los dos sin una línea entre medio */
+  .header-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 76px 0fr;
+    align-items: center;
+    height: auto;
+    transition: grid-template-rows 0.2s ease;
   }
 
-  .nav.is-open .nav-links a {
+  .header-bar:has(.nav.is-open) { grid-template-rows: 76px 1fr; }
+
+  .brand { justify-self: start; }
+
+  .nav-toggle { display: flex; }
+
+  /* el menú, con los enlaces y el botón de ingresar, mide lo que su renglón y recorta lo que sobra, así al abrirse no se monta sobre la barra */
+  .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: stretch;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    overflow: hidden;
+    /* deja lugar a los costados para el contorno del foco del botón, que si no quedaría recortado */
+    padding: 0 4px;
+    margin: 0 -4px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+
+  /* al abrirse, el contenido aparece un poco después de que el encabezado empieza a crecer */
+  .nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.1s;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .nav-links a {
     padding: 0.85rem 0;
     border-bottom: 1px solid var(--line);
   }
 
-  .nav.is-open .header-cta {
-    display: inline-flex;
-    margin: var(--space-2) var(--space-3) var(--space-3);
-  }
+  .nav-links a:last-child { border-bottom: none; }
+
+  .header-cta { margin: var(--space-1) 0 var(--space-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-bar,
+  .nav { transition: none; }
 }
 
 /* encabezado del panel: la misma altura que su pie, a la derecha del sidebar y fijo arriba */

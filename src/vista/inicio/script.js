@@ -72,19 +72,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const cuerpo = await respuesta.json();
       const datos = cuerpo.data;
       ponerCifra('contenedores', formatoNum.format(datos.contenedores.funcionales));
-      ponerCifra('dias', datos.recoleccion.diasPorSemana);
+      ponerCifra('usuarios', formatoNum.format(datos.usuarios));
+      ponerCifra('camiones', formatoNum.format(datos.camiones));
+      ponerCifra('personal', formatoNum.format(datos.personal));
       ponerCifra('instalaciones', formatoNum.format(datos.instalaciones.total));
+      ponerCifra('toneladas', formatoNum.format(Math.round(datos.instalaciones.kgRecibidos / 1000)));
       const { total, resueltas } = datos.incidencias;
+      ponerCifra('generadas', formatoNum.format(total));
       if (total > 0) ponerCifra('resueltas', `${Math.round((resueltas / total) * 100)}%`);
 
       // textContent evita inyectar HTML con valores que vienen de la base
       Object.entries(datos.contenedores.porTipo).forEach(([tipo, cantidad]) => {
-        chipsTipos.appendChild(crearElemento('span', 'chip chip-on', `${tipo} · ${formatoNum.format(cantidad)}`));
+        chipsTipos.appendChild(crearElemento('span', 'chip chip-on', `${tipo} - ${formatoNum.format(cantidad)}`));
       });
       datos.recoleccion.cronograma.forEach(({ tipoResiduo, dias }) => {
         const fila = crearElemento('div', 'schedule-row', '');
-        // las tres primeras letras del día bastan como abreviatura (lun, mar, mié...)
-        fila.append(crearElemento('span', '', tipoResiduo), crearElemento('span', '', dias.map((d) => d.slice(0, 3)).join(' · ')));
+        // las tres primeras letras del día bastan como abreviatura (lun, mar, mié...); el espacio duro antes del punto evita que un renglón empiece con él
+        const textoDias = dias.length === 7 ? 'Todos los días' : dias.map((d) => d.slice(0, 3)).join(', ');
+        fila.append(crearElemento('span', '', tipoResiduo), crearElemento('span', '', textoDias));
         cronograma.appendChild(fila);
       });
 
