@@ -650,7 +650,12 @@ body.panel-gestion .dash-nav-item {
 /* pop-up con un mapa de tamaño fijo, por ejemplo la ubicación de un contenedor */
 .dialogo-mapa { max-width: 720px; }
 
-.dialogo-mapa .mapa { height: 420px; }
+/* el margen separa el mapa de los botones cuando no hay nada entre ellos, como en las instalaciones del cuadrillero; con las coordenadas en el medio,
+   su margen y el de ellas se superponen y la separación es la misma */
+.dialogo-mapa .mapa {
+  height: 420px;
+  margin-bottom: var(--space-2);
+}
 
 .dialogo-encabezado {
   display: flex;
