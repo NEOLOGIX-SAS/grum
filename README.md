@@ -1,5 +1,8 @@
-![grum-logo](src\vista\assets\images\favicons\logo-256x256.png)
-# Gestor de Residuos Urbanos de Montevideo
+<p align="center">
+  <img src="src/vista/assets/images/favicons/logo-256x256.png" alt="Logo de GRUM" />
+</p>
+
+<h1 align="center">Gestor de Residuos Urbanos de Montevideo</h1>
 
 
 ## Introducción
@@ -26,13 +29,12 @@ HTML, CSS, JavaScript y PHP, con MySQL como base de datos. Los mapas usan Leafle
 | Carpeta o archivo | Contenido |
 |---|---|
 | `src/` | El código del sistema, con arquitectura MVC: [`vista/`](src/vista/README.md) y [`controlador/`](src/controlador/README.md). |
-| `database/` | El script que crea la base (`grum.sql`) y los datos de prueba. |
+| [`database/`](database/README.md) | El script que crea la base (`grum.sql`) y los datos de prueba. |
 | [`docs/`](docs/README.md) | Los requerimientos y los diagramas. |
 | [`docker/`](docker/README.md) | La instalación en el servidor con Docker. |
 | [`grum-admin/`](grum-admin/README.md) | El script para administrar los servidores. |
 | `compose.yaml`, `.env.ejemplo` | Los contenedores del despliegue y el ejemplo de sus variables de entorno. |
 | `iniciar.sh` | El arranque local con XAMPP. |
-| `uploads/` | Las fotos de las incidencias. No está en el repositorio: se crea sola con la primera foto. |
 
 ## Ejecución local
 
