@@ -24,15 +24,15 @@ $opcionesInstalacion = ['' => 'Instalación...'] + array_column(buscarInstalacio
         'CI' => ['ancho' => 8, 'clave' => 'ci'],
         'Rol' => ['ancho' => 8, 'clave' => 'rol', 'opciones' => ['cuadrillero' => 'Cuadrillero', 'operario' => 'Operario']],
         'Trabajando' => [
-          'ancho' => 9,
+          'ancho' => 10,
           'clave' => 'trabajando',
           'opciones' => ['' => 'Todos', '1' => 'Está trabajando', '0' => 'No está trabajando'],
           'selector' => ['rol', 'cuadrillero'],
         ],
-        'Instalación' => ['ancho' => 15, 'clave' => 'instalacion', 'opciones' => $opcionesInstalacion, 'selector' => ['rol', 'operario']],
+        'Instalación' => ['ancho' => 13, 'clave' => 'instalacion', 'opciones' => $opcionesInstalacion, 'selector' => ['rol', 'operario']],
         'Carné vence' => ['ancho' => 18, 'clave' => 'carne'],
         'Estado' => ['ancho' => 10, 'clave' => 'estado'],
-        'Gestión' => 11,
+        'Gestión' => 12,
       ],
     ];
     require __DIR__ . '/../../templates/tabla.php';

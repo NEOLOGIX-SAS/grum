@@ -25,6 +25,7 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
       // las filas quedan en el orden de los motivos, el mismo de la leyenda del gráfico
       $tabla = [
         'id' => 'tablaMotivos',
+        'anchoPc' => 32,
         'columnas' => ['Motivo' => ['ancho' => 50, 'orden' => false], 'Cantidad' => ['ancho' => 25, 'orden' => false], 'Porcentaje' => ['ancho' => 25, 'orden' => false]],
       ];
       require __DIR__ . '/../../templates/tabla.php';

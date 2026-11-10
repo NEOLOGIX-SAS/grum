@@ -10,9 +10,9 @@
     (i) => `<span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[i.estado]}">${i.estado}</span>`,
     (i) => generarEnlaceContenedor(i.idContenedor, i.estadoContenedor),
     (i) => i.fecha,
-    (i) => i.fechaResolucion ?? '—',
+    (i) => i.fechaResolucion ?? '-',
     // RF-INC-04: desde la apertura hasta la resolución, o hasta ahora si sigue pendiente; la cancelada no lo cuenta
-    (i) => formatearTiempo(i.minutos) || '—',
+    (i) => formatearTiempo(i.minutos) || '-',
     // la última ruta no cancelada que la resuelve
     (i) => (i.idRuta ? `<a href="../rutas/ver.php?id=${i.idRuta}" class="enlace-detalle">${i.codigoRuta}</a>` : 'Sin ruta'),
   ];

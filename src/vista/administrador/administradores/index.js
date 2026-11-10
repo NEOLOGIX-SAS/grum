@@ -8,7 +8,7 @@
 
   // RF-ADM-01 y RF-ADM-03: solo el raíz modifica a otros administradores y les revoca el rol; a él nadie lo modifica ni le revoca el rol
   function generarBotonesGestion(a) {
-    if (!esRaiz || a.esRaiz) return '—';
+    if (!esRaiz || a.esRaiz) return '-';
     return `<div class="acciones-tabla">
       <a href="../usuarios/modificar.php?id=${a.id_usuario}&desde=administradores" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
       ${generarBotonAccion('revocar', a.id_usuario, 'Revocar rol')}

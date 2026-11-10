@@ -8,7 +8,7 @@
   // botones de la columna gestión según el estado y el rol de cada usuario
   function generarBotonesGestion(u) {
     // el administrador raíz no se gestiona desde la tabla: no se modifica, suspende, elimina ni pierde su rol (RF-ADM-01)
-    if (u.estado === 'Eliminado' || u.esRaiz) return '—';
+    if (u.estado === 'Eliminado' || u.esRaiz) return '-';
     const botones = [
       `<a href="modificar.php?id=${u.id_usuario}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>`,
     ];
@@ -31,7 +31,7 @@
     formatearRol,
     (u) => `<span class="status-chip status-chip-${CHIP_ESTADO_USUARIO[u.estado]}">${escaparHtml(u.estado)}</span>`,
     (u) => u.fechaCreacion,
-    (u) => u.fechaBaja ?? '—',
+    (u) => u.fechaBaja ?? '-',
     generarBotonesGestion,
   ];
 

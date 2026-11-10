@@ -3,6 +3,7 @@
 // opciones de una columna: 'ancho' en %, 'clave' con la que la api la ordena y filtra (con buscador, solo se ordenan las que la tienen), 'opciones' => [valor => texto] para sus checkbox, 'orden' => false si no se ordena
 // con 'selector' => [clave, valor], las opciones van en un desplegable que aparece mientras está marcado ese checkbox de la barra; la opción '' es la que no filtra
 // con 'selector' => true, la columna tiene una sola píldora con su título, que no filtra por sí misma: al marcarla aparece el desplegable con sus opciones
+// con 'anchoPc' => ancho en rem que la tabla tiene en una notebook, en celular mide eso y se desliza de costado; sin él, mide lo de una tabla a todo el ancho (panel-control.css)
 $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['ancho' => $columna]) + ['clave' => '', 'opciones' => [], 'selector' => null, 'orden' => !isset($tabla['buscador']) || isset($columna['clave'])], $tabla['columnas']);
 ?>
 <?php if (isset($tabla['buscador'])): ?>
@@ -41,7 +42,7 @@ $columnasTabla = array_map(fn($columna) => (is_array($columna) ? $columna : ['an
   </form>
 <?php endif; ?>
 <div class="data-table-wrap">
-  <table class="data-table tabla-fija" style="--columnas: <?= count($columnasTabla) ?>">
+  <table class="data-table tabla-fija"<?= isset($tabla['anchoPc']) ? " style=\"--ancho-pc: {$tabla['anchoPc']}rem\"" : '' ?>>
     <colgroup>
       <?php foreach ($columnasTabla as $columna): ?>
         <col style="width: <?= $columna['ancho'] ?>%" />

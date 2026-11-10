@@ -54,7 +54,7 @@
         (i) => i.estado !== 'Fuera de servicio' || Number(i.id) === actual
       );
       select.innerHTML = disponibles.length
-        ? disponibles.map((i) => `<option value="${i.id}">#${i.id} · ${escaparHtml(i.nombre)}</option>`).join('')
+        ? disponibles.map((i) => `<option value="${i.id}">#${i.id} - ${escaparHtml(i.nombre)}</option>`).join('')
         : '<option value="">No hay instalaciones disponibles</option>';
       if (actual) select.value = actual;
     } catch (error) {

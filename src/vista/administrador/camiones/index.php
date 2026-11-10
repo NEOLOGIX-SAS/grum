@@ -24,9 +24,9 @@ require_once __DIR__ . '/../../../controlador/modelos/Camion.php';
         'Carga' => ['ancho' => 8, 'clave' => 'carga'],
         'Tripulación' => ['ancho' => 9, 'clave' => 'tripulacion'],
         'Combustible' => ['ancho' => 9, 'clave' => 'combustible'],
-        'Vehículo' => ['ancho' => 19, 'clave' => 'vehiculo'],
+        'Vehículo' => ['ancho' => 17, 'clave' => 'vehiculo'],
         'Última ruta' => ['ancho' => 10, 'clave' => 'ruta'],
-        'Gestión' => 10,
+        'Gestión' => 12,
       ],
     ];
     require __DIR__ . '/../../templates/tabla.php';

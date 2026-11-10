@@ -135,7 +135,8 @@
   display: flex;
   align-items: center;
   min-height: var(--alto-barra);
-  padding: 0 var(--space-3);
+  /* un poco de aire arriba y abajo del texto, que en celular ocupa dos renglones */
+  padding: var(--space-1), 0;
   background: var(--paper);
   flex-wrap: wrap;
   justify-content: center;

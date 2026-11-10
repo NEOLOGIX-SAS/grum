@@ -694,7 +694,8 @@ body.panel-gestion .dash-nav-item {
   display: grid;
   grid-template-rows: auto 1fr;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  /* con minmax(0, ...) las columnas miden siempre lo mismo: el lienzo de un gráfico, que Chart.js dibuja con un ancho fijo, no las ensancha ni les impide achicarse */
+  grid-auto-columns: minmax(0, 1fr);
   column-gap: var(--space-3);
 }
 
@@ -961,10 +962,10 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   outline-offset: 2px;
 }
 
-/* desplegables de la barra (por ejemplo, la instalación de los operarios): el estilo de los select del panel, al ancho de su texto */
+/* desplegables de la barra (por ejemplo, la instalación de los operarios): el estilo de los select del panel, al ancho de su texto; en celular no pasan del ancho de la barra y la opción larga se corta */
 .barra-tabla select {
   width: auto;
-  max-width: 20rem;
+  max-width: min(20rem, 100%);
   overflow: hidden;
   transition-property: max-width, padding, border-width, margin, opacity, display;
   transition-duration: 0.2s;
@@ -997,6 +998,25 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 /* pie de la tabla con el botón para pedir más filas, centrado debajo de la última */
 .data-table .tabla-mas td[colspan] { text-align: center; }
+
+/* en celular la tabla es más ancha que la pantalla: el botón mide lo que se ve de ella (cqi es el ancho del contenedor) y queda fijo al deslizarla de costado */
+@media (max-width: 860px) {
+  .data-table-wrap { container-type: inline-size; }
+
+  /* sin el recorte de las celdas de tabla-fija, que no dejaría al botón quedar fijo, ni el relleno de las tarjetas, que lo correría */
+  .data-table-wrap .data-table .tabla-mas td[colspan] {
+    overflow: visible;
+    padding-inline: 0;
+    /* centrado arrancaría en la mitad de la fila, y el sticky solo lo corre hacia la derecha */
+    text-align: left;
+  }
+
+  .data-table .tabla-mas .btn {
+    position: sticky;
+    left: var(--space-3);
+    width: calc(100cqi - 2 * var(--space-3));
+  }
+}
 
 /* foto de una incidencia debajo de su descripción: entra en la tarjeta sin deformarse */
 .foto-incidencia {
@@ -1054,9 +1074,9 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 /* tablas del módulo tabla.php: cada columna tiene el ancho que le da la página, sin depender de los datos */
 .tabla-fija { table-layout: fixed; }
 
-/* en celular cada columna tiene un ancho mínimo (tabla.php pone la cantidad en --columnas): si no entran, la tabla se desliza de costado dentro de su contenedor en vez de apretar las filas */
+/* en celular la tabla mide lo mismo que en una notebook de 1366px, así sus columnas tienen el mismo ancho que en PC; 66rem es una tabla a todo el ancho y --ancho-pc, el de las más angostas (tabla.php). si no entra, se desliza de costado */
 @media (max-width: 860px) {
-  .tabla-fija { min-width: calc(var(--columnas) * 6.5rem); }
+  .tabla-fija { min-width: var(--ancho-pc, 66rem); }
 }
 
 /* con el ancho fijo, los títulos y los botones de gestión bajan de línea en vez de salirse de su columna */

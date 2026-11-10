@@ -83,7 +83,7 @@ function iniciarFormularioRuta(idRuta) {
   const CELDAS_DESTINOS = [
     (d) => generarEnlaceDetalle(`../instalaciones/ver.php?id=${d.id}`, escaparHtml(d.nombre)),
     // la tabla muestra solo las activas, así que en vez del estado va lo que recibe cada una
-    (d) => escaparHtml(d.tiposResiduo ?? '—'),
+    (d) => escaparHtml(d.tiposResiduo ?? '-'),
     (d) => generarBotonSeleccionar('data-destino', d.id, String(destino?.id) === String(d.id), obtenerMotivoDestino(d)),
   ];
 

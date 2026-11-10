@@ -130,7 +130,7 @@
     const filas = lista
       .map(
         (i) => `<li><span class="mapa-leyenda-color" style="background:${COLOR_MOTIVO[i.motivo]}"></span>
-          ${generarEnlace(`../incidencias/ver.php?id=${i.id}`, `#${i.id}`)} ${escaparHtml(i.motivo)} · ${escaparHtml(i.fecha)}</li>`
+          ${generarEnlace(`../incidencias/ver.php?id=${i.id}`, `#${i.id}`)} ${escaparHtml(i.motivo)} - ${escaparHtml(i.fecha)}</li>`
       )
       .join('');
     return `<div class="mapa-info">
@@ -177,9 +177,9 @@
         .bindPopup(
           `<div class="mapa-info">
              <h3>${generarEnlace(`../instalaciones/ver.php?id=${ins.id}`, escaparHtml(ins.nombre))}</h3>
-             <p><b>ID:</b> ${ins.id} · <b>Tipo:</b> ${escaparHtml(ins.tipo)}</p>
+             <p><b>ID:</b> ${ins.id} - <b>Tipo:</b> ${escaparHtml(ins.tipo)}</p>
              <p><b>Estado operativo:</b> ${escaparHtml(ins.estado)}</p>
-             <p><b>Tipos de residuo:</b> ${escaparHtml(ins.tiposResiduo || '—')}</p>
+             <p><b>Tipos de residuo:</b> ${escaparHtml(ins.tiposResiduo || '-')}</p>
              <p><b>Ocupación:</b> ${ins.capacidadOcupada} / ${ins.capacidadTotal} (${porcentaje}%)</p>
              <p><b>Tolerancia:</b> ${ins.tolerancia}</p>
              <p><b>Maquinaria:</b> ${ins.maquinaria}</p>
@@ -229,7 +229,7 @@
 
       ruta.contenedores.forEach((c) => {
         L.circleMarker(obtenerPosicion(c), { radius: 4, color, fillColor: color, fillOpacity: 1, weight: 1 })
-          .bindTooltip(`${ruta.codigo} · parada ${c.orden}`)
+          .bindTooltip(`${ruta.codigo} - parada ${c.orden}`)
           .addTo(capas.rutas);
       });
     });

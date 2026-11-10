@@ -145,13 +145,6 @@
 /* la tabla de paradas es más alta que las de destino y camión; el mapa de al lado se estira hasta su alto */
 .paradas-ruta .data-table-wrap { height: 520px; }
 
-/* la tabla de la cuadrilla ocupa todo el ancho, así que su alto va en proporción a él; en pantallas angostas no baja del alto de las otras tablas para elegir */
-.tabla-cuadrilla .data-table-wrap {
-  aspect-ratio: 2 / 1;
-  min-height: 320px;
-  overflow-y: auto;
-}
-
 /* el botón para guardar una ruta va debajo de las últimas tarjetas, separado de ellas */
 .tablas-seleccion + .btn { margin-top: var(--space-3); }
 
@@ -289,4 +282,43 @@
 .mapa.mapa-reporte {
   height: auto;
   min-height: 20rem;
+}
+
+/* selector del coordinador en la tabla de la cuadrilla: sin el aspecto ni los márgenes del navegador, un círculo con los colores de los campos */
+.data-table input[type="radio"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--campo-borde);
+  border-radius: 50%;
+  background: var(--campo);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.data-table input[type="radio"]:hover:not(:disabled) { border-color: var(--pine); }
+
+/* marcado: el relleno verde con un aro del color del campo deja ver un punto en el centro */
+.data-table input[type="radio"]:checked {
+  border-color: var(--leaf);
+  background: var(--leaf);
+  box-shadow: inset 0 0 0 3px var(--campo);
+}
+
+/* el cuadrillero que todavía no está en la cuadrilla no se puede marcar como coordinador */
+.data-table input[type="radio"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.data-table input[type="radio"]:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table input[type="radio"] { transition: none; }
 }

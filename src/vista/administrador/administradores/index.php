@@ -20,11 +20,11 @@ require __DIR__ . '/../../templates/panel.php';
       'columnas' => [
         'ID' => ['ancho' => 8, 'clave' => 'id'],
         'Nombre' => ['ancho' => 22, 'clave' => 'nombre'],
-        'Email' => ['ancho' => 22, 'clave' => 'email'],
+        'Email' => ['ancho' => 21, 'clave' => 'email'],
         'CI' => ['ancho' => 10, 'clave' => 'ci'],
         'Administrador desde' => ['ancho' => 16, 'clave' => 'alta'],
         'Estado' => ['ancho' => 11, 'clave' => 'estado'],
-        'Gestión' => 11,
+        'Gestión' => 12,
       ],
     ];
     require __DIR__ . '/../../templates/tabla.php';

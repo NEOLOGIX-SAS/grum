@@ -3,11 +3,11 @@
 
   const API_CAMIONES = `${URL_APIS}camiones.php`;
 
-  const formatearNumero = (valor, unidad) => (valor === null ? '—' : `${Number(valor).toLocaleString('es-UY')} ${unidad}`);
+  const formatearNumero = (valor, unidad) => (valor === null ? '-' : `${Number(valor).toLocaleString('es-UY')} ${unidad}`);
 
   // un camión en circulación no se modifica ni se da de baja; uno dado de baja vuelve con el alta (RF-CAM-01, RF-CAM-03)
   function generarBotonesGestion(c) {
-    if (c.estado === 'En circulación' || c.estado === 'Dado de baja') return '—';
+    if (c.estado === 'En circulación' || c.estado === 'Dado de baja') return '-';
     return `<div class="acciones-tabla">
       <a href="modificar.php?matricula=${c.matricula}" class="icon-btn is-edit" title="Modificar" aria-label="Modificar">${generarIconoAccion('modificar')}</a>
       ${generarBotonAccion('eliminar', c.matricula, 'Dar de baja')}
@@ -23,7 +23,7 @@
     (c) => `${c.capacidadTripulacion} personas`,
     (c) => formatearNumero(c.capacidadCombustible, 'litros'),
     generarCeldaVehiculo,
-    (c) => c.rutaUltima ?? '—',
+    (c) => c.rutaUltima ?? '-',
     generarBotonesGestion,
   ];
 

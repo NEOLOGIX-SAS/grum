@@ -53,7 +53,7 @@ $instalaciones = array_filter(buscarInstalaciones($bd, $usuarioPanel['id_usuario
         <label for="usrInstalacion">Instalación</label>
         <select id="usrInstalacion">
           <?php foreach ($instalaciones as $instalacion): ?>
-            <option value="<?= $instalacion['id'] ?>">#<?= $instalacion['id'] ?> · <?= htmlspecialchars($instalacion['nombre']) ?></option>
+            <option value="<?= $instalacion['id'] ?>">#<?= $instalacion['id'] ?> - <?= htmlspecialchars($instalacion['nombre']) ?></option>
           <?php endforeach; ?>
           <?php if (!$instalaciones): ?>
             <option value="">No hay instalaciones disponibles</option>

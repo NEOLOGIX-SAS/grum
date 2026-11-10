@@ -17,8 +17,8 @@
     (i) => escaparHtml(i.motivo),
     (i) => `<span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[i.estado]}">${i.estado}</span>`,
     (i) => i.fecha,
-    (i) => i.fechaResolucion ?? '—',
-    (i) => formatearTiempo(i.minutos) || '—',
+    (i) => i.fechaResolucion ?? '-',
+    (i) => formatearTiempo(i.minutos) || '-',
     (i) => (i.idRuta ? `<a href="../rutas/ver.php?id=${i.idRuta}" class="enlace-detalle">${i.codigoRuta}</a>` : 'Sin ruta'),
   ];
 

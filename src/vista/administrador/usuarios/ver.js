@@ -65,7 +65,7 @@
         ['Desde', vigente?.fechaAlta],
       ];
       if (u.rolGestion === 'cuadrillero') datosEmpleado.push(['Está trabajando', u.estaTrabajando ? 'Sí' : 'No']);
-      if (u.rolGestion === 'operario') datosEmpleado.push(['Instalación', `#${u.idInstalacion} · ${escaparHtml(u.instalacion)}`]);
+      if (u.rolGestion === 'operario') datosEmpleado.push(['Instalación', `#${u.idInstalacion} - ${escaparHtml(u.instalacion)}`]);
       llenarDatos('datosEmpleado', datosEmpleado);
     }
 

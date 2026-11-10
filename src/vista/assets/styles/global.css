@@ -180,32 +180,18 @@ button {
   text-decoration: underline;
 }
 
-/* selector de archivos: el borde punteado avisa que también se puede soltar el archivo encima, y su botón tiene el aspecto de .btn-ghost */
+/* selector de archivos: el borde punteado avisa que también se puede soltar el archivo encima; sin el botón del navegador, todo el campo abre el selector */
 .field input[type="file"] {
   height: auto;
-  padding: 0.5rem;
+  padding: 0.7rem 0.9rem;
   border-style: dashed;
   color: var(--moss);
   cursor: pointer;
 }
 
-.field input[type="file"]::file-selector-button {
-  height: 36px;
-  margin-right: 0.9rem;
-  padding: 0 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--pine);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.15s ease;
-}
+.field input[type="file"]::file-selector-button { display: none; }
 
 .field input[type="file"]:hover { border-color: var(--pine); }
-
-.field input[type="file"]:hover::file-selector-button { border-color: var(--pine); }
 
 /* selector de archivos con un botón al lado, del mismo alto, para quitar lo elegido; el selector se angosta para dejarle lugar */
 .campo-archivo {

@@ -34,7 +34,7 @@
   function mostrarAvisos({ rutas, instalaciones, incidencias, sinRecoger }) {
     const generarEnlace = (url, texto) => `<a href="${url}" class="enlace-detalle"><strong>${texto}</strong></a>`;
     const grupos = [
-      generarGrupoAvisos('Rutas', rutas, (r) => `${generarEnlace(`../rutas/ver.php?id=${r.id}`, r.codigo)} ${listarAvisosRuta(r).map(escaparHtml).join(' · ')}`, '../rutas/index.php'),
+      generarGrupoAvisos('Rutas', rutas, (r) => `${generarEnlace(`../rutas/ver.php?id=${r.id}`, r.codigo)} ${listarAvisosRuta(r).map(escaparHtml).join(' - ')}`, '../rutas/index.php'),
       generarGrupoAvisos(
         'Instalaciones',
         instalaciones,
@@ -46,7 +46,7 @@
       generarGrupoAvisos(
         'Incidencias abiertas sin ruta de resolución',
         incidencias,
-        (inc) => `${generarEnlace(`../incidencias/ver.php?id=${inc.id}`, `#${inc.id}`)} ${escaparHtml(inc.motivo)} · contenedor #${inc.idContenedor} · reportada el ${escaparHtml(inc.fecha)}`,
+        (inc) => `${generarEnlace(`../incidencias/ver.php?id=${inc.id}`, `#${inc.id}`)} ${escaparHtml(inc.motivo)} - contenedor #${inc.idContenedor} - reportada el ${escaparHtml(inc.fecha)}`,
         '../incidencias/index.php'
       ),
       sinRecoger

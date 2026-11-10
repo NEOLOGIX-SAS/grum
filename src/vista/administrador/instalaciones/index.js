@@ -9,7 +9,7 @@
     (i) => `<a href="ver.php?id=${i.id}" class="enlace-detalle"><strong>${escaparHtml(i.nombre)}</strong></a>`,
     (i) => escaparHtml(i.tipo),
     (i) => `<span class="status-chip status-chip-${CHIP_ESTADO_INSTALACION[i.estado]}">${escaparHtml(i.estado)}</span>`,
-    (i) => escaparHtml(i.tiposResiduo ?? '—'),
+    (i) => escaparHtml(i.tiposResiduo ?? '-'),
     (i) => formatearKilos(i.capacidadTotal),
     generarOcupacionInstalacion,
     (i) => `${i.maquinaria} ${i.maquinaria === 1 ? 'unidad' : 'unidades'}`,

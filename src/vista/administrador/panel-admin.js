@@ -137,15 +137,15 @@ const PASO_ESTADO = { Abierta: 1, 'En curso': 2, Resuelta: 3, Cancelada: 0 };
 // tarjeta de una de las últimas incidencias del dashboard; desde su ID se abre su consulta
 function generarTarjetaIncidencia(inc) {
   const paso = PASO_ESTADO[inc.estado] || 0;
-  const tiempo = inc.minutos === null ? '' : ` · ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${formatearTiempo(inc.minutos)}`;
-  const resolucion = inc.fechaResolucion ? ` · resuelta el ${escaparHtml(inc.fechaResolucion)}` : '';
+  const tiempo = inc.minutos === null ? '' : ` - ${inc.estado === 'Resuelta' ? 'resuelta en' : 'abierta hace'} ${formatearTiempo(inc.minutos)}`;
+  const resolucion = inc.fechaResolucion ? ` - resuelta el ${escaparHtml(inc.fechaResolucion)}` : '';
 
   return `
     <article class="incident-card">
       <div class="incident-card-top">
         <div>
           <div class="incident-card-type">${escaparHtml(inc.motivo)}</div>
-          <div class="incident-card-meta"><a href="../incidencias/ver.php?id=${inc.id}" class="enlace-detalle">#${inc.id}</a> · Contenedor ${inc.idContenedor} · ${escaparHtml(inc.fecha)}${resolucion}${tiempo}</div>
+          <div class="incident-card-meta"><a href="../incidencias/ver.php?id=${inc.id}" class="enlace-detalle">#${inc.id}</a> - Contenedor ${inc.idContenedor} - ${escaparHtml(inc.fecha)}${resolucion}${tiempo}</div>
         </div>
         <span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[inc.estado]}">${escaparHtml(inc.estado)}</span>
       </div>
