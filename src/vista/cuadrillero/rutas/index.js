@@ -10,7 +10,7 @@
     (r) => escaparHtml(r.tipoResiduo),
     generarCeldaEstadoRuta,
     // CU-09 1a: con frecuencia, la próxima salida es el próximo día marcado; la finalizada y la cancelada ya no salen
-    (r) => r.proximoInicio ?? '—',
+    (r) => r.proximoInicio ?? '-',
     (r) => escaparHtml(formatearFrecuencia(r.dias)),
     (r) => escaparHtml(r.matricula),
     (r) => escaparHtml(r.instalacion),

@@ -12,9 +12,9 @@
     // RF-RUT-03: la ruta de resolución del cuadrillero que tiene la incidencia
     (i) => `<a href="../rutas/ver.php?id=${i.idRuta}" class="enlace-detalle"><strong>${i.codigoRuta}</strong></a>`,
     (i) => i.fecha,
-    (i) => i.fechaResolucion ?? '—',
+    (i) => i.fechaResolucion ?? '-',
     // RF-INC-04: desde la apertura hasta la resolución, o hasta ahora si sigue pendiente; la cancelada no lo cuenta
-    (i) => formatearTiempo(i.minutos) || '—',
+    (i) => formatearTiempo(i.minutos) || '-',
   ];
 
   document.addEventListener('DOMContentLoaded', async () => {

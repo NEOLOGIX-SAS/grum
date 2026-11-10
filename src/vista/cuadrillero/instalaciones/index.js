@@ -8,7 +8,7 @@
     (i) => i.id,
     (i) => escaparHtml(i.nombre),
     (i) => escaparHtml(i.tipo),
-    (i) => escaparHtml(i.tiposResiduo.join(', ') || '—'),
+    (i) => escaparHtml(i.tiposResiduo.join(', ') || '-'),
     (i) => formatearKilos(i.capacidadTotal),
     (i) => formatearKilos(i.capacidadOcupada),
     (i) => formatearKilos(i.tolerancia),
