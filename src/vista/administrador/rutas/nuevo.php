@@ -77,7 +77,6 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
           <?php
           $tabla = [
             'id' => 'tablaDestinos',
-            'anchoPc' => 32,
             'buscador' => 'ID o nombre',
             'ordenInicial' => 'Nombre',
             'columnas' => [
@@ -100,7 +99,6 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
           <?php
           $tabla = [
             'id' => 'tablaCamiones',
-            'anchoPc' => 32,
             'buscador' => 'Matrícula',
             'ordenInicial' => 'Matrícula',
             'columnas' => [
@@ -124,8 +122,6 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
       <?php
       $tabla = [
         'id' => 'tablaCuadrilleros',
-        // en celular mide menos que en PC, así la columna del coordinador queda cerca sin recortar el CI ni el botón
-        'anchoPc' => 42,
         'buscador' => 'ID, nombre o CI',
         'ordenInicial' => 'Nombre',
         'columnas' => [
@@ -154,7 +150,6 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
             <?php
             $tabla = [
               'id' => 'tablaParadas',
-              'anchoPc' => 19,
               'columnas' => [
                 'Orden' => ['ancho' => 22, 'orden' => false],
                 'Contenedor' => ['ancho' => 33, 'orden' => false],
@@ -169,7 +164,6 @@ require_once __DIR__ . '/../../../controlador/core/ubicacion.php';
             <?php
             $tabla = [
               'id' => 'tablaIncidencias',
-              'anchoPc' => 38.5,
               'buscador' => 'ID, motivo o contenedor',
               'columnas' => [
                 'ID' => ['ancho' => 14, 'clave' => 'id'],

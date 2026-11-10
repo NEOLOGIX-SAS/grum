@@ -1071,13 +1071,10 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
   text-decoration: underline;
 }
 
-/* tablas del módulo tabla.php: cada columna tiene el ancho que le da la página, sin depender de los datos */
+/* tablas del módulo tabla.php: cada columna tiene el ancho que le da la página (tabla.php lo pone en --ancho), sin depender de los datos */
 .tabla-fija { table-layout: fixed; }
 
-/* en celular la tabla mide lo mismo que en una notebook de 1366px, así sus columnas tienen el mismo ancho que en PC; 66rem es una tabla a todo el ancho y --ancho-pc, el de las más angostas (tabla.php). si no entra, se desliza de costado */
-@media (max-width: 860px) {
-  .tabla-fija { min-width: var(--ancho-pc, 66rem); }
-}
+.tabla-fija col { width: var(--ancho); }
 
 /* con el ancho fijo, los títulos y los botones de gestión bajan de línea en vez de salirse de su columna */
 .tabla-fija th { white-space: normal; }
@@ -1091,6 +1088,15 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 /* salvo el mensaje de tabla vacía o de error, que se lee entero aunque ocupe más de una línea */
 .tabla-fija td[colspan] { white-space: normal; }
+
+/* en celular cada columna mide según su contenido y el texto largo baja de renglón; si aun así no entran, la tabla se desliza de costado */
+@media (max-width: 860px) {
+  .tabla-fija { table-layout: auto; }
+
+  .tabla-fija col { width: auto; }
+
+  .tabla-fija td { white-space: normal; }
+}
 
 .tabla-fija .acciones-tabla { flex-wrap: wrap; }
 
