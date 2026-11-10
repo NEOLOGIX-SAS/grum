@@ -1076,7 +1076,7 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 
 .tabla-fija col { width: var(--ancho); }
 
-/* con el ancho fijo, los títulos y los botones de gestión bajan de línea en vez de salirse de su columna */
+/* con el ancho fijo, los títulos bajan de línea en vez de salirse de su columna */
 .tabla-fija th { white-space: normal; }
 
 /* el texto que no entra en su columna termina en "..."; panel.js le pone el texto completo como tooltip */
@@ -1089,16 +1089,31 @@ body.panel-gestion:has(.tarjeta-consulta) :is(main, .dash, .dash-layout, .dash-p
 /* salvo el mensaje de tabla vacía o de error, que se lee entero aunque ocupe más de una línea */
 .tabla-fija td[colspan] { white-space: normal; }
 
-/* en celular cada columna mide según su contenido y el texto largo baja de renglón; si aun así no entran, la tabla se desliza de costado */
+/* texto de una celda que siempre termina en "..." si no entra, como la descripción de una incidencia; en celular, donde la columna mide según su contenido, no pasa de 12rem */
+.texto-cortado {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  .texto-cortado { max-width: 12rem; }
+}
+
+/* en celular cada columna mide según su contenido y solo el texto largo baja de renglón (panel.js marca esas celdas); si aun así no entran, la tabla se desliza de costado */
 @media (max-width: 860px) {
   .tabla-fija { table-layout: auto; }
 
   .tabla-fija col { width: auto; }
 
-  .tabla-fija td { white-space: normal; }
+  .tabla-fija td.celda-larga { white-space: normal; }
 }
 
-.tabla-fija .acciones-tabla { flex-wrap: wrap; }
+/* en PC, con el ancho fijo de la columna, los botones de gestión bajan de línea en vez de quedar recortados; en celular la columna crece y van siempre en fila */
+@media (min-width: 861px) {
+  .tabla-fija .acciones-tabla { flex-wrap: wrap; }
+}
 
 /* todas las filas miden lo mismo que una con botones de gestión (32px más el relleno y el borde de la celda), aunque no los tenga */
 .tabla-fija tbody tr { height: calc(32px + 1.4rem + 1px); }

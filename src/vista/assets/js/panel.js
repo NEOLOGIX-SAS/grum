@@ -75,7 +75,7 @@ const mostrarUbicacionInstalacion = (idMapa, i) =>
 // RF-CAM-01: celda del vehículo en las tablas de camiones: marca y modelo, con el año entre paréntesis
 function generarCeldaVehiculo(c) {
   const nombre = escaparHtml([c.marca, c.modelo].filter(Boolean).join(' '));
-  if (!c.anio) return nombre || '—';
+  if (!c.anio) return nombre || '-';
   return nombre ? `${nombre} (${c.anio})` : c.anio;
 }
 
@@ -240,23 +240,28 @@ const FILAS_POR_PEDIDO = 100;
 // tablas con buscador, por id del tbody: de dónde salen los datos, cómo se dibujan, lo buscado y las filas que ya llegaron
 const tablasBusqueda = new Map();
 
+// en celular solo baja de renglón el texto de una celda más largo que esto, como un nombre o una descripción; uno corto, como "10.000 kg" o una fecha con hora, queda entero
+const MAX_CARACTERES_CELDA_CORTA = 20;
+
 // llena una tabla de tabla.php: una fila por elemento y una celda por función, en el orden de las columnas; si no la ordena la base, mantiene el orden elegido
 function llenarTabla(id, filas, celdas, mensajeVacio) {
   const tbody = document.getElementById(id);
   tbody.innerHTML = filas.length
     ? filas.map((fila) => `<tr>${celdas.map((celda) => `<td>${celda(fila)}</td>`).join('')}</tr>`).join('')
     : `<tr><td colspan="${celdas.length}">${mensajeVacio}</td></tr>`;
+  tbody.querySelectorAll('td').forEach((celda) => celda.classList.toggle('celda-larga', celda.textContent.trim().length > MAX_CARACTERES_CELDA_CORTA));
   if (!tablasBusqueda.has(id)) ordenarFilas(tbody);
 }
 
 // filas con datos: el mensaje de tabla vacía ocupa una sola celda
 const listarFilasDatos = (tbody) => [...tbody.rows].filter((fila) => fila.cells.length > 1);
 
-// una celda cortada con "..." muestra su texto completo como tooltip; se revisa al pasar el mouse, así vale para cualquier ancho de ventana
+// una celda cortada con "..." (ella o su .texto-cortado) muestra su texto completo como tooltip; se revisa al pasar el mouse, así vale para cualquier ancho de ventana
 document.addEventListener('mouseover', (evento) => {
   const celda = evento.target.closest('.tabla-fija td');
   if (!celda) return;
-  if (celda.scrollWidth > celda.clientWidth) celda.title = celda.textContent.trim();
+  const texto = celda.querySelector('.texto-cortado') ?? celda;
+  if (texto.scrollWidth > texto.clientWidth) celda.title = celda.textContent.trim();
   else celda.removeAttribute('title');
 });
 
@@ -266,7 +271,7 @@ function obtenerValorOrden(celda) {
   const marca = celda.querySelector('[data-orden]');
   if (marca) return Number(marca.dataset.orden);
   const texto = celda.textContent.trim();
-  if (texto === '' || texto === '—' || texto === 'Sin datos') return null;
+  if (texto === '' || texto === '-' || texto === 'Sin datos') return null;
   const fecha = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
   if (fecha) return new Date(fecha[3], fecha[2] - 1, fecha[1], fecha[4] ?? 0, fecha[5] ?? 0).getTime();
   if (/^-?\d/.test(texto)) return parseFloat(texto.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));

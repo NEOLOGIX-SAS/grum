@@ -50,7 +50,7 @@
     try {
       const lista = await mostrarCargaMapa(mapa, llamarApi(API_CONTENEDORES));
       lista.forEach((c) => {
-        const marca = crearPuntoContenedor(obtenerPosicion(c), c.tipo).bindTooltip(`Contenedor #${c.id} · ${c.tipo}`).addTo(mapa);
+        const marca = crearPuntoContenedor(obtenerPosicion(c), c.tipo).bindTooltip(`Contenedor #${c.id} - ${c.tipo}`).addTo(mapa);
         marca.on('click', () => elegirContenedor(c.id));
         contenedores.set(c.id, { marca, tipo: c.tipo });
       });

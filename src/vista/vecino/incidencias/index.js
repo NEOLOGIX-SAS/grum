@@ -10,10 +10,10 @@
     (i) => `<span class="status-chip status-chip-${CHIP_ESTADO_INCIDENCIA[i.estado]}">${i.estado}</span>`,
     (i) => `#${i.idContenedor}`,
     (i) => i.fecha,
-    (i) => i.fechaResolucion ?? '—',
+    (i) => i.fechaResolucion ?? '-',
     // RF-INC-04: desde la apertura hasta la resolución, o hasta ahora si sigue pendiente; la cancelada no lo cuenta
-    (i) => formatearTiempo(i.minutos) || '—',
-    (i) => escaparHtml(i.descripcion),
+    (i) => formatearTiempo(i.minutos) || '-',
+    (i) => `<span class="texto-cortado">${escaparHtml(i.descripcion)}</span>`,
   ];
 
   // RF-INC-04: reportadas y resueltas en los últimos 7 días en todo el sistema; RF-INC-02: el vecino ve el total, pero no las incidencias ajenas

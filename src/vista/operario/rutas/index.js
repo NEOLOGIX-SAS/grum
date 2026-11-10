@@ -14,7 +14,7 @@
     (r) => escaparHtml(r.matricula),
     // la programada, cuándo sale; la que está en curso, cuándo salió, y va primero (su 0 queda antes que cualquier fecha) porque es la que
     // el operario espera; la finalizada y la cancelada ya no salen
-    (r) => (r.estado === 'En curso' ? `<span data-orden="0">${r.ultimoInicio ?? '—'}</span>` : r.proximoInicio ?? '—'),
+    (r) => (r.estado === 'En curso' ? `<span data-orden="0">${r.ultimoInicio ?? '-'}</span>` : r.proximoInicio ?? '-'),
     (r) => (r.idIncidencia ? `Incidencia #${r.idIncidencia}` : formatearParadas(r.paradas)),
     (r) => escaparHtml(r.coordinador ?? SIN_DATOS),
   ];

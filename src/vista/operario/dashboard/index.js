@@ -9,7 +9,7 @@
     (r) => escaparHtml(r.tipo),
     (r) => escaparHtml(r.tipoResiduo),
     (r) => escaparHtml(r.matricula),
-    (r) => r.ultimoInicio ?? '—',
+    (r) => r.ultimoInicio ?? '-',
     (r) => (r.idIncidencia ? `Incidencia #${r.idIncidencia}` : formatearParadas(r.paradas)),
     (r) => escaparHtml(r.coordinador ?? SIN_DATOS),
   ];
