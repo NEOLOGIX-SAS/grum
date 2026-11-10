@@ -7,13 +7,13 @@ GRUM corre en una sola máquina virtual con Linux. Los tres servidores que pide 
 | Servidor | Contenedor | Qué hace | Puerto en la VM |
 |---|---|---|---|
 | Aplicaciones | `frontend` | nginx: entrega `src/vista/` y le pasa las páginas `.php` al backend | `8080`, el único abierto hacia afuera |
-| | `backend` | PHP 8.3 con Apache: `src/controlador/` y las páginas de `vista/` | — |
+| | `backend` | PHP 8.3 con Apache: `src/controlador/` y las páginas de `vista/` | - |
 | Base de datos | `mysql` | MySQL 8.0, base `grum` | `127.0.0.1:3306` |
 | | `mysql-replica` | Copia en vivo del primario, en solo lectura | `127.0.0.1:3307` |
 | | `adminer` | Administración web de la base | `127.0.0.1:8081` |
 | Monitoreo | `prometheus` | Guarda las métricas 30 días | `127.0.0.1:9090` |
 | | `grafana` | Muestra las métricas | `127.0.0.1:3000` |
-| | `cadvisor` | Mide el consumo de cada contenedor | — |
+| | `cadvisor` | Mide el consumo de cada contenedor | - |
 | Respaldo | `respaldo` | SSH, rsync y cron; recibe los respaldos que manda `grum-admin` desde la VM | `172.32.0.10:22`, solo desde la VM |
 
 Lo que dice `127.0.0.1` solo se abre desde adentro de la VM. Desde otra computadora se llega con un túnel SSH (ver más abajo).
