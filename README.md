@@ -11,6 +11,8 @@ GRUM es un sistema web para gestionar la recolección de residuos urbanos de Mon
 
 Es el proyecto de egreso de la UTU de Informática de Buceo. Lo desarrolla un equipo de cuatro estudiantes que, como pide la consigna, trabaja como la empresa de software Neologix.
 
+> GRUM es un proyecto académico y no tiene relación con la Intendencia de Montevideo. Neologix es una empresa ficticia creada para la consigna. Las contraseñas de `database/` son de demostración.
+
 ## Perfiles
 
 Todo usuario que se registra es vecino. Los empleados también entran como vecinos y, desde ese perfil, pasan al panel de su rol de gestión.
