@@ -54,7 +54,6 @@ require __DIR__ . '/../templates/cabecera.php';
       </ol>
     </nav>
 
-    <!-- revisión legal: confirmar el responsable de la base de datos, su domicilio y la inscripción de la base ante la URCDP (Ley 18.331, art. 28) -->
     <h2 id="responsable">1. Quién es responsable de tus datos</h2>
     <p>
       GRUM es desarrollado y administrado por Neologix, que es responsable de la base de datos del sistema. Podés comunicarte con nosotros por
@@ -80,7 +79,6 @@ require __DIR__ . '/../templates/cabecera.php';
     </ul>
     <p>Te pedimos que no incluyas en la foto ni en la descripción datos personales tuyos o de otras personas, como caras, nombres o matrículas que no tengan que ver con el problema.</p>
 
-    <!-- revisión legal: el vencimiento del carné de salud puede considerarse un dato relativo a la salud, es decir, un dato sensible (Ley 18.331, art. 18) -->
     <h3>Si trabajás en el sistema (cuadrilleros, operarios y administradores)</h3>
     <ul>
       <li><strong>Tu cédula de identidad.</strong></li>
@@ -112,13 +110,11 @@ require __DIR__ . '/../templates/cabecera.php';
       <li><strong>Para la seguridad y la trazabilidad:</strong> saber quién hizo cada cambio, evitar usos indebidos y suspender cuentas cuando corresponde.</li>
       <li><strong>Para los reportes internos de los administradores:</strong> estadísticas sobre incidencias, rutas, camiones e instalaciones, que muestran cantidades y no identifican a las personas que reportaron.</li>
     </ul>
-    <!-- revisión legal: la suspensión por carné vencido es una decisión automatizada; confirmar el derecho a impugnarla (Ley 18.331, art. 16) -->
     <p>
       No usamos tus datos para publicidad ni para enviarte promociones. La única decisión que el sistema toma por su cuenta es la suspensión
       por carné de salud vencido, que se levanta cuando un administrador actualiza la fecha.
     </p>
 
-    <!-- revisión legal: confirmar las bases de la Ley 18.331 (art. 9) para vecinos y empleados, y si el control del carné de salud necesita una base específica -->
     <h2 id="base-legal">5. Por qué podemos usarlos</h2>
     <ul>
       <li><strong>Si sos vecino</strong>, porque nos das tu consentimiento al registrarte, cuando marcás que leíste y aceptás esta política.</li>
@@ -137,7 +133,6 @@ require __DIR__ . '/../templates/cabecera.php';
     </ul>
     <p>Fuera de GRUM, solo entregaríamos datos a una autoridad que los pida conforme a la ley.</p>
 
-    <!-- revisión legal: estos servicios tienen servidores fuera de Uruguay; confirmar el régimen de transferencias internacionales (Ley 18.331, art. 23) -->
     <h3>Servicios externos que usa el sitio</h3>
     <p>
       Para mostrar algunas partes de la página, tu navegador se conecta con servicios de otras empresas, que reciben datos técnicos como tu
@@ -153,7 +148,6 @@ require __DIR__ . '/../templates/cabecera.php';
       <li><strong>Google Maps</strong>, solo si tocás "Ver en Google Maps".</li>
     </ul>
 
-    <!-- revisión legal: la ley pide eliminar los datos cuando dejan de ser necesarios (Ley 18.331, art. 8); definir plazos concretos para las cuentas dadas de baja -->
     <h2 id="conservacion">7. Cuánto tiempo los guardamos</h2>
     <ul>
       <li><strong>Mientras tu cuenta esté activa</strong>, guardamos tus datos para que puedas usar el sistema.</li>
@@ -162,7 +156,6 @@ require __DIR__ . '/../templates/cabecera.php';
       <li><strong>Tu sesión</strong> se cierra sola a las 2 horas de haber iniciado sesión, o a los 30 minutos si sos administrador.</li>
     </ul>
 
-    <!-- revisión legal: confirmar los derechos y plazos de la Ley 18.331 (arts. 14 a 16 y 37 a 45) y el procedimiento para pedirlos -->
     <h2 id="derechos">8. Tus derechos</h2>
     <p>La Ley de Protección de Datos Personales (Ley N.º 18.331) te da derecho a:</p>
     <ul>
@@ -220,7 +213,6 @@ require __DIR__ . '/../templates/cabecera.php';
       desde la configuración de tu navegador: las preferencias vuelven a sus valores por defecto y tenés que iniciar sesión de nuevo.
     </p>
 
-    <!-- revisión legal: la Ley 19.670 (art. 38) obliga a comunicar las vulneraciones de seguridad a la URCDP y a los titulares; confirmar el procedimiento -->
     <h2 id="seguridad">10. Cómo cuidamos tus datos</h2>
     <ul>
       <li>Guardamos las contraseñas como un resumen cifrado que no se puede revertir.</li>
@@ -233,7 +225,6 @@ require __DIR__ . '/../templates/cabecera.php';
       autoridad, como establece la ley.
     </p>
 
-    <!-- revisión legal: el registro no verifica la edad; confirmar si hace falta un control o el consentimiento de un adulto responsable -->
     <h2 id="menores">11. Menores de edad</h2>
     <p>
       GRUM está pensado para personas mayores de 18 años. Si sos menor, pedile a un adulto responsable que haga el reporte por vos. Si
