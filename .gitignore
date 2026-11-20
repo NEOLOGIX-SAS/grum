@@ -8,10 +8,10 @@
 **/graphify-out/
 docs/.aclaraciones/
 uploads/
+logs/
 
 
 # archivos
-docs/(Obsoleto) diagrama de la base de datos.zip
 docs/**/*.xml
 docs/Dia*/*.md
 **/*.old
