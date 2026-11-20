@@ -281,5 +281,5 @@ INSERT INTO empleado (id_usuario, ci, vencimiento_carne_salud) SELECT id_usuario
 INSERT INTO administrador (id_usuario, fecha_alta) SELECT id_usuario, fecha_creacion FROM usuario WHERE email IN ('mdeleon@grum.uy', 'hrocha@grum.uy', 'tpiriz@grum.uy', 'hmachado@grum.uy');
 INSERT INTO cuadrillero (id_usuario, esta_trabajando, fecha_alta) SELECT id_usuario, FALSE, fecha_creacion FROM usuario WHERE email IN ('mrodriguez@grum.uy', 'dtechera@grum.uy', 'eumpierrez@grum.uy', 'ralvarez@grum.uy', 'sduarte@grum.uy', 'hlarrosa@grum.uy');
 INSERT INTO cuadrillero (id_usuario, esta_trabajando, fecha_alta) SELECT id_usuario, TRUE, fecha_creacion FROM usuario WHERE email IN ('rsilva@grum.uy', 'ccastro@grum.uy', 'jviera@grum.uy', 'lgomez@grum.uy', 'rpereira@grum.uy', 'mgomez@grum.uy');
--- los operarios trabajan en la instalación 1, que se crea en database/grum-usuarios-prueba.sql
+-- los operarios trabajan en la instalación 1, que se crea en database/grum-datos-iniciales-prueba.sql
 INSERT INTO operario (id_usuario, id_instalacion, fecha_alta) SELECT id_usuario, 1, fecha_creacion FROM usuario WHERE email IN ('ivazquez@grum.uy', 'rnunez@grum.uy', 'aacosta@grum.uy', 'lviera@grum.uy', 'vpereira@grum.uy', 'bsuarez@grum.uy');

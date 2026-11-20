@@ -1,7 +1,7 @@
 USE grum;
 
--- 119983 incidencias cargadas desde zip_incidencias/solicitudes_com.json
--- requiere usuarios (grum-250-usuarios-prueba.sql) y contenedores ya cargados.
+-- 119983 incidencias cargadas desde solicitudes_com.json, de los datos abiertos de la Intendencia de Montevideo
+-- requiere usuarios (grum-usuarios-prueba.sql) y contenedores ya cargados.
 -- no usa IDs fijos: busca los usuarios por email y los contenedores por posición (MySQL 8)
 
 DROP TABLE IF EXISTS tmp_incidencia_carga;

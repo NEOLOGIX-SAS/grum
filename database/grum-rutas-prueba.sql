@@ -1,8 +1,8 @@
 USE grum;
 
--- rutas de prueba; se cargan después de grum-usuarios-prueba.sql (ruta 1), grum-250-usuarios-prueba.sql, grum-instalaciones-prueba.sql y grum-contenedores-prueba.sql
+-- rutas de prueba; se cargan después de grum-datos-iniciales-prueba.sql (ruta 1), grum-usuarios-prueba.sql, grum-instalaciones-prueba.sql y grum-contenedores-prueba.sql
 -- cubren los dos tipos, los tres estados, las frecuencias, las atrasadas, los destinos que no están activos y las paradas en orden de visita
--- cada ruta programada o en curso tiene su propio camión y su propia cuadrilla; los empleados de grum-250-usuarios-prueba.sql se buscan por email porque su ID lo asigna la base
+-- cada ruta programada o en curso tiene su propio camión y su propia cuadrilla; los empleados de grum-usuarios-prueba.sql se buscan por email porque su ID lo asigna la base
 -- las fechas son relativas al momento de la carga, redondeadas al minuto
 SET @ahora = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:00');
 
@@ -137,7 +137,7 @@ INSERT INTO ruta_dia (id_ruta, dia_semana) VALUES
   (5, 'Lunes'), (5, 'Martes'), (5, 'Miércoles'), (5, 'Jueves'), (5, 'Viernes'), (5, 'Sábado'), (5, 'Domingo'),
   (6, 'Martes'), (6, 'Jueves'), (6, 'Sábado');
 
--- cuadrillas de 2 a 4 con su coordinador; las de las rutas en curso son los cuadrilleros que grum-250-usuarios-prueba.sql deja trabajando
+-- cuadrillas de 2 a 4 con su coordinador; las de las rutas en curso son los cuadrilleros que grum-usuarios-prueba.sql deja trabajando
 INSERT INTO ruta_cuadrillero (id_ruta, id_cuadrillero, es_coordinador)
   SELECT r.id_ruta, u.id_usuario, u.email = r.coordinador
   FROM (

@@ -1,6 +1,6 @@
 USE grum;
 
--- 10509 contenedores cargados desde /mnt/user-data/uploads/levantes-contenedores.csv
+-- 10509 contenedores cargados desde levantes-contenedores.csv, de los datos abiertos de la Intendencia de Montevideo
 -- tipo, capacidad, estado y fecha de alta son aleatorios; ninguno es de repuesto
 INSERT INTO contenedor (tipo_residuo, latitud, longitud, estado_operativo, capacidad_total, es_repuesto, fecha_alta, fecha_baja, fecha_ultima_recogida) VALUES
   ('Mezclado', -34.857190, -56.241142, 'Funcional', 3200, FALSE, '2026-02-19 15:08:42', NULL, '2026-10-15 12:00:00'),

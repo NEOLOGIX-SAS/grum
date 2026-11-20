@@ -1,6 +1,6 @@
 USE grum;
 
--- instalaciones de prueba para la tabla del administrador; se cargan después de grum-usuarios-prueba.sql, que crea la instalación 1
+-- instalaciones de prueba para la tabla del administrador; se cargan después de grum-datos-iniciales-prueba.sql, que crea la instalación 1
 -- cubren los tres estados, la ocupación vacía, normal, en aviso (80%), llena y por encima del total, cada combinación de residuos y la maquinaria con 0, 1 o varias unidades
 INSERT INTO instalacion (id_instalacion, tipo, nombre, latitud, longitud, capacidad_total, capacidad_ocupada, tolerancia_capacidad, razon_social, rut, estado_operativo) VALUES
   -- vacía, sin maquinaria ni datos opcionales
