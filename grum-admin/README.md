@@ -52,7 +52,7 @@ Los pasos de Docker, las credenciales de MySQL y la clave SSH hacia el contenedo
    - Bases de datos > crear usuario de BD: `grum_app`, host `192.168.10.10`, permisos de lectura y escritura
 5. Servidor app:
    - Contenedores > instalar Docker > clonar la aplicación `grum` (queda en `/opt/neologix/grum`)
-   - copiar `.env.example` a `.env` y completar la contraseña de `grum_app`
+   - copiar `.env.ejemplo` a `.env` y completar la contraseña de `grum_app`
    - Contenedores > desplegar. El sistema queda en `http://192.168.10.10/`
 6. En los tres: Respaldos > programar los respaldos automáticos (cron).
 
