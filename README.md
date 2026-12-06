@@ -47,3 +47,9 @@ Hace falta XAMPP instalado en su ruta por defecto (`/opt/lampp`, en Linux).
 3. Abrir <http://localhost:8000/vista/inicio/index.php>.
 
 Para instalarlo en un servidor, ver [docker/README.md](docker/README.md).
+
+## Derechos de autor
+
+© 2026 Santiago Rodríguez, Matías Marconi, Facundo González y Joaquín Solano. Todos los derechos reservados.
+
+Se permite descargar el código y ejecutarlo en una computadora propia para conocer el sistema o estudiarlo. No se permite usarlo en una operación real, distribuirlo ni publicar versiones modificadas, con o sin fines de lucro, sin permiso escrito de los autores. Las fuentes Orbitron y las bibliotecas externas que carga el sistema tienen sus propias licencias.
